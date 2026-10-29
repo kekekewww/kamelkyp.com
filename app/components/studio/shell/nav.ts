@@ -38,7 +38,7 @@ export const STUDIO_NAV: readonly StudioNavGroup[] = [
     items: [
       { label: "作品", to: "/studio/projects", shortcut: "p" },
       { label: "音樂", to: "/studio/music", shortcut: "m" },
-      { label: "獲獎與展演", to: "/studio/recognition", shortcut: "r" },
+      { label: "獲獎與肯定", to: "/studio/recognition", shortcut: "r" },
       { label: "文章", to: "/studio/writing", shortcut: "w" },
       { label: "服務", to: "/studio/services", shortcut: "s" },
     ],

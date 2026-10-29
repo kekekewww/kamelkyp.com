@@ -237,6 +237,31 @@ describe("publish validation", () => {
     ).toContain("invalid_url:youtubeUrl");
   });
 
+  it("names credits as the public pages do: project 參與人員, music 製作人員", () => {
+    const nameless = [{ role: text("攝影", "Photography"), name: " " }];
+    const project = validateForPublish(
+      "project",
+      ProjectDraftSchema.parse({ credits: nameless }),
+      { todoContent: false },
+    );
+    expect(
+      project.find((issue) => issue.field === "credits.0.name")?.message,
+    ).toBe("參與人員姓名為必填。");
+    const music = validateForPublish(
+      "music",
+      MusicDraftSchema.parse({
+        title: text("曲", "Track"),
+        artist: text("Kamel"),
+        spotifyUrl: "https://open.spotify.com/track/1",
+        credits: nameless,
+      }),
+      { todoContent: false },
+    );
+    expect(
+      music.find((issue) => issue.field === "credits.0.name")?.message,
+    ).toBe("製作人員姓名為必填。");
+  });
+
   it("words every issue in Chinese for the checklist", () => {
     const messages = (issues: { field: string; message: string }[]) =>
       Object.fromEntries(issues.map((issue) => [issue.field, issue.message]));

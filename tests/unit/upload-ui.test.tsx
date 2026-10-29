@@ -674,6 +674,20 @@ describe("music editor view", () => {
     expect(html).toContain('value="03:15"');
   });
 
+  it("calls the credits 製作名單, as the public track block does", () => {
+    const html = renderRoute(<MusicEditorView data={editorData()} />);
+    expect(html).toContain("<span>製作名單</span>");
+    expect(html).toContain(
+      '<legend class="studio-field__label">製作名單</legend>',
+    );
+    expect(html).toContain(">新增製作人員<");
+    expect(html).toContain("將第 1 位製作人員上移");
+    expect(html).toContain('aria-label="第 1 位製作人員的中文角色"');
+    expect(html).toContain('aria-label="第 1 位製作人員的英文角色"');
+    expect(html).toContain('aria-label="第 1 位製作人員的姓名"');
+    expect(html).not.toContain("參與人員");
+  });
+
   it("offers the project relation with the current project selected", () => {
     const html = renderRoute(<MusicEditorView data={editorData()} />);
     expect(html).toMatch(/<option value="p1" selected="">訊號花園/);

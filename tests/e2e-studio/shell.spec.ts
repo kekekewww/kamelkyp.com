@@ -6,7 +6,7 @@ const NAV_ITEMS: Array<[string, string]> = [
   ["總覽", "/studio"],
   ["作品", "/studio/projects"],
   ["音樂", "/studio/music"],
-  ["獲獎與展演", "/studio/recognition"],
+  ["獲獎與肯定", "/studio/recognition"],
   ["文章", "/studio/writing"],
   ["服務", "/studio/services"],
   ["主頁", "/studio/homepage"],
@@ -81,7 +81,7 @@ test("the shell names every section, link and badge in Chinese", async ({
   await sidebar.getByRole("button", { name: "鍵盤快捷鍵" }).click();
   const help = page.getByRole("dialog", { name: "鍵盤快捷鍵" });
   await expect(help).toBeVisible();
-  await expect(help).toContainText("總覽、作品、音樂、獲獎與展演、文章、服務");
+  await expect(help).toContainText("總覽、作品、音樂、獲獎與肯定、文章、服務");
   await expect(help).toContainText("發布沒有快捷鍵，一定要親手點按。");
   await help.getByRole("button", { name: "關閉" }).click();
   await expect(help).toHaveCount(0);

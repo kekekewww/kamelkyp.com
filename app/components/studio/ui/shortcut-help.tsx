@@ -9,7 +9,7 @@ const STUDIO_SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
   ["Mod + Shift + Enter", "預覽變更（編輯器）"],
   ["/", "移到清單的搜尋欄"],
   ["n", "新增項目（清單頁）"],
-  ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與展演、文章、服務"],
+  ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與肯定、文章、服務"],
   ["g 再按 l d o ,", "社群連結、媒體庫、主頁、設定"],
   ["Alt + ↑ / ↓", "移動焦點所在的列（手動排序）"],
   ["在拖曳把手上按 Space / Enter", "拿起或放下一列，拿起後用方向鍵移動"],

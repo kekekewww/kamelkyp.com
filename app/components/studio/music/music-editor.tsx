@@ -259,7 +259,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
       { id: "basic", label: "基本資料" },
       { id: "audio", label: "音訊" },
       { id: "links", label: "連結" },
-      { id: "credits", label: "參與人員" },
+      { id: "credits", label: "製作名單" },
       { id: "relations", label: "關聯" },
       { id: "publication", label: "發布" },
     ].map((section) => ({ ...section, issues: count(section.id) }));
@@ -610,14 +610,14 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
           </EditorSection>
 
-          <EditorSection id="credits" label="參與人員" storageKey={STORAGE_KEY}>
+          <EditorSection id="credits" label="製作名單" storageKey={STORAGE_KEY}>
             <ListEditor<CreditItem>
               name="credits"
-              label="參與人員"
+              label="製作名單"
               items={content.credits}
               max={40}
-              addLabel="新增參與人員"
-              itemLabel={(index) => `第 ${index + 1} 位參與人員`}
+              addLabel="新增製作人員"
+              itemLabel={(index) => `第 ${index + 1} 位製作人員`}
               create={() => ({ role: { zh: "", en: "" }, name: "" })}
               renderItem={(item, index, field) => (
                 <>
@@ -626,7 +626,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                       className="studio-input"
                       name={field("role.zh")}
                       lang="zh-Hant"
-                      aria-label={`第 ${index + 1} 位參與人員的中文角色`}
+                      aria-label={`第 ${index + 1} 位製作人員的中文角色`}
                       placeholder="中文角色"
                       defaultValue={item.role.zh}
                     />
@@ -634,7 +634,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                       className="studio-input"
                       name={field("role.en")}
                       lang="en"
-                      aria-label={`第 ${index + 1} 位參與人員的英文角色`}
+                      aria-label={`第 ${index + 1} 位製作人員的英文角色`}
                       placeholder="英文角色"
                       defaultValue={item.role.en}
                     />
@@ -642,7 +642,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                   <input
                     className="studio-input"
                     name={field("name")}
-                    aria-label={`第 ${index + 1} 位參與人員的姓名`}
+                    aria-label={`第 ${index + 1} 位製作人員的姓名`}
                     placeholder="姓名"
                     defaultValue={item.name}
                   />

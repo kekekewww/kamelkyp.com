@@ -139,9 +139,9 @@ describe("recognition list", () => {
     expect(html).toContain("Award");
     expect(html).toContain("3 小時前");
     expect(html).toContain('aria-label="「活動 a」的操作"');
-    expect(html).toContain("獲獎與展演 — KAMEL STUDIO");
-    expect(html).toContain(">新增獲獎與展演<");
-    expect(html).toContain('aria-label="篩選獲獎與展演"');
+    expect(html).toContain("獲獎與肯定 — KAMEL STUDIO");
+    expect(html).toContain(">新增獲獎與肯定<");
+    expect(html).toContain('aria-label="篩選獲獎與肯定"');
     expect(html).toContain(">所有年份<");
     expect(html).toContain(">所有類型<");
     expect(html).toContain(">公開順序<");
@@ -150,7 +150,7 @@ describe("recognition list", () => {
     expect(html).toContain(
       "最新的年份在前。同一年份且同一日期的項目可以調整順序。",
     );
-    expect(html).toContain('aria-label="2026 年的獲獎與展演"');
+    expect(html).toContain('aria-label="2026 年的獲獎與肯定"');
   });
 
   it("names untitled entries in Chinese, also in the reorder handles", () => {
@@ -181,7 +181,7 @@ describe("recognition list", () => {
 
   it("invites the first entry, or clearing filters", () => {
     expect(render(<RecognitionList {...listProps([])} />)).toContain(
-      "還沒有獲獎與展演",
+      "還沒有獲獎與肯定",
     );
     expect(
       render(<RecognitionList {...listProps([], { q: "prize" })} />),
@@ -256,7 +256,7 @@ describe("recognition editor", () => {
     for (const label of ["基本資料", "詳細資料", "發布"]) {
       expect(html).toContain(`<span>${label}</span>`);
     }
-    expect(html).toContain(">獲獎與展演</a>");
+    expect(html).toContain(">獲獎與肯定</a>");
     expect(html).toContain("活動名稱");
     expect(html).toContain("主辦單位");
     expect(html).toContain(">選擇類型<");
@@ -267,7 +267,7 @@ describe("recognition editor", () => {
     expect(html).toContain(">儲存<");
     expect(html).toContain(">更多<");
     expect(html).toContain(
-      "立即生效。精選的獲獎與展演會排在主頁清單最前面；順序在「主頁」設定。",
+      "立即生效。精選的獲獎與肯定會排在主頁清單最前面；順序在「主頁」設定。",
     );
   });
 

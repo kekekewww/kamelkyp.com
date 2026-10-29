@@ -27,8 +27,8 @@ export function RecognitionNew({ types }: { types: Term[] }) {
 
   return (
     <StudioPage
-      title="新增獲獎與展演"
-      breadcrumb={<Link to="/studio/recognition">獲獎與展演</Link>}
+      title="新增獲獎與肯定"
+      breadcrumb={<Link to="/studio/recognition">獲獎與肯定</Link>}
       width="narrow"
     >
       <StudioForm className="p3-new" noValidate>

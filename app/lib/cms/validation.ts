@@ -172,13 +172,18 @@ class Issues {
     });
   }
 
-  credits(field: string, credits: { role: LocalizedText; name: string }[]) {
+  /** `person`: the public page's word, 參與人員 (projects) or 製作人員 (music). */
+  credits(
+    field: string,
+    credits: { role: LocalizedText; name: string }[],
+    person = "參與人員",
+  ) {
     credits.forEach((credit, index) => {
       if (!credit.name.trim()) {
         this.error(
           `${field}.${index}.name`,
           "required",
-          "參與人員姓名為必填。",
+          `${person}姓名為必填。`,
         );
       }
     });
@@ -352,7 +357,7 @@ function validateMusicForPublish(
   issues.oneLocale("genre", "曲風", content.genre);
   issues.oneLocale("description", "說明", content.description);
   issues.links("otherLinks", content.otherLinks);
-  issues.credits("credits", content.credits);
+  issues.credits("credits", content.credits, "製作人員");
   checkAsset(issues, context, "artworkId", content.artworkId, IMAGE_KINDS);
   checkAsset(
     issues,

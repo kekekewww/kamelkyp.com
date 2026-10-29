@@ -162,7 +162,7 @@ expect(studioRelative("bad", now)).toBe("");
 - Produces:
   - nav labels:
     - groups: 內容 / 網站 / 設定 / 營運;
-    - items: 總覽, 作品, 音樂, 獲獎與展演, 文章, 服務, 主頁, 社群連結, 媒體庫, 品牌, 網站設定, 分類與標籤, 頁尾, 委託, 價格, 條款;
+    - items: 總覽, 作品, 音樂, 獲獎與肯定, 文章, 服務, 主頁, 社群連結, 媒體庫, 品牌, 網站設定, 分類與標籤, 頁尾, 委託, 價格, 條款;
     - links: 預覽網站, 正式網站, 登出, 鍵盤快捷鍵, 跳至主要內容.
 
     Later tasks' e2e tests locate pages by these names.

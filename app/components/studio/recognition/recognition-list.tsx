@@ -166,10 +166,10 @@ export function RecognitionList({
 
   return (
     <StudioPage
-      title="獲獎與展演"
-      actions={<NewEntryLink href={`${BASE}/new`} label="新增獲獎與展演" />}
+      title="獲獎與肯定"
+      actions={<NewEntryLink href={`${BASE}/new`} label="新增獲獎與肯定" />}
     >
-      <FilterBar q={filters.q} status={filters.status} label="篩選獲獎與展演">
+      <FilterBar q={filters.q} status={filters.status} label="篩選獲獎與肯定">
         <Select
           name="year"
           label="年份"
@@ -227,21 +227,21 @@ export function RecognitionList({
           />
         ) : (
           <EmptyState
-            title="還沒有獲獎與展演"
+            title="還沒有獲獎與肯定"
             body="獎項、刊物、演講、活動、競賽與研究，各自在這裡建立一筆紀錄。草稿在發布前不會公開。"
             action={
               <Link
                 className="studio-btn studio-btn--primary"
                 to={`${BASE}/new`}
               >
-                新增獲獎與展演
+                新增獲獎與肯定
               </Link>
             }
           />
         )
       ) : filters.sort === "updated" ? (
         <div className="studio-rows">
-          {list(rows, "獲獎與展演，依最近更新排序")}
+          {list(rows, "獲獎與肯定，依最近更新排序")}
         </div>
       ) : (
         groupByYear(rows, (row) => row.year).map((group) => (
@@ -253,8 +253,8 @@ export function RecognitionList({
             {list(
               group.rows,
               group.year === null
-                ? "沒有年份的獲獎與展演"
-                : `${group.year} 年的獲獎與展演`,
+                ? "沒有年份的獲獎與肯定"
+                : `${group.year} 年的獲獎與肯定`,
             )}
           </YearRail>
         ))

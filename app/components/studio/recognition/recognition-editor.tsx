@@ -63,7 +63,7 @@ export function RecognitionEditor({
   return (
     <EntryEditorFrame
       type="recognition"
-      typeLabel="獲獎與展演"
+      typeLabel="獲獎與肯定"
       listHref={BASE}
       meta={meta}
       title={title}
@@ -229,7 +229,7 @@ export function RecognitionEditor({
                   {meta.featured ? "從主頁移除" : "設為主頁精選"}
                 </IntentButton>
                 <p className="studio-hint">
-                  立即生效。精選的獲獎與展演會排在主頁清單最前面；順序在「主頁」設定。
+                  立即生效。精選的獲獎與肯定會排在主頁清單最前面；順序在「主頁」設定。
                 </p>
               </div>
             ) : null}

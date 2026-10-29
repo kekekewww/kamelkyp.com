@@ -139,7 +139,7 @@ Everything the owner sees anywhere under `/studio/*`. About 160 files in `app/co
 | --- | --- | --- | --- |
 | Save | 儲存 | Projects | 作品 |
 | Save draft | 儲存草稿 | Music | 音樂 |
-| Publish | 發布 | Recognition | 獲獎與展演 |
+| Publish | 發布 | Recognition | 獲獎與肯定 |
 | Unpublish | 取消發布 | Writing | 文章 |
 | Draft | 草稿 | Services | 服務 |
 | Published | 已發布 | Homepage / Home (dashboard) | 主頁 / 總覽 |
