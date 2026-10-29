@@ -21,25 +21,23 @@ import {
 import { type ActionData, useActionToasts } from "./form-kit";
 
 const VOCABULARY_HINT: Record<Vocabulary, string> = {
-  project_category:
-    "Project categories power the /works filters and the capability links.",
-  recognition_type:
-    "Recognition types group awards, publications, talks and other entries.",
+  project_category: "作品類別用於 /works 的篩選與能力範圍的連結。",
+  recognition_type: "獲獎與肯定類型用來將獎項、刊登、演講等項目分組。",
   service_group:
-    "Service groups organise the services list; the area decides which service page lists them.",
-  writing_category: "Writing categories label posts and external articles.",
+    "服務群組用來整理服務清單；服務領域決定哪個服務頁面會列出它們。",
+  writing_category: "文章類別用來標示貼文與外部文章。",
 };
 
 const AREAS = [
-  { value: "mixing", label: "Mixing page (/mixing)" },
-  { value: "song_transition", label: "Song transition page" },
-  { value: "software", label: "Software page (/services/software)" },
+  { value: "mixing", label: "混音頁面（/mixing）" },
+  { value: "song_transition", label: "歌曲銜接頁面" },
+  { value: "software", label: "軟體與互動頁面（/services/software）" },
 ];
 
 function AreaSelect({ defaultValue }: { defaultValue?: string }) {
   return (
     <label className="studio-taxonomy__field">
-      <span className="studio-taxonomy__label">Service area</span>
+      <span className="studio-taxonomy__label">服務領域</span>
       <select
         name="data.area"
         className="studio-input studio-select"
@@ -47,7 +45,7 @@ function AreaSelect({ defaultValue }: { defaultValue?: string }) {
         required
       >
         <option value="" disabled>
-          Choose…
+          選擇…
         </option>
         {AREAS.map((area) => (
           <option key={area.value} value={area.value}>
@@ -71,7 +69,7 @@ function LabelInputs({
   return (
     <>
       <label className="studio-taxonomy__field">
-        <span className="studio-taxonomy__label">ZH</span>
+        <span className="studio-taxonomy__label">中文</span>
         <input
           className="studio-input"
           name="label.zh"
@@ -82,7 +80,7 @@ function LabelInputs({
         />
       </label>
       <label className="studio-taxonomy__field">
-        <span className="studio-taxonomy__label">EN</span>
+        <span className="studio-taxonomy__label">英文</span>
         <input
           className="studio-input"
           name="label.en"
@@ -93,12 +91,12 @@ function LabelInputs({
         />
       </label>
       <label className="studio-taxonomy__field">
-        <span className="studio-taxonomy__label">Slug</span>
+        <span className="studio-taxonomy__label">網址代稱</span>
         <input
           className="studio-input studio-taxonomy__slug"
           name="slug"
           defaultValue={slug ?? ""}
-          placeholder={slug === undefined ? "from EN label" : undefined}
+          placeholder={slug === undefined ? "依英文名稱自動產生" : undefined}
           spellCheck={false}
           autoComplete="off"
           pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -149,10 +147,10 @@ function TermRow({
         ) : null}
         <span className="studio-taxonomy__usage">
           {term.usage > 0
-            ? `Used by ${term.usage}`
+            ? `${term.usage} 個項目使用中`
             : archived
-              ? "Archived"
-              : "Not used"}
+              ? "已封存"
+              : "未使用"}
         </span>
         <div className="studio-taxonomy__actions">
           <button
@@ -162,7 +160,7 @@ function TermRow({
             className="studio-btn studio-btn--secondary studio-btn--compact"
             aria-busy={intent === "update" || undefined}
           >
-            {intent === "update" ? "Saving…" : "Save"}
+            {intent === "update" ? "儲存中…" : "儲存"}
           </button>
           <button
             type="submit"
@@ -171,7 +169,7 @@ function TermRow({
             className="studio-btn studio-btn--ghost studio-btn--compact"
             formNoValidate
           >
-            {archived ? "Restore" : "Archive"}
+            {archived ? "還原" : "封存"}
           </button>
           {term.usage === 0 ? (
             <button
@@ -179,7 +177,7 @@ function TermRow({
               className="studio-btn studio-btn--danger studio-btn--compact"
               onClick={() => onDelete(term)}
             >
-              Delete
+              刪除
             </button>
           ) : null}
         </div>
@@ -212,11 +210,11 @@ function AddTerm({ vocabulary }: { vocabulary: Vocabulary }) {
       key={formKey}
       method="post"
       className="studio-taxonomy__add"
-      aria-label="Add a term"
+      aria-label="新增分類或標籤"
     >
       <CsrfField />
       <input type="hidden" name="vocabulary" value={vocabulary} />
-      <p className="studio-section-label">Add a term</p>
+      <p className="studio-section-label">新增分類或標籤</p>
       <LabelInputs />
       {vocabulary === "service_group" ? <AreaSelect /> : null}
       <button
@@ -226,7 +224,7 @@ function AddTerm({ vocabulary }: { vocabulary: Vocabulary }) {
         className="studio-btn studio-btn--primary studio-btn--compact"
         aria-busy={fetcher.state !== "idle" || undefined}
       >
-        Add
+        新增
       </button>
       {error ? (
         <p className="studio-field__error" role="alert">
@@ -266,7 +264,7 @@ export function TaxonomyManager({
   );
   const ids = useMemo(() => active.map((term) => term.id), [active]);
   const labelOf = useCallback(
-    (id: string) => byId.get(id)?.label.en ?? "term",
+    (id: string) => byId.get(id)?.label.en ?? "分類或標籤",
     [byId],
   );
   const onCommit = useCallback(
@@ -292,10 +290,10 @@ export function TaxonomyManager({
 
   return (
     <StudioPage
-      title="Taxonomies"
-      breadcrumb={<Link to="/studio/settings">Settings</Link>}
+      title="分類與標籤"
+      breadcrumb={<Link to="/studio/settings">設定</Link>}
     >
-      <nav className="studio-taxonomy__tabs" aria-label="Vocabularies">
+      <nav className="studio-taxonomy__tabs" aria-label="分類清單">
         {vocabularies.map((item) => (
           <Link
             key={item.key}
@@ -308,16 +306,15 @@ export function TaxonomyManager({
         ))}
       </nav>
       <p className="studio-hint">
-        {VOCABULARY_HINT[vocabulary]} Changes are live on save. Archive a term
-        that is in use; delete only unused ones.
+        {`${VOCABULARY_HINT[vocabulary]}變更儲存後立即生效。使用中的分類或標籤請封存；只有未使用的才能刪除。`}
       </p>
       <section
         className="studio-taxonomy"
-        aria-label={current?.label ?? "Terms"}
+        aria-label={current?.label ?? "分類與標籤"}
       >
         {active.length === 0 ? (
           <p className="studio-taxonomy__empty">
-            No terms yet. Add the first one below.
+            還沒有分類或標籤。請在下方新增第一個。
           </p>
         ) : (
           <ol className="studio-taxonomy__list">
@@ -352,7 +349,7 @@ export function TaxonomyManager({
         {archived.length > 0 ? (
           <details className="studio-taxonomy__archived">
             <summary className="studio-section-label">
-              Archived ({archived.length})
+              {`已封存（${archived.length}）`}
             </summary>
             <ol className="studio-taxonomy__list">
               {archived.map((term) => (
@@ -371,7 +368,7 @@ export function TaxonomyManager({
         <ConfirmDialog
           open
           tone="danger"
-          title={`Delete “${deleting.label.en || deleting.label.zh}”?`}
+          title={`要刪除「${deleting.label.en || deleting.label.zh}」嗎？`}
           onClose={() => setDeleting(null)}
           actions={
             <>
@@ -380,7 +377,7 @@ export function TaxonomyManager({
                 className="studio-btn studio-btn--ghost studio-btn--compact"
                 onClick={() => setDeleting(null)}
               >
-                Cancel
+                取消
               </button>
               <button
                 type="button"
@@ -393,15 +390,12 @@ export function TaxonomyManager({
                   setDeleting(null);
                 }}
               >
-                Delete term
+                刪除
               </button>
             </>
           }
         >
-          <p>
-            Nothing uses this term. Deleting removes it for good; archive keeps
-            it recoverable.
-          </p>
+          <p>沒有項目使用它。刪除後無法復原；封存則可以還原。</p>
         </ConfirmDialog>
       ) : null}
     </StudioPage>

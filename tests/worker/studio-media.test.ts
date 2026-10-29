@@ -871,7 +871,7 @@ describe("asset detail and usages", () => {
           entityId: "site",
           field: "ogImageId",
           scope: "published",
-          label: "Site settings",
+          label: "網站設定",
           status: null,
         },
       ]),
@@ -929,7 +929,17 @@ describe("asset detail and usages", () => {
         now,
       ),
     );
-    expect(range).toMatchObject({ code: "invalid_content" });
+    expect(range).toMatchObject({
+      code: "invalid_content",
+      details: {
+        issues: [
+          expect.objectContaining({
+            field: "previewEndSeconds",
+            message: "試聽結束時間必須晚於開始時間。",
+          }),
+        ],
+      },
+    });
     const focal = await rejection(
       updateAssetMetadata(env.DB, image.id, { focalX: 2 }, now),
     );
@@ -1032,6 +1042,7 @@ describe("media library actions", () => {
     expect(refused.data).toMatchObject({
       ok: false,
       code: "media_asset_in_draft_use",
+      message: "有草稿使用這個檔案：訊號。確認後會刪除檔案並清除這些參照。",
     });
 
     const accepted = (await handleMediaLibraryAction({

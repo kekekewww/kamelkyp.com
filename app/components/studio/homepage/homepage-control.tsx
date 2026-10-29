@@ -28,6 +28,7 @@ import {
   StatusBadge,
   useStudioSession,
 } from "../ui";
+import { statusLabel } from "../ui/badges";
 import { FEATURED_INFO, FeaturedList } from "./featured-list";
 import { SectionForm } from "./section-form";
 import { HomepageSectionsFields } from "./sections-fields";
@@ -109,8 +110,7 @@ function Showreel({ showreel }: { showreel: HomepageModel["showreel"] }) {
           </p>
           {current.status !== "published" ? (
             <p className="studio-kit-warning" role="note">
-              This track is not published, so visitors see the empty player.
-              Publish it in Music.
+              這首曲目尚未發布，訪客只會看到空的播放器。請到「音樂」發布。
             </p>
           ) : null}
           <button
@@ -118,30 +118,31 @@ function Showreel({ showreel }: { showreel: HomepageModel["showreel"] }) {
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => submit({ intent: "clear-showreel" })}
           >
-            Clear showreel
+            清除 Showreel
           </button>
         </div>
       ) : (
         <p className="studio-featured__empty">
-          No showreel selected. The section shows its empty player.
+          尚未選擇 Showreel。這個區塊會顯示空的播放器。
         </p>
       )}
       {showreel.candidates.length > 0 ? (
         <div className="studio-featured__add">
           <label className="studio-field">
             <span className="studio-field__label">
-              {current ? "Change to" : "Choose a track"}
+              {current ? "改為" : "選擇曲目"}
             </span>
             <select
               className="studio-input studio-select"
               value={choice}
               onChange={(event) => setChoice(event.currentTarget.value)}
             >
-              <option value="">Tracks with audio…</option>
+              <option value="">有音訊的曲目…</option>
               {showreel.candidates.map((track) => (
                 <option key={track.id} value={track.id}>
-                  {track.label}
-                  {track.status === "draft" ? " (draft)" : ""}
+                  {track.status === "draft"
+                    ? `${track.label}（${statusLabel("draft")}）`
+                    : track.label}
                 </option>
               ))}
             </select>
@@ -157,19 +158,19 @@ function Showreel({ showreel }: { showreel: HomepageModel["showreel"] }) {
               setChoice("");
             }}
           >
-            Set as showreel
+            設為 Showreel
           </button>
         </div>
       ) : (
         <p className="studio-hint">
-          No music entries with audio yet. Add a preview or full audio file in{" "}
+          還沒有含音訊的音樂。請到
           <Link className="studio-link" to="/studio/music">
-            Music
+            音樂
           </Link>
-          .
+          加入試聽音訊或完整音訊。
         </p>
       )}
-      <p className="studio-hint">The showreel never plays on its own.</p>
+      <p className="studio-hint">Showreel 不會自動播放。</p>
     </div>
   );
 }
@@ -180,19 +181,19 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
   const site = model.site.value;
 
   const sections = [
-    { id: "hero", label: "Hero" },
-    { id: "sections", label: "Sections" },
+    { id: "hero", label: "主視覺" },
+    { id: "sections", label: "區塊" },
     { id: "showreel", label: "Showreel" },
     ...FEATURED_TYPES.map((type) => ({
       id: `featured-${type}`,
       label: FEATURED_INFO[type].title,
     })),
-    { id: "contact", label: "Contact CTA" },
+    { id: "contact", label: "聯絡 CTA" },
   ];
 
   return (
     <StudioPage
-      title="Homepage"
+      title="主頁"
       actions={
         <a
           className="studio-btn studio-btn--ghost studio-btn--compact"
@@ -200,35 +201,35 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
           target="_blank"
           rel="noopener"
         >
-          Preview homepage
+          預覽主頁
         </a>
       }
     >
       <p className="studio-hint studio-homepage__intro">
-        Everything here is live when saved: each block has its own Save, and
-        featured lists, order and showreel change at once.
+        這裡的所有內容儲存後立即上線：每個區塊各自儲存，精選清單、順序與
+        Showreel 的變更會立即生效。
       </p>
       <EditorLayout sections={sections}>
         <div className="studio-homepage">
           <EditorSection
             id="hero"
-            label="Hero"
+            label="主視覺"
             defaultOpen
             storageKey={STORAGE}
           >
             <div className="studio-settings-readonly">
-              <p className="studio-field__label">Brand name</p>
+              <p className="studio-field__label">品牌名稱</p>
               <p className="studio-settings-readonly__value">
                 {brand.brandName}
               </p>
               <Link className="studio-link" to="/studio/settings/brand">
-                Edit in Brand settings
+                到品牌設定編輯
               </Link>
             </div>
             <SectionForm
               id="hero"
               intent="save-hero"
-              label="Hero"
+              label="主視覺"
               revision={model.brand.revision}
               updatedAt={model.brand.updatedAt}
               onDirtyChange={onDirtyChange}
@@ -237,16 +238,16 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                 <>
                   <ListEditor
                     name="roles"
-                    label="Roles"
+                    label="角色"
                     items={brand.roles}
                     create={() => ({ zh: "", en: "" })}
-                    addLabel="Add role"
+                    addLabel="新增角色"
                     max={6}
-                    itemLabel={(index) => `role ${index + 1}`}
+                    itemLabel={(index) => `第 ${index + 1} 個角色`}
                     renderItem={(item, index) => (
                       <LocalizedTextField
                         name={`roles.${index}`}
-                        label={`Role ${index + 1}`}
+                        label={`第 ${index + 1} 個角色`}
                         maxLength={80}
                         defaultValue={item}
                       />
@@ -254,7 +255,7 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                   />
                   <LocalizedTextArea
                     name="heroStatement"
-                    label="Statement"
+                    label="主標"
                     rows={2}
                     maxLength={300}
                     defaultValue={brand.heroStatement}
@@ -262,7 +263,7 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                   />
                   <LocalizedTextArea
                     name="heroSubtext"
-                    label="Subtext"
+                    label="副標"
                     rows={2}
                     maxLength={600}
                     defaultValue={brand.heroSubtext}
@@ -270,7 +271,7 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                   />
                   <CtaFields
                     name="primaryCta"
-                    label="Main button"
+                    label="主要按鈕"
                     value={brand.primaryCta}
                     errors={errors}
                   />
@@ -281,7 +282,7 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
             <SectionForm
               id="availability"
               intent="save-availability"
-              label="Availability"
+              label="接案狀態"
               revision={model.site.revision}
               updatedAt={model.site.updatedAt}
               onDirtyChange={onDirtyChange}
@@ -290,17 +291,17 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                 <>
                   <Select
                     name="availability.status"
-                    label="Availability"
+                    label="接案狀態"
                     defaultValue={site.availability.status}
                     options={AVAILABILITY_STATUSES.map((status) => ({
                       value: status,
                       label: AVAILABILITY_LABEL[status],
                     }))}
-                    hint="“Not shown” makes no claim at all."
+                    hint="「不顯示」表示網站上完全不提接案狀態。"
                   />
                   <LocalizedTextField
                     name="availability.message"
-                    label="Availability message"
+                    label="接案狀態說明"
                     maxLength={200}
                     defaultValue={site.availability.message}
                     errors={localizedErrors(errors, "availability.message")}
@@ -312,14 +313,14 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
 
           <EditorSection
             id="sections"
-            label="Sections"
+            label="區塊"
             defaultOpen
             storageKey={STORAGE}
           >
             <SectionForm
               id="sections"
               intent="save-sections"
-              label="Sections"
+              label="區塊"
               revision={model.site.revision}
               updatedAt={model.site.updatedAt}
               onDirtyChange={onDirtyChange}
@@ -367,11 +368,11 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
             </EditorSection>
           ))}
 
-          <EditorSection id="contact" label="Contact CTA" storageKey={STORAGE}>
+          <EditorSection id="contact" label="聯絡 CTA" storageKey={STORAGE}>
             <SectionForm
               id="contact"
               intent="save-contact"
-              label="Contact band"
+              label="聯絡區塊"
               revision={model.site.revision}
               updatedAt={model.site.updatedAt}
               onDirtyChange={onDirtyChange}
@@ -380,7 +381,7 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                 <>
                   <LocalizedTextArea
                     name="homepage.contactBandBody"
-                    label="Homepage contact text"
+                    label="主頁聯絡文字"
                     rows={2}
                     maxLength={600}
                     defaultValue={site.homepage.contactBandBody}
@@ -388,32 +389,32 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                   />
                   <LocalizedTextField
                     name="contactBand.default"
-                    label="Contact band heading"
-                    hint="Most pages."
+                    label="聯絡區塊標題"
+                    hint="大多數頁面。"
                     maxLength={200}
                     defaultValue={site.contactBand.default}
                   />
                   <LocalizedTextField
                     name="contactBand.project"
-                    label="On project pages"
+                    label="作品頁面"
                     maxLength={200}
                     defaultValue={site.contactBand.project}
                   />
                   <LocalizedTextField
                     name="contactBand.work"
-                    label="On the work list"
+                    label="作品列表頁"
                     maxLength={200}
                     defaultValue={site.contactBand.work}
                   />
                   <p className="studio-hint">
-                    The button uses the main hero button; the email comes from{" "}
+                    按鈕沿用主視覺的主要按鈕；信箱來自
                     <Link
                       className="studio-link"
                       to="/studio/settings/brand#contact"
                     >
-                      Brand settings
+                      品牌設定
                     </Link>
-                    .
+                    。
                   </p>
                 </>
               )}

@@ -174,9 +174,9 @@ export function normalizeFooterUrl(raw: string): string {
   return value.replace(SCHEME, (scheme) => scheme.toLowerCase());
 }
 
-const PATH_MESSAGE = "Link to a public page of the site.";
+const PATH_MESSAGE = "請連到網站的公開頁面。";
 const FORMAT_MESSAGE =
-  "Use an https:// address, an email address or a site path such as /works.";
+  "請使用 https:// 開頭的網址、電子郵件地址，或網站路徑（例如 /works）。";
 
 function isReservedPath(path: string): boolean {
   let value = path.toLowerCase();
@@ -195,9 +195,9 @@ function isReservedPath(path: string): boolean {
 function urlIssue(
   url: string,
 ): { code: "invalid_url" | "too_long"; message: string } | null {
-  if (!url) return { code: "invalid_url", message: "Enter an address." };
+  if (!url) return { code: "invalid_url", message: "請輸入網址。" };
   if (url.length > FOOTER_LIMITS.url) {
-    return { code: "too_long", message: "This address is too long." };
+    return { code: "too_long", message: "網址太長。" };
   }
   if (url.startsWith("/")) {
     // Dot segments are refused: the public footer prefixes the locale, and
@@ -226,7 +226,7 @@ function urlIssue(
   if (parsed.username || parsed.password) {
     return {
       code: "invalid_url",
-      message: "Remove the user name and password from the address.",
+      message: "請移除網址中的使用者名稱與密碼。",
     };
   }
   if (isSiteHost(parsed.hostname) && isReservedPath(parsed.pathname)) {
@@ -241,6 +241,10 @@ export function footerUrlProblem(url: string): string | null {
 }
 
 const LOCALES: readonly Locale[] = ["zh", "en"];
+const LOCALE_NAME: Readonly<Record<Locale, string>> = {
+  zh: "中文",
+  en: "英文",
+};
 
 /** Save rules (spec §4.8); every issue is an error. The brand guard runs on the server. */
 export function footerGroupIssues(
@@ -262,11 +266,12 @@ export function footerGroupIssues(
       ...(locale ? { locale } : {}),
     });
 
+  /** `noun`: what the label is called in the issue, e.g. 群組名稱. */
   const text = (
     field: string,
     value: LocalizedText | undefined,
     max: number,
-    tooLong: string,
+    noun: string,
   ) => {
     for (const locale of LOCALES) {
       const current = (value?.[locale] ?? "").trim();
@@ -274,40 +279,34 @@ export function footerGroupIssues(
         add(
           field,
           "required_locale",
-          `Label is required in ${locale.toUpperCase()}.`,
+          `${LOCALE_NAME[locale]}${noun}為必填。`,
           locale,
         );
       } else if (current.length > max) {
-        add(field, "too_long", tooLong, locale);
+        add(field, "too_long", `${noun}請在 ${max} 個字元以內。`, locale);
       } else if (PRICE_FIGURE.test(current)) {
         add(
           field,
           "price_forbidden",
-          "Footer links never show prices. Remove the amount.",
+          "頁尾連結不能顯示價格，請移除金額。",
           locale,
         );
       } else if (SAMPLE_MARKER.test(current)) {
-        add(
-          field,
-          "todo_content",
-          "Sample text cannot appear on the public site.",
-          locale,
-        );
+        add(field, "todo_content", "示範文字不能出現在公開網站上。", locale);
       }
     }
   };
 
-  text(
-    "label",
-    draft.label,
-    FOOTER_LIMITS.groupLabel,
-    "Keep the group label under 60 characters.",
-  );
+  text("label", draft.label, FOOTER_LIMITS.groupLabel, "群組名稱");
   if (kind !== "custom") return issues;
 
   const links = draft.links ?? [];
   if (links.length > FOOTER_LIMITS.links) {
-    add("links", "invalid_value", "At most 50 links in a group.");
+    add(
+      "links",
+      "invalid_value",
+      `每個群組最多 ${FOOTER_LIMITS.links} 個連結。`,
+    );
     return issues;
   }
   links.forEach((link, index) => {
@@ -315,7 +314,7 @@ export function footerGroupIssues(
       `links.${index}.label`,
       link.label,
       FOOTER_LIMITS.linkLabel,
-      "Keep the label under 80 characters.",
+      "連結文字",
     );
     const problem = urlIssue(normalizeFooterUrl(link.url ?? ""));
     if (problem) add(`links.${index}.url`, problem.code, problem.message);
@@ -349,17 +348,13 @@ export function pairFooterLinkRows(
       const first = zhRow ?? enRow;
       if (!first) continue;
       const notes: string[] = [];
-      if (!enRow) notes.push("EN label missing; add it before saving.");
-      if (!zhRow) notes.push("ZH label missing; add it before saving.");
+      if (!enRow) notes.push("缺少英文連結文字，請在儲存前補上。");
+      if (!zhRow) notes.push("缺少中文連結文字，請在儲存前補上。");
       if (zhRow && enRow && zhRow.url !== enRow.url) {
-        notes.push(
-          "ZH and EN pointed to different addresses; saving keeps the ZH address.",
-        );
+        notes.push("中文與英文原本指向不同網址；儲存時會保留中文的網址。");
       }
       if (zhRow && enRow && zhRow.enabled !== enRow.enabled) {
-        notes.push(
-          "Shown in one language only; saving applies one setting to both.",
-        );
+        notes.push("原本只在一種語言顯示；儲存時兩種語言會套用同一個設定。");
       }
       const stored = ({ id, url, enabled }: FooterLinkRow) => ({
         id,

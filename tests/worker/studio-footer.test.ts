@@ -308,7 +308,7 @@ describe("save-group", () => {
     expect(stale.body).toMatchObject({
       ok: false,
       code: "stale_revision",
-      message: "This group changed elsewhere.",
+      message: "這個群組已在其他地方被修改。",
     });
     expect(await linkRows(before.id)).toEqual(rowsAfterFirst);
   });
@@ -338,27 +338,35 @@ describe("save-group", () => {
           field: "label",
           locale: "en",
           code: "required_locale",
+          message: "英文群組名稱為必填。",
         }),
         expect.objectContaining({
           field: "label",
           locale: "zh",
           code: "todo_content",
+          message: "示範文字不能出現在公開網站上。",
         }),
-        expect.objectContaining({ field: "links.0.url", code: "invalid_url" }),
+        expect.objectContaining({
+          field: "links.0.url",
+          code: "invalid_url",
+          message:
+            "請使用 https:// 開頭的網址、電子郵件地址，或網站路徑（例如 /works）。",
+        }),
         expect.objectContaining({
           field: "links.1.url",
           code: "invalid_url",
-          message: "Link to a public page of the site.",
+          message: "請連到網站的公開頁面。",
         }),
         expect.objectContaining({
           field: "links.2.label",
           locale: "zh",
           code: "price_forbidden",
+          message: "頁尾連結不能顯示價格，請移除金額。",
         }),
         expect.objectContaining({
           field: "links.3.url",
           code: "invalid_url",
-          message: "Link to a public page of the site.",
+          message: "請連到網站的公開頁面。",
         }),
         expect.objectContaining({ field: "links.4.url", code: "invalid_url" }),
       ]),
@@ -386,6 +394,9 @@ describe("save-group", () => {
           field: "label",
           locale: "en",
           code: "brand_name",
+          message: expect.stringMatching(
+            /^公開文字只能使用 Kamel 品牌，請移除「.+」。$/,
+          ),
         }),
         expect.objectContaining({ field: "links.0.url", code: "brand_name" }),
       ]),
@@ -401,7 +412,7 @@ describe("save-group", () => {
     expect(noLinks.status).toBe(422);
     expect(noLinks.body).toMatchObject({
       code: "invalid_request",
-      message: "The links could not be read. Reload and try again.",
+      message: "無法讀取連結。請重新載入後再試一次。",
     });
 
     const navigate = await group("navigate");
@@ -416,7 +427,7 @@ describe("save-group", () => {
     expect(builtInLinks.status).toBe(422);
     expect(builtInLinks.body.code).toBe("invalid_request");
     expect(String(builtInLinks.body.message)).toContain(
-      "only its label can change here",
+      "這個群組的連結來自頁首導覽；這裡只能修改群組名稱。",
     );
     expect(await linkRows(work.id)).toEqual(rowsBefore);
   });
@@ -501,7 +512,7 @@ describe("save-group", () => {
     expect(refused.status).toBe(409);
     expect(refused.body).toMatchObject({
       code: "invalid_state",
-      message: "The footer holds at most 20 custom groups.",
+      message: "頁尾最多只能有 20 個自訂群組。",
     });
     expect(await count()).toBe(before);
   });
@@ -535,11 +546,11 @@ describe("toggle-group", () => {
     expect(legal.status).toBe(409);
     expect(legal.body).toMatchObject({
       code: "invalid_state",
-      message: "The Legal group is always shown.",
+      message: "「條款與網站」群組一律顯示。",
     });
     const missing = await toggle("seed-work-resources");
     expect(missing.status).toBe(422);
-    expect(missing.body.message).toBe("Say whether the group should be shown.");
+    expect(missing.body.message).toBe("請指定這個群組是否顯示。");
     expect((await toggle("no-such-group", false)).status).toBe(404);
   });
 
@@ -598,7 +609,7 @@ describe("delete-group", () => {
     expect(builtIn.status).toBe(409);
     expect(builtIn.body).toMatchObject({
       code: "invalid_state",
-      message: "Built-in groups cannot be deleted. Hide the group instead.",
+      message: "內建群組無法刪除，請改為隱藏。",
     });
     await insertLegacySocial();
     expect((await remove("admin-social")).status).toBe(404);
@@ -639,12 +650,12 @@ describe("reorder", () => {
     expect(stale.status).toBe(409);
     expect(stale.body).toMatchObject({
       code: "stale_revision",
-      message: "The footer changed elsewhere. Reload and try again.",
+      message: "頁尾已在其他地方被修改。請重新載入後再試一次。",
     });
     const unreadable = await reorder("not json");
     expect(unreadable.status).toBe(422);
     expect(unreadable.body.message).toBe(
-      "The new order could not be read. Reload and try again.",
+      "無法讀取新的順序。請重新載入後再試一次。",
     );
   });
 

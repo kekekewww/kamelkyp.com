@@ -474,26 +474,54 @@ describe("social links", () => {
         ]}
       />,
     );
-    expect(html).toContain("1 of 2 links are shown in the footer.");
+    expect(html).toContain("<title>社群連結 — KAMEL STUDIO</title>");
+    expect(html).toContain(
+      "每項變更儲存後立即上線。共 2 個連結，其中 1 個顯示在頁尾。",
+    );
     expect(html).toContain('role="switch" aria-checked="true"');
     expect(html).toContain('role="switch" aria-checked="false"');
-    expect(html).toContain("Hidden");
+    expect(html).toContain(
+      '<span class="p3-switch__label">隱藏<span class="visually-hidden">（網站上的「Website repository」）</span>',
+    );
+    for (const head of [
+      "平台",
+      "中文名稱",
+      "英文名稱",
+      "網址",
+      "使用者名稱",
+      "圖示",
+    ]) {
+      expect(html).toContain(`<span>${head}</span>`);
+    }
+    expect(html).toContain('aria-label="社群連結"');
+    expect(html).toContain('placeholder="選填"');
+    expect(html).toContain(">平台預設</option>");
+    expect(html).toContain(">電子郵件</option>");
+    expect(html).toContain(">其他</option>");
+    expect(html).toContain(">刪除…</button>");
+    expect(html).toContain("顯示在網站上");
     const preview = html.slice(html.indexOf("p3-footer-preview"));
+    expect(preview).toContain("公開頁尾");
+    expect(preview).toContain('aria-label="預覽語言"');
     expect(preview).toContain("GitHub");
     expect(preview).not.toContain("Website repository");
+    expect(preview).toContain("只會依這個順序列出設為「顯示」的連結。");
     expect(html).toContain('value="update"');
     expect(html).toContain('value="create"');
     expect(html).toContain("調整順序：GitHub，第 1 個，共 2 個");
     // Edits never carry the enabled flag; only the switch changes it.
     const rowForm = html.slice(
-      html.indexOf('aria-label="Link: GitHub"'),
-      html.indexOf("Add a link"),
+      html.indexOf('aria-label="連結：GitHub"'),
+      html.indexOf("新增連結"),
     );
+    expect(rowForm).toContain(">儲存</button>");
     expect(rowForm).not.toContain('name="enabled:bool"');
   });
 
   it("invites the first link", () => {
-    expect(render(<SocialLinks links={[]} />)).toContain("No social links yet");
+    const html = render(<SocialLinks links={[]} />);
+    expect(html).toContain("還沒有社群連結");
+    expect(html).toContain("沒有顯示中的連結，所以頁尾不會列出這個群組。");
   });
 
   it("previews the Find Me group as Settings → Footer names it", () => {
@@ -507,9 +535,9 @@ describe("social links", () => {
     expect(preview).toContain("Elsewhere");
     expect(preview).toContain('href="/studio/settings/footer"');
     expect(preview).toContain(
-      "Rename, move or hide this group in Settings → Footer.",
+      "到「設定 → 頁尾」重新命名、移動或隱藏這個群組。",
     );
-    expect(preview).not.toContain("This group is hidden");
+    expect(preview).not.toContain("這個群組已在");
   });
 
   it("says when Settings → Footer hides the Find Me group", () => {
@@ -521,6 +549,6 @@ describe("social links", () => {
     );
     const preview = html.slice(html.indexOf("p3-footer-preview"));
     expect(preview).toContain("Find Me");
-    expect(preview).toContain("This group is hidden in Settings → Footer.");
+    expect(preview).toContain("這個群組已在「設定 → 頁尾」中隱藏。");
   });
 });

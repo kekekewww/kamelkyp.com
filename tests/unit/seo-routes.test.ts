@@ -221,11 +221,11 @@ describe("Studio hints (WP4 §4.12)", () => {
   it("states the share image fallbacks", () => {
     hint(
       "settings/site-form.tsx",
-      "Shown when the homepage is shared, and by pages without their own image when no default social image is set. 1200 × 630 works best. When empty, the homepage uses the default social image, then the built-in Kamel image.",
+      "分享主頁時顯示；沒有設定預設社群分享圖片時，沒有自己圖片的頁面也會使用。建議尺寸 1200 × 630。留空時，主頁會先用預設社群分享圖片，再用內建的 Kamel 圖片。",
     );
     hint(
       "settings/site-form.tsx",
-      "Used by pages that have no image of their own. When empty, the OpenGraph image is used, then the built-in Kamel image.",
+      "沒有自己圖片的頁面會使用這張。留空時，會先用 OpenGraph 圖片，再用內建的 Kamel 圖片。",
     );
   });
 

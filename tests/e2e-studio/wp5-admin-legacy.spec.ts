@@ -73,7 +73,7 @@ const SCREENS: Array<[string, RegExp, string]> = [
   ["/admin/cases", /\/studio\/commissions$/, "Commissions"],
   ["/admin/services", /\/studio\/services\/pricing$/, "Pricing"],
   ["/admin/terms", /\/studio\/services\/terms$/, "Terms"],
-  ["/admin/links", /\/studio\/settings\/footer$/, "Footer"],
+  ["/admin/links", /\/studio\/settings\/footer$/, "頁尾"],
 ];
 
 for (const [path, url, heading] of SCREENS) {

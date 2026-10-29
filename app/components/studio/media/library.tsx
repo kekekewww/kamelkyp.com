@@ -32,24 +32,22 @@ import { useFetcherSettled } from "../ui/use-fetcher-settled";
 import { CopyUrlButton } from "./copy-url";
 import { MediaUploader } from "./uploader";
 
-const KIND_OPTIONS: Array<{ value: MediaKind | ""; label: string }> = [
-  { value: "", label: "All kinds" },
-  { value: "image", label: "Images" },
-  { value: "audio", label: "Audio" },
-  { value: "video", label: "Video" },
-  { value: "document", label: "Documents" },
-  { value: "embed", label: "Embeds" },
-  { value: "link", label: "Links" },
-];
-
 const KIND_LABEL: Record<MediaKind, string> = {
-  image: "Image",
-  audio: "Audio",
-  video: "Video",
-  document: "Document",
-  embed: "Embed",
-  link: "Link",
+  image: "圖片",
+  audio: "音訊",
+  video: "影片",
+  document: "文件",
+  embed: "嵌入內容",
+  link: "連結",
 };
+
+const KIND_OPTIONS: Array<{ value: MediaKind | ""; label: string }> = [
+  { value: "", label: "所有類型" },
+  ...(Object.keys(KIND_LABEL) as MediaKind[]).map((kind) => ({
+    value: kind,
+    label: KIND_LABEL[kind],
+  })),
+];
 
 type ActionData = {
   ok?: boolean;
@@ -86,12 +84,12 @@ function StatusStrip({ data }: { data: MediaLibraryData }) {
     onSettled: (result) => {
       if (result?.ok) {
         toast.show({
-          message: `Usage index rebuilt: ${result.usages ?? 0} usages across ${result.assets ?? 0} assets`,
+          message: `已重建使用索引：${result.assets ?? 0} 個檔案共 ${result.usages ?? 0} 處使用`,
         });
       } else if (result) {
         toast.show({
           tone: "error",
-          message: result.message ?? "The usage index could not be rebuilt.",
+          message: result.message ?? "無法重建使用索引。",
         });
       }
     },
@@ -99,7 +97,7 @@ function StatusStrip({ data }: { data: MediaLibraryData }) {
 
   const { uploads, analysis } = data;
   return (
-    <section className="studio-media-status" aria-label="Media status">
+    <section className="studio-media-status" aria-label="媒體狀態">
       <p className="studio-media-status__item">
         <span
           className="studio-media-status__dot"
@@ -108,14 +106,14 @@ function StatusStrip({ data }: { data: MediaLibraryData }) {
         />
         {uploads.enabled ? (
           <>
-            Uploads on
+            上傳功能已開啟
             <span className="studio-media-status__host">{uploads.host}</span>
           </>
         ) : (
           <>
-            Uploads off
+            上傳功能已關閉
             <span className="studio-media-status__note">
-              No media bucket is configured. Register URL still works.
+              沒有設定媒體儲存空間。仍可使用「加入 URL」。
             </span>
           </>
         )}
@@ -126,27 +124,26 @@ function StatusStrip({ data }: { data: MediaLibraryData }) {
           data-on={analysis.enabled ? "" : undefined}
           aria-hidden="true"
         />
-        {analysis.enabled ? "Audio analysis on" : "Audio analysis off"}
+        {analysis.enabled ? "音訊分析已開啟" : "音訊分析已關閉"}
         {analysis.host ? (
           <span className="studio-media-status__host">{analysis.host}</span>
         ) : null}
         <span className="studio-media-status__note">
           {analysis.enabled
-            ? "The public player reads levels from audio on this host."
+            ? "公開播放器會讀取這個主機上音訊的音量。"
             : analysis.host
-              ? "Add the bucket's CORS rule, test an audio file, then add the host to MEDIA_CORS_HOSTS."
-              : "Set MEDIA_PUBLIC_BASE_URL to serve uploads."}
+              ? "請加上儲存空間的 CORS 規則，測試一個音訊檔案，再把主機加入 MEDIA_CORS_HOSTS。"
+              : "請設定 MEDIA_PUBLIC_BASE_URL 才能提供上傳的檔案。"}
           {analysis.corsHosts.length > 0
-            ? ` Analysis runs for: ${analysis.corsHosts.join(", ")}.`
+            ? `分析適用於：${analysis.corsHosts.join("、")}。`
             : ""}
         </span>
       </p>
       {data.pendingCount > 0 ? (
         <p className="studio-media-status__item studio-media-status__item--warn">
-          {data.pendingCount} {data.pendingCount === 1 ? "upload" : "uploads"}{" "}
-          pending or failed
+          {`${data.pendingCount} 個上傳尚未完成或失敗`}
           <span className="studio-media-status__note">
-            Unfinished uploads are removed after 24 hours.
+            未完成的上傳會在 24 小時後移除。
           </span>
         </p>
       ) : null}
@@ -158,7 +155,7 @@ function StatusStrip({ data }: { data: MediaLibraryData }) {
           className="studio-btn studio-btn--ghost studio-btn--compact"
           aria-busy={fetcher.state !== "idle" || undefined}
         >
-          {fetcher.state !== "idle" ? "Rebuilding…" : "Rebuild usage index"}
+          {fetcher.state !== "idle" ? "重建中…" : "重建使用索引"}
         </button>
       </StudioForm>
     </section>
@@ -173,7 +170,7 @@ function RegisterUrlPanel({ onDone }: { onDone: () => void }) {
   useFetcherSettled(fetcher, {
     onSettled: (result) => {
       if (result?.ok && result.asset) {
-        toast.show({ message: `Registered ${result.asset.filename}` });
+        toast.show({ message: `已加入 ${result.asset.filename}` });
         formRef.current?.reset();
         onDone();
       }
@@ -184,7 +181,7 @@ function RegisterUrlPanel({ onDone }: { onDone: () => void }) {
   return (
     <section className="studio-media-panel" aria-labelledby={`${id}-title`}>
       <h2 className="studio-section-label" id={`${id}-title`}>
-        Register URL
+        加入 URL
       </h2>
       <StudioForm
         fetcher={fetcher}
@@ -192,7 +189,7 @@ function RegisterUrlPanel({ onDone }: { onDone: () => void }) {
         className="studio-media-register"
       >
         <label className="studio-field__label" htmlFor={`${id}-url`}>
-          Address (https://)
+          網址（https://）
         </label>
         <input
           id={`${id}-url`}
@@ -205,23 +202,23 @@ function RegisterUrlPanel({ onDone }: { onDone: () => void }) {
           aria-describedby={`${id}-hint`}
         />
         <p className="studio-hint" id={`${id}-hint`}>
-          YouTube, Google Drive, GitHub raw audio, or any https:// image, audio,
-          video or PDF. Dropbox and MediaFire are kept as links.
+          YouTube、Google Drive、GitHub raw 音訊，或任何 https://
+          的圖片、音訊、影片或 PDF。Dropbox 與 MediaFire 會保留為連結。
         </p>
         <div className="studio-picker__pair">
           <input
             className="studio-input"
             name="title.zh"
             lang="zh-Hant"
-            aria-label="Title ZH"
-            placeholder="Title ZH"
+            aria-label="中文標題"
+            placeholder="中文標題"
           />
           <input
             className="studio-input"
             name="title.en"
             lang="en"
-            aria-label="Title EN"
-            placeholder="Title EN"
+            aria-label="英文標題"
+            placeholder="英文標題"
           />
         </div>
         <div className="studio-picker__pair">
@@ -229,15 +226,15 @@ function RegisterUrlPanel({ onDone }: { onDone: () => void }) {
             className="studio-input"
             name="alt.zh"
             lang="zh-Hant"
-            aria-label="Alt text ZH (images)"
-            placeholder="Alt text ZH (images)"
+            aria-label="中文替代文字（圖片）"
+            placeholder="中文替代文字（圖片）"
           />
           <input
             className="studio-input"
             name="alt.en"
             lang="en"
-            aria-label="Alt text EN (images)"
-            placeholder="Alt text EN (images)"
+            aria-label="英文替代文字（圖片）"
+            placeholder="英文替代文字（圖片）"
           />
         </div>
         {error ? (
@@ -253,7 +250,7 @@ function RegisterUrlPanel({ onDone }: { onDone: () => void }) {
             className="studio-btn studio-btn--secondary studio-btn--compact"
             aria-busy={fetcher.state !== "idle" || undefined}
           >
-            {fetcher.state !== "idle" ? "Registering…" : "Register"}
+            {fetcher.state !== "idle" ? "加入中…" : "加入"}
           </button>
         </div>
       </StudioForm>
@@ -280,13 +277,13 @@ function Filters({ filters }: { filters: MediaLibraryData["filters"] }) {
       ref={formRef}
       method="get"
       role="search"
-      aria-label="Filter media"
+      aria-label="篩選媒體"
       className="studio-filterbar"
       preventScrollReset
     >
       <div className="studio-filterbar__search">
         <label className="visually-hidden" htmlFor={`${id}-q`}>
-          Search media
+          搜尋媒體
         </label>
         <input
           ref={searchRef}
@@ -294,12 +291,12 @@ function Filters({ filters }: { filters: MediaLibraryData["filters"] }) {
           className="studio-input"
           type="search"
           name="q"
-          placeholder="Search filename, title, alt text  /"
+          placeholder="搜尋檔名、標題、替代文字  /"
           defaultValue={filters.q}
         />
       </div>
       <label className="visually-hidden" htmlFor={`${id}-kind`}>
-        Kind
+        類型
       </label>
       <select
         id={`${id}-kind`}
@@ -315,11 +312,11 @@ function Filters({ filters }: { filters: MediaLibraryData["filters"] }) {
         ))}
       </select>
       <fieldset className="studio-segmented">
-        <legend className="visually-hidden">Usage</legend>
+        <legend className="visually-hidden">使用情況</legend>
         {[
-          { value: "", label: "Any use" },
-          { value: "used", label: "Used" },
-          { value: "unused", label: "Unused" },
+          { value: "", label: "不限" },
+          { value: "used", label: "使用中" },
+          { value: "unused", label: "未使用" },
         ].map((option) => (
           <label className="studio-segmented__option" key={option.value}>
             <input
@@ -341,7 +338,7 @@ function Filters({ filters }: { filters: MediaLibraryData["filters"] }) {
           defaultChecked={filters.missingAlt}
           onChange={submit}
         />
-        <span>Missing alt text</span>
+        <span>缺少替代文字</span>
       </label>
       <label className="studio-check studio-media-filter__check">
         <input
@@ -351,21 +348,21 @@ function Filters({ filters }: { filters: MediaLibraryData["filters"] }) {
           defaultChecked={filters.archived}
           onChange={submit}
         />
-        <span>Archived</span>
+        <span>已封存</span>
       </label>
       <button
         type="submit"
         className="studio-btn studio-btn--ghost studio-btn--compact"
       >
-        Apply
+        套用
       </button>
     </Form>
   );
 }
 
 function usageLabel(item: LibraryItemView): string {
-  if (item.usageCount === 0) return "Unused";
-  return `Used in ${item.usageCount} ${item.usageCount === 1 ? "place" : "places"}`;
+  if (item.usageCount === 0) return "未使用";
+  return `用於 ${item.usageCount} 處`;
 }
 
 function Row({ item }: { item: LibraryItemView }) {
@@ -393,25 +390,25 @@ function Row({ item }: { item: LibraryItemView }) {
       <div className="studio-media-row__flags">
         <span className="studio-media-row__usage">{usageLabel(item)}</span>
         {item.publishedUsageCount > 0 ? (
-          <span className="studio-badge studio-badge--published">Live</span>
+          <span className="studio-badge studio-badge--published">已上線</span>
         ) : null}
         {item.missingAlt ? (
           <span className="studio-badge studio-media-flag--warn">
-            Alt text missing
+            缺少替代文字
           </span>
         ) : null}
         {summary.state === "pending" ? (
           <span className="studio-badge studio-media-flag--warn">
-            Upload pending
+            上傳未完成
           </span>
         ) : null}
         {summary.state === "failed" ? (
           <span className="studio-badge studio-media-flag--danger">
-            Upload failed
+            上傳失敗
           </span>
         ) : null}
         {item.archived ? (
-          <span className="studio-badge studio-badge--archived">Archived</span>
+          <span className="studio-badge studio-badge--archived">已封存</span>
         ) : null}
       </div>
       <span className="studio-media-row__date">
@@ -422,7 +419,7 @@ function Row({ item }: { item: LibraryItemView }) {
         {playable && summary.url ? (
           <details className="studio-media-row__play">
             <summary className="studio-btn studio-btn--ghost studio-btn--compact">
-              Play
+              播放
             </summary>
             {summary.kind === "audio" ? (
               // biome-ignore lint/a11y/useMediaCaption: owner-side preview of an uploaded file
@@ -458,7 +455,7 @@ export function MediaLibraryView({ data }: { data: MediaLibraryData }) {
   useEffect(() => {
     if (deleted && shownDeleted.current !== deleted) {
       shownDeleted.current = deleted;
-      toast.show({ message: `Deleted ${deleted}` });
+      toast.show({ message: `已刪除 ${deleted}` });
     }
   }, [deleted, toast]);
 
@@ -474,7 +471,7 @@ export function MediaLibraryView({ data }: { data: MediaLibraryData }) {
 
   return (
     <StudioPage
-      title="Media"
+      title="媒體庫"
       actions={
         <>
           <button
@@ -483,7 +480,7 @@ export function MediaLibraryView({ data }: { data: MediaLibraryData }) {
             aria-expanded={panel === "upload"}
             onClick={() => toggle("upload")}
           >
-            Upload
+            上傳
           </button>
           <button
             type="button"
@@ -491,7 +488,7 @@ export function MediaLibraryView({ data }: { data: MediaLibraryData }) {
             aria-expanded={panel === "url"}
             onClick={() => toggle("url")}
           >
-            Register URL
+            加入 URL
           </button>
         </>
       }
@@ -499,7 +496,7 @@ export function MediaLibraryView({ data }: { data: MediaLibraryData }) {
       <div className="studio-media">
         <StatusStrip data={data} />
         {panel === "upload" ? (
-          <section className="studio-media-panel" aria-label="Upload">
+          <section className="studio-media-panel" aria-label="上傳">
             <MediaUploader
               variant="library"
               onUploaded={() => revalidator.revalidate()}
@@ -513,45 +510,45 @@ export function MediaLibraryView({ data }: { data: MediaLibraryData }) {
         {data.items.length === 0 ? (
           filtered ? (
             <EmptyState
-              title="No media matches these filters"
+              title="沒有符合篩選條件的媒體"
               action={
                 <Link className="studio-link" to="/studio/media">
-                  Clear filters
+                  清除篩選
                 </Link>
               }
             />
           ) : (
             <EmptyState
-              title="No media yet"
-              body="Upload a file or register a URL to start the library."
+              title="還沒有媒體"
+              body="上傳檔案或加入 URL，開始建立媒體庫。"
               action={
                 <button
                   type="button"
                   className="studio-btn studio-btn--secondary studio-btn--compact"
                   onClick={() => setPanel("upload")}
                 >
-                  Upload
+                  上傳
                 </button>
               }
             />
           )
         ) : (
-          <ul className="studio-media-rows" aria-label="Media assets">
+          <ul className="studio-media-rows" aria-label="媒體檔案">
             {data.items.map((item) => (
               <Row key={item.summary.id} item={item} />
             ))}
           </ul>
         )}
         {data.next || data.filters.cursor ? (
-          <nav className="studio-media-pager" aria-label="Pages">
+          <nav className="studio-media-pager" aria-label="分頁">
             {data.filters.cursor ? (
               <Link className="studio-link" to={pageHref(params, null)}>
-                Newest
+                最新
               </Link>
             ) : null}
             {data.next ? (
               <Link className="studio-link" to={pageHref(params, data.next)}>
-                Older media
+                較舊的媒體
               </Link>
             ) : null}
           </nav>

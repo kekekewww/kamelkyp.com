@@ -116,7 +116,7 @@ function classifyExternalUrl(
         {
           field: "url",
           code: "invalid_url",
-          message: "Use an https:// address.",
+          message: "請使用 https:// 開頭的網址。",
         },
       ],
     });

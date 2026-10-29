@@ -5,42 +5,45 @@
 import type { MediaUsage } from "../../../lib/cms/schemas/media-asset";
 
 const TYPE_LABEL: Record<MediaUsage["entityType"], string> = {
-  project: "Project",
-  music: "Music",
-  recognition: "Recognition",
-  writing: "Writing",
-  service: "Service",
-  brand_settings: "Settings",
-  site_settings: "Settings",
+  project: "作品",
+  music: "音樂",
+  recognition: "獲獎與肯定",
+  writing: "文章",
+  service: "服務",
+  brand_settings: "設定",
+  site_settings: "設定",
 };
 
+/** The editors' own names for these fields. */
 const FIELD_LABEL: Record<string, string> = {
-  coverImageId: "Cover image",
-  coverVideoId: "Cover video",
-  socialImageId: "Social image",
-  gallery: "Gallery",
-  artworkId: "Artwork",
-  audioPreviewId: "Preview audio",
-  fullAudioId: "Full audio",
-  imageId: "Image",
-  portraitId: "Portrait",
-  logoId: "Logo",
-  faviconId: "Favicon",
-  brandAssetIds: "Brand assets",
-  ogImageId: "OpenGraph image",
-  defaultSocialImageId: "Default social image",
+  coverImageId: "封面圖片",
+  coverVideoId: "封面影片",
+  socialImageId: "社群分享圖片",
+  gallery: "圖集",
+  artworkId: "封面圖片",
+  audioPreviewId: "試聽音訊",
+  fullAudioId: "完整音訊",
+  imageId: "圖片",
+  portraitId: "肖像照",
+  logoId: "標誌",
+  faviconId: "網站圖示",
+  brandAssetIds: "品牌素材",
+  ogImageId: "OpenGraph 圖片",
+  defaultSocialImageId: "預設社群分享圖片",
 };
+
+const LOCALE_NAME: Record<string, string> = { zh: "中文", en: "英文" };
 
 export function usageTypeLabel(usage: Pick<MediaUsage, "entityType">): string {
-  return TYPE_LABEL[usage.entityType] ?? "Entry";
+  return TYPE_LABEL[usage.entityType] ?? "項目";
 }
 
-/** `body.zh` → "Content blocks (ZH)", known ids → their field names. */
+/** `body.zh` → "內容區塊（中文）", known ids → their field names. */
 export function usageFieldLabel(field: string): string {
   const known = FIELD_LABEL[field];
   if (known) return known;
   const block = /^(body|content)\.(zh|en)$/.exec(field);
-  if (block) return `Content blocks (${block[2]?.toUpperCase()})`;
+  if (block) return `內容區塊（${LOCALE_NAME[block[2] ?? ""] ?? block[2]}）`;
   return field;
 }
 

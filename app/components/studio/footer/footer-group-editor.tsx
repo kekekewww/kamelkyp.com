@@ -48,6 +48,11 @@ const newLinkKey = () => {
   return `new:${newLinkCount}`;
 };
 
+const LOCALE_NAME: Readonly<Record<Locale, string>> = {
+  zh: "中文",
+  en: "英文",
+};
+
 export type FooterFailure = {
   ok: false;
   code: string;
@@ -103,9 +108,9 @@ function DerivedLinks({
     <div className="studio-footer__derived">
       {lists.map(({ locale, links }) => (
         <div className="studio-footer__derived-locale" key={locale}>
-          <p className="studio-footer__locale-tag">{locale.toUpperCase()}</p>
+          <p className="studio-footer__locale-tag">{LOCALE_NAME[locale]}</p>
           {links.length === 0 ? (
-            <p className="studio-hint">No link to show.</p>
+            <p className="studio-hint">沒有可顯示的連結。</p>
           ) : (
             <ul
               className="studio-footer__derived-list"
@@ -145,12 +150,12 @@ function LinkFields({
   return (
     <div className="studio-footer__link" data-link-key={link.key}>
       <label className="studio-footer__link-cell">
-        <span className="studio-footer__locale-tag">ZH</span>
+        <span className="studio-footer__locale-tag">中文</span>
         <input
           name={field("label.zh")}
           lang="zh-Hant"
           className="studio-input"
-          aria-label={`Link ${number} label ZH`}
+          aria-label={`第 ${number} 個連結的中文連結文字`}
           maxLength={FOOTER_LIMITS.linkLabel}
           defaultValue={link.label.zh}
           aria-invalid={zhError ? true : undefined}
@@ -167,12 +172,12 @@ function LinkFields({
         ) : null}
       </label>
       <label className="studio-footer__link-cell">
-        <span className="studio-footer__locale-tag">EN</span>
+        <span className="studio-footer__locale-tag">英文</span>
         <input
           name={field("label.en")}
           lang="en"
           className="studio-input"
-          aria-label={`Link ${number} label EN`}
+          aria-label={`第 ${number} 個連結的英文連結文字`}
           maxLength={FOOTER_LIMITS.linkLabel}
           defaultValue={link.label.en}
           aria-invalid={enError ? true : undefined}
@@ -189,15 +194,15 @@ function LinkFields({
         ) : null}
       </label>
       <label className="studio-footer__link-cell studio-footer__link-url">
-        <span className="studio-footer__locale-tag">Address</span>
+        <span className="studio-footer__locale-tag">網址</span>
         <input
           name={field("url")}
           className="studio-input"
-          aria-label={`Link ${number} address`}
+          aria-label={`第 ${number} 個連結的網址`}
           inputMode="url"
           spellCheck={false}
           autoComplete="off"
-          placeholder="https://…, name@example.com or /works"
+          placeholder="https://…、name@example.com 或 /works"
           defaultValue={link.url}
           aria-invalid={urlError ? true : undefined}
           aria-describedby={urlError ? errorId("url") : undefined}
@@ -220,8 +225,8 @@ function LinkFields({
           value="true"
           defaultChecked={link.enabled}
         />
-        Shown
-        <span className="visually-hidden">{` (link ${number})`}</span>
+        顯示
+        <span className="visually-hidden">{`（第 ${number} 個連結）`}</span>
       </label>
       {link.notes.map((note) => (
         <p className="studio-hint studio-footer__note" key={note}>
@@ -281,12 +286,12 @@ export function FooterGroupEditor({
   const saving = fetcher.state !== "idle";
   const stale = failed?.code === "stale_revision";
   const state = saving
-    ? "Saving…"
+    ? "儲存中…"
     : failed
-      ? "Not saved"
+      ? "儲存失敗"
       : dirty
-        ? "Unsaved changes"
-        : "Saved";
+        ? "尚未儲存的變更"
+        : "已儲存";
   const issues = failed?.issues;
   // Placed once per failure, from the order that failed.
   const linkIssues = useMemo(
@@ -300,7 +305,7 @@ export function FooterGroupEditor({
       ref={formRef}
       className="studio-footer__editor"
       data-footer-group=""
-      aria-label={`Group: ${name}`}
+      aria-label={`群組：${name}`}
       onInput={recompute}
       onChange={recompute}
       onSubmit={(event) => {
@@ -317,11 +322,11 @@ export function FooterGroupEditor({
       <input type="hidden" name="fingerprint" value={group.fingerprint} />
       <LocalizedTextField
         name="label"
-        label="Group label"
+        label="群組名稱"
         maxLength={FOOTER_LIMITS.groupLabel}
         defaultValue={group.label}
         errors={localeErrors(issues, "label")}
-        hint={`Required in ZH and EN.${defaultLabelHint(group.key)}`}
+        hint={`中文與英文都必填。${defaultLabelHint(group.key)}`}
       />
       {builtIn ? (
         <div className="studio-footer__source">
@@ -340,11 +345,11 @@ export function FooterGroupEditor({
         <>
           <ListEditor<StudioFooterLink>
             name="links"
-            label="Links"
+            label="連結"
             items={group.links}
             max={FOOTER_LIMITS.links}
-            addLabel="Add link"
-            itemLabel={(index) => `link ${index + 1}`}
+            addLabel="新增連結"
+            itemLabel={(index) => `第 ${index + 1} 個連結`}
             create={() => ({
               key: newLinkKey(),
               rows: {},
@@ -386,7 +391,7 @@ export function FooterGroupEditor({
           aria-busy={saving || undefined}
           aria-keyshortcuts="Control+S Meta+S"
         >
-          Save group
+          儲存群組
         </button>
       </div>
       {failed && !issues?.length ? (
@@ -398,7 +403,7 @@ export function FooterGroupEditor({
               className="studio-btn studio-btn--secondary studio-btn--compact"
               onClick={() => revalidator.revalidate()}
             >
-              Reload latest
+              載入最新版本
             </button>
           ) : null}
         </div>

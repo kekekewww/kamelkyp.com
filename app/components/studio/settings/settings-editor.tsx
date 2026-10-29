@@ -25,10 +25,10 @@ import {
 } from "./form-kit";
 
 const STATE_WORD = {
-  saved: "Saved",
-  unsaved: "Unsaved changes",
-  saving: "Saving…",
-  error: "Error",
+  saved: "已儲存",
+  unsaved: "尚未儲存的變更",
+  saving: "儲存中…",
+  error: "儲存失敗",
 } as const;
 
 export function SettingsEditor({
@@ -91,22 +91,20 @@ export function SettingsEditor({
   return (
     <StudioPage
       title={title}
-      breadcrumb={<Link to="/studio/settings">Settings</Link>}
+      breadcrumb={<Link to="/studio/settings">設定</Link>}
       status={<SaveStateIndicator state={editor.state} />}
       actions={
         <>
-          <span className="studio-kit-live">
-            Saving applies it to the live site
-          </span>
+          <span className="studio-kit-live">儲存後會套用到正式網站</span>
           <IntentButton
             intent="save"
             form={formId}
             variant="primary"
             compact
             pending={pendingIntent === "save"}
-            pendingLabel="Saving…"
+            pendingLabel="儲存中…"
           >
-            Save
+            儲存
           </IntentButton>
         </>
       }
@@ -150,15 +148,15 @@ export function SettingsEditor({
             <span className="studio-kit-footer__state" aria-hidden="true">
               {STATE_WORD[editor.state.kind]}
             </span>
-            <span className="studio-hint">Save — goes live immediately</span>
+            <span className="studio-hint">儲存後立即上線</span>
             <IntentButton
               intent="save"
               variant="primary"
               compact
               pending={pendingIntent === "save"}
-              pendingLabel="Saving…"
+              pendingLabel="儲存中…"
             >
-              Save
+              儲存
             </IntentButton>
           </div>
         </StudioForm>

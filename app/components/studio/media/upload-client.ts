@@ -28,14 +28,14 @@ import {
 import type { LocalizedText } from "../../../lib/cms/types";
 
 const KIND_NOUN: Record<UploadKind, string> = {
-  image: "an image",
-  audio: "audio",
-  video: "a video",
-  document: "a PDF document",
+  image: "圖片",
+  audio: "音訊",
+  video: "影片",
+  document: "PDF 文件",
 };
 
 const ALLOWED_SUMMARY =
-  "Use JPEG, PNG, WebP, AVIF or GIF images; MP3, WAV, AAC, M4A, OGG or FLAC audio; MP4 or WebM video; or PDF documents.";
+  "請使用 JPEG、PNG、WebP、AVIF 或 GIF 圖片；MP3、WAV、AAC、M4A、OGG 或 FLAC 音訊；MP4 或 WebM 影片；或 PDF 文件。";
 
 type Preflight =
   | { ok: true; kind: UploadKind; mimeType: string }
@@ -52,7 +52,7 @@ export function preflightUpload(file: File, expected?: MediaKind): Preflight {
   if (!actual) {
     return {
       ok: false,
-      message: `${file.name} is not allowed. ${ALLOWED_SUMMARY}`,
+      message: `${file.name} 不是允許的檔案類型。${ALLOWED_SUMMARY}`,
     };
   }
   const expectedKind =
@@ -60,7 +60,7 @@ export function preflightUpload(file: File, expected?: MediaKind): Preflight {
   if (expectedKind && actual !== expectedKind) {
     return {
       ok: false,
-      message: `This field needs ${KIND_NOUN[expectedKind]}. ${file.name} is ${KIND_NOUN[actual]}.`,
+      message: `這個欄位需要${KIND_NOUN[expectedKind]}。${file.name} 是${KIND_NOUN[actual]}。`,
     };
   }
   const check = checkUploadDeclaration(
@@ -69,21 +69,21 @@ export function preflightUpload(file: File, expected?: MediaKind): Preflight {
   );
   if (check.ok) return check;
   if (check.code === "empty_file") {
-    return { ok: false, message: `${file.name} is empty.` };
+    return { ok: false, message: `${file.name} 是空的檔案。` };
   }
   if (check.code === "file_too_large") {
     const longMedia =
       actual === "audio" || actual === "video"
-        ? " Register a YouTube or SoundCloud link for longer media."
+        ? "較長的媒體請改為加入 YouTube 或 SoundCloud 連結。"
         : "";
     return {
       ok: false,
-      message: `${file.name} is ${formatBytes(file.size)}; ${actual} uploads are limited to ${limitLabel(check.maxBytes ?? 0)}.${longMedia}`,
+      message: `${file.name} 有 ${formatBytes(file.size)}；${KIND_NOUN[actual]}上傳上限為 ${limitLabel(check.maxBytes ?? 0)}。${longMedia}`,
     };
   }
   return {
     ok: false,
-    message: `${file.name} is not allowed. ${ALLOWED_SUMMARY}`,
+    message: `${file.name} 不是允許的檔案類型。${ALLOWED_SUMMARY}`,
   };
 }
 
@@ -100,11 +100,10 @@ export class UploadFailure extends Error {
 }
 
 const CLIENT_MESSAGES: Record<string, string> = {
-  network_error:
-    "The connection dropped during the upload. Check the network and retry.",
-  aborted: "Upload cancelled.",
+  network_error: "上傳時連線中斷。請檢查網路後再試一次。",
+  aborted: "已取消上傳。",
   session_expired: SESSION_EXPIRED_MESSAGE,
-  unexpected: "The upload failed. Try again.",
+  unexpected: "上傳失敗，請再試一次。",
 };
 
 function failure(code: string, status = 0, message?: string): UploadFailure {

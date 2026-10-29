@@ -13,31 +13,42 @@ import { Switch, TextInput } from "../ui";
 
 type CountKey = "featuredProjectCount" | "writingCount" | "recognitionCount";
 
+/** Section names as the public homepage heads them. */
 export const SECTION_INFO: Record<
   HomepageSection,
   {
     label: string;
-    count?: { key: CountKey; min: number; max: number; noun: string };
+    count?: { key: CountKey; min: number; max: number; label: string };
   }
 > = {
   showreel: { label: "Showreel" },
   selectedWork: {
-    label: "Selected work",
-    count: { key: "featuredProjectCount", min: 1, max: 12, noun: "projects" },
+    label: "精選作品",
+    count: {
+      key: "featuredProjectCount",
+      min: 1,
+      max: 12,
+      label: "精選作品數量",
+    },
   },
-  capabilities: { label: "Capabilities" },
+  capabilities: { label: "能力範圍" },
   recognition: {
-    label: "Recognition",
-    count: { key: "recognitionCount", min: 0, max: 12, noun: "entries" },
+    label: "獲獎與肯定",
+    count: {
+      key: "recognitionCount",
+      min: 0,
+      max: 12,
+      label: "獲獎與肯定筆數",
+    },
   },
-  services: { label: "Services" },
-  pricing: { label: "Pricing" },
-  about: { label: "About" },
+  services: { label: "服務" },
+  pricing: { label: "價格參考" },
+  about: { label: "關於" },
   writing: {
-    label: "Writing",
-    count: { key: "writingCount", min: 0, max: 12, noun: "entries" },
+    label: "文章與貼文",
+    count: { key: "writingCount", min: 0, max: 12, label: "文章篇數" },
   },
-  contact: { label: "Contact" },
+  contact: { label: "聯絡" },
 };
 
 export function HomepageSectionsFields({
@@ -48,10 +59,7 @@ export function HomepageSectionsFields({
   errors?: (field: string) => string | null;
 }) {
   return (
-    <ol
-      className="studio-running-order"
-      aria-label="Homepage sections in page order"
-    >
+    <ol className="studio-running-order" aria-label="主頁區塊（依頁面順序）">
       {HOMEPAGE_SECTIONS.map((key, index) => {
         const info = SECTION_INFO[key];
         const count = info.count;
@@ -68,7 +76,7 @@ export function HomepageSectionsFields({
             {count ? (
               <TextInput
                 name={`homepage.${count.key}:number`}
-                label={`Number of ${count.noun}`}
+                label={count.label}
                 type="number"
                 inputMode="numeric"
                 min={count.min}

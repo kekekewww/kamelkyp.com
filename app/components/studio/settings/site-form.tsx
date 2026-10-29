@@ -34,12 +34,12 @@ const STORAGE = "studio:sections:site";
 
 const SECTIONS = [
   { id: "seo", label: "SEO" },
-  { id: "contact", label: "Contact" },
-  { id: "navigation", label: "Navigation" },
-  { id: "footer", label: "Footer" },
-  { id: "availability", label: "Availability" },
-  { id: "homepage", label: "Homepage" },
-  { id: "service-pages", label: "Service pages" },
+  { id: "contact", label: "聯絡" },
+  { id: "navigation", label: "導覽" },
+  { id: "footer", label: "頁尾" },
+  { id: "availability", label: "接案狀態" },
+  { id: "homepage", label: "主頁" },
+  { id: "service-pages", label: "服務頁面" },
 ];
 
 const SECTION_FIELDS: Record<string, RegExp> = {
@@ -51,27 +51,29 @@ const SECTION_FIELDS: Record<string, RegExp> = {
   "service-pages": /^(serviceAreas|servicesPage|softwarePage)\b/,
 };
 
+/** The public header's names for the menu items (`copy.ts`). */
 const NAV_LABEL: Record<NavKey, string> = {
-  work: "Work",
-  services: "Services",
-  about: "About",
-  writing: "Writing",
+  work: "作品",
+  services: "服務",
+  about: "關於",
+  writing: "文章",
 };
 
 export const AVAILABILITY_LABEL: Record<
   (typeof AVAILABILITY_STATUSES)[number],
   string
 > = {
-  unspecified: "Not shown",
-  available: "Available for new work",
-  limited: "Limited availability",
-  unavailable: "Not taking new work",
+  unspecified: "不顯示",
+  available: "可接新案",
+  limited: "檔期有限",
+  unavailable: "暫不接新案",
 };
 
+/** The public footer's names for the service areas. */
 const AREA_LABEL: Record<string, string> = {
-  mixing: "Mixing",
-  song_transition: "Song transition",
-  software: "Software",
+  mixing: "混音",
+  song_transition: "歌曲銜接",
+  software: "軟體與互動",
 };
 
 const blank = () => ({ zh: "", en: "" });
@@ -84,7 +86,7 @@ function NavigationField({
   const [order, setOrder] = useState(items.map((item) => item.key));
   const visible = new Map(items.map((item) => [item.key, item.visible]));
   return (
-    <ol className="studio-settings-nav" aria-label="Navigation items in order">
+    <ol className="studio-settings-nav" aria-label="導覽項目（依順序）">
       {order.map((key, index) => (
         <li className="studio-settings-nav__row" key={key}>
           <input
@@ -104,7 +106,7 @@ function NavigationField({
               disabled={index === 0}
               onClick={() => setOrder(moveItem(order, index, index - 1))}
             >
-              <span className="visually-hidden">Move {NAV_LABEL[key]} up</span>
+              <span className="visually-hidden">{`將${NAV_LABEL[key]}上移`}</span>
               <span aria-hidden="true">↑</span>
             </button>
             <button
@@ -113,9 +115,7 @@ function NavigationField({
               disabled={index === order.length - 1}
               onClick={() => setOrder(moveItem(order, index, index + 1))}
             >
-              <span className="visually-hidden">
-                Move {NAV_LABEL[key]} down
-              </span>
+              <span className="visually-hidden">{`將${NAV_LABEL[key]}下移`}</span>
               <span aria-hidden="true">↓</span>
             </button>
           </div>
@@ -145,15 +145,15 @@ function CopyrightField({
     >
       <LocalizedTextField
         name="copyright"
-        label="Copyright line"
-        hint="{year} becomes the current year and {brand} the brand name."
+        label="版權聲明"
+        hint="{year} 會換成今年年份，{brand} 會換成品牌名稱。"
         maxLength={120}
         sameInBoth
         defaultValue={value}
         errors={error}
       />
       <p className="studio-hint">
-        Reads as:{" "}
+        顯示為：
         <span className="studio-settings-sample">
           {formatCopyright(template, {
             year: new Date().getUTCFullYear(),
@@ -181,7 +181,7 @@ export function SiteSettingsForm({
 
   return (
     <SettingsEditor
-      title="Site"
+      title="網站設定"
       formId={FORM_ID}
       backupType="site-settings"
       revision={site.revision}
@@ -198,16 +198,16 @@ export function SiteSettingsForm({
           <EditorSection id="seo" label="SEO" defaultOpen storageKey={STORAGE}>
             <LocalizedTextField
               name="siteTitle"
-              label="Site title"
-              hint="The homepage title. Other pages read “Page — Kamel”."
+              label="網站標題"
+              hint="主頁的標題。其他頁面會顯示「頁面名稱 — Kamel」。"
               maxLength={120}
               defaultValue={value.siteTitle}
               errors={localizedErrors(errors, "siteTitle")}
             />
             <LocalizedTextArea
               name="siteDescription"
-              label="Site description"
-              hint="Used for social previews."
+              label="網站說明"
+              hint="用於社群分享預覽。"
               rows={2}
               maxLength={400}
               defaultValue={value.siteDescription}
@@ -215,8 +215,8 @@ export function SiteSettingsForm({
             />
             <LocalizedTextArea
               name="seoDescription"
-              label="Search description"
-              hint="The default meta description for search results."
+              label="搜尋結果說明"
+              hint="搜尋結果預設顯示的說明（meta description）。"
               rows={2}
               maxLength={400}
               defaultValue={value.seoDescription}
@@ -224,17 +224,17 @@ export function SiteSettingsForm({
             />
             <MediaField
               name="ogImageId"
-              label="OpenGraph image"
+              label="OpenGraph 圖片"
               kind="image"
-              hint="Shown when the homepage is shared, and by pages without their own image when no default social image is set. 1200 × 630 works best. When empty, the homepage uses the default social image, then the built-in Kamel image."
+              hint="分享主頁時顯示；沒有設定預設社群分享圖片時，沒有自己圖片的頁面也會使用。建議尺寸 1200 × 630。留空時，主頁會先用預設社群分享圖片，再用內建的 Kamel 圖片。"
               value={asset(value.ogImageId)}
               error={errorFor(errors, "ogImageId")}
             />
             <MediaField
               name="defaultSocialImageId"
-              label="Default social image"
+              label="預設社群分享圖片"
               kind="image"
-              hint="Used by pages that have no image of their own. When empty, the OpenGraph image is used, then the built-in Kamel image."
+              hint="沒有自己圖片的頁面會使用這張。留空時，會先用 OpenGraph 圖片，再用內建的 Kamel 圖片。"
               value={asset(value.defaultSocialImageId)}
               error={errorFor(errors, "defaultSocialImageId")}
             />
@@ -242,29 +242,24 @@ export function SiteSettingsForm({
 
           <EditorSection
             id="contact"
-            label="Contact"
+            label="聯絡"
             defaultOpen
             storageKey={STORAGE}
           >
             <div className="studio-settings-readonly">
-              <p className="studio-field__label">Contact email</p>
+              <p className="studio-field__label">聯絡信箱</p>
               <p className="studio-settings-readonly__value">
-                {contactEmail || "Not set"}
+                {contactEmail || "尚未設定"}
               </p>
               <Link className="studio-link" to="/studio/settings/brand#contact">
-                Edit in Brand settings
+                到品牌設定編輯
               </Link>
             </div>
           </EditorSection>
 
-          <EditorSection
-            id="navigation"
-            label="Navigation"
-            storageKey={STORAGE}
-          >
+          <EditorSection id="navigation" label="導覽" storageKey={STORAGE}>
             <p className="studio-hint">
-              Order and visibility of the main menu. The labels are part of the
-              site’s interface copy.
+              主選單的順序與顯示。選單名稱屬於網站介面文案。
             </p>
             <NavigationField items={value.navigation.items} />
             {errorFor(errors, "navigation.items") ? (
@@ -274,10 +269,10 @@ export function SiteSettingsForm({
             ) : null}
           </EditorSection>
 
-          <EditorSection id="footer" label="Footer" storageKey={STORAGE}>
+          <EditorSection id="footer" label="頁尾" storageKey={STORAGE}>
             <LocalizedTextArea
               name="footerMessage"
-              label="Footer message"
+              label="頁尾訊息"
               rows={2}
               maxLength={400}
               defaultValue={value.footerMessage}
@@ -292,36 +287,35 @@ export function SiteSettingsForm({
 
           <EditorSection
             id="availability"
-            label="Availability"
+            label="接案狀態"
             storageKey={STORAGE}
           >
             <Select
               name="availability.status"
-              label="Status"
+              label="狀態"
               defaultValue={value.availability.status}
               options={AVAILABILITY_STATUSES.map((status) => ({
                 value: status,
                 label: AVAILABILITY_LABEL[status],
               }))}
-              hint="“Not shown” makes no claim at all on the site."
+              hint="「不顯示」表示網站上完全不提接案狀態。"
             />
             <LocalizedTextField
               name="availability.message"
-              label="Message"
+              label="說明"
               maxLength={200}
               defaultValue={value.availability.message}
               errors={localizedErrors(errors, "availability.message")}
             />
           </EditorSection>
 
-          <EditorSection id="homepage" label="Homepage" storageKey={STORAGE}>
+          <EditorSection id="homepage" label="主頁" storageKey={STORAGE}>
             <p className="studio-hint">
-              Sections in page order. Featured entries and the showreel are
-              chosen on the{" "}
+              依頁面順序排列的區塊。精選項目與 Showreel 在
               <Link className="studio-link" to="/studio/homepage">
-                Homepage
-              </Link>{" "}
-              screen.
+                主頁
+              </Link>
+              頁面選擇。
             </p>
             <HomepageSectionsFields
               homepage={value.homepage}
@@ -331,13 +325,13 @@ export function SiteSettingsForm({
 
           <EditorSection
             id="service-pages"
-            label="Service pages"
+            label="服務頁面"
             storageKey={STORAGE}
           >
             {value.serviceAreas.map((area, index) => (
               <fieldset className="studio-settings-group" key={area.key}>
                 <legend className="studio-section-label">
-                  {AREA_LABEL[area.key] ?? area.key} area
+                  {`${AREA_LABEL[area.key] ?? area.key}領域`}
                 </legend>
                 <input
                   type="hidden"
@@ -346,20 +340,20 @@ export function SiteSettingsForm({
                 />
                 <LocalizedTextField
                   name={`serviceAreas.${index}.name`}
-                  label="Name"
+                  label="名稱"
                   maxLength={120}
                   defaultValue={area.name}
                 />
                 <LocalizedTextArea
                   name={`serviceAreas.${index}.summary`}
-                  label="Summary"
+                  label="摘要"
                   rows={2}
                   maxLength={400}
                   defaultValue={area.summary}
                 />
                 <LocalizedTextField
                   name={`serviceAreas.${index}.linkLabel`}
-                  label="Link label"
+                  label="連結文字"
                   maxLength={120}
                   defaultValue={area.linkLabel}
                 />
@@ -367,16 +361,16 @@ export function SiteSettingsForm({
             ))}
             <ListEditor
               name="servicesPage.process"
-              label="Services page: process steps"
+              label="服務頁面：流程步驟"
               items={value.servicesPage.process}
               create={() => ({ title: blank() })}
-              addLabel="Add step"
+              addLabel="新增步驟"
               max={8}
-              itemLabel={(index) => `step ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 個步驟`}
               renderItem={(item, index) => (
                 <LocalizedTextField
                   name={`servicesPage.process.${index}.title`}
-                  label={`Step ${index + 1}`}
+                  label={`第 ${index + 1} 個步驟`}
                   maxLength={120}
                   defaultValue={item.title}
                 />
@@ -384,7 +378,7 @@ export function SiteSettingsForm({
             />
             <ListEditor
               name="softwarePage.engagementModels"
-              label="Software page: ways to work together"
+              label="軟體與互動頁面：合作方式"
               items={value.softwarePage.engagementModels}
               create={() => ({
                 key: `model-${Date.now().toString(36)}`,
@@ -393,9 +387,9 @@ export function SiteSettingsForm({
                 description: blank(),
                 priceNote: blank(),
               })}
-              addLabel="Add engagement model"
+              addLabel="新增合作方式"
               max={6}
-              itemLabel={(index) => `model ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 種合作方式`}
               renderItem={(item, index) => (
                 <>
                   <input
@@ -405,28 +399,28 @@ export function SiteSettingsForm({
                   />
                   <TextInput
                     name={`softwarePage.engagementModels.${index}.label`}
-                    label="Short label"
+                    label="簡稱"
                     maxLength={40}
                     defaultValue={item.label}
                     className="studio-settings-short"
                   />
                   <LocalizedTextField
                     name={`softwarePage.engagementModels.${index}.title`}
-                    label="Title"
+                    label="標題"
                     maxLength={120}
                     defaultValue={item.title}
                   />
                   <LocalizedTextArea
                     name={`softwarePage.engagementModels.${index}.description`}
-                    label="Description"
+                    label="說明"
                     rows={2}
                     maxLength={600}
                     defaultValue={item.description}
                   />
                   <LocalizedTextField
                     name={`softwarePage.engagementModels.${index}.priceNote`}
-                    label="Price note"
-                    hint="Words only, for example “Quoted per project”."
+                    label="價格說明"
+                    hint="只寫文字，例如「依專案報價」。"
                     maxLength={120}
                     defaultValue={item.priceNote}
                   />
@@ -435,16 +429,16 @@ export function SiteSettingsForm({
             />
             <ListEditor
               name="softwarePage.process"
-              label="Software page: process steps"
+              label="軟體與互動頁面：流程步驟"
               items={value.softwarePage.process}
               create={() => ({ title: blank() })}
-              addLabel="Add step"
+              addLabel="新增步驟"
               max={8}
-              itemLabel={(index) => `step ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 個步驟`}
               renderItem={(item, index) => (
                 <LocalizedTextField
                   name={`softwarePage.process.${index}.title`}
-                  label={`Step ${index + 1}`}
+                  label={`第 ${index + 1} 個步驟`}
                   maxLength={120}
                   defaultValue={item.title}
                 />
@@ -452,22 +446,22 @@ export function SiteSettingsForm({
             />
             <LocalizedTextField
               name="softwarePage.inquiry.subject"
-              label="Software inquiry email subject"
+              label="軟體洽詢信件主旨"
               maxLength={200}
               defaultValue={value.softwarePage.inquiry.subject}
             />
             <ListEditor
               name="softwarePage.inquiry.include"
-              label="What to include in an inquiry"
+              label="洽詢時需提供的內容"
               items={value.softwarePage.inquiry.include}
               create={blank}
-              addLabel="Add point"
+              addLabel="新增要點"
               max={10}
-              itemLabel={(index) => `point ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 個要點`}
               renderItem={(item, index) => (
                 <LocalizedTextField
                   name={`softwarePage.inquiry.include.${index}`}
-                  label={`Point ${index + 1}`}
+                  label={`第 ${index + 1} 個要點`}
                   maxLength={200}
                   defaultValue={item}
                 />

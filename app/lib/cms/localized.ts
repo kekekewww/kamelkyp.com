@@ -61,7 +61,7 @@ export function parseLocalizedText(raw: unknown): LocalizedText {
 /** A display label for Studio lists: zh, then en, then a fallback. */
 export function studioLabel(
   text: LocalizedText | null | undefined,
-  fallback = "Untitled",
+  fallback = "未命名",
 ): string {
   return localize(text, "zh") || localize(text, "en") || fallback;
 }

@@ -97,11 +97,7 @@ function LinkFields({
   const urlError = issueFor(issues, "url");
   return (
     <>
-      <Cell
-        id={field("platform")}
-        label="Platform"
-        className="p3-social__platform"
-      >
+      <Cell id={field("platform")} label="平台" className="p3-social__platform">
         <select
           id={field("platform")}
           name="platform"
@@ -119,7 +115,7 @@ function LinkFields({
           ))}
         </select>
       </Cell>
-      <Cell id={field("zh")} label="Label ZH" error={zhError}>
+      <Cell id={field("zh")} label="中文名稱" error={zhError}>
         <input
           id={field("zh")}
           name="label.zh"
@@ -131,7 +127,7 @@ function LinkFields({
           aria-describedby={described("zh", zhError)}
         />
       </Cell>
-      <Cell id={field("en")} label="Label EN" error={enError}>
+      <Cell id={field("en")} label="英文名稱" error={enError}>
         <input
           id={field("en")}
           name="label.en"
@@ -145,7 +141,7 @@ function LinkFields({
       </Cell>
       <Cell
         id={field("url")}
-        label={platform === "email" ? "Email address" : "Address"}
+        label={platform === "email" ? "電子郵件地址" : "網址"}
         error={urlError}
         className="p3-social__url"
       >
@@ -164,7 +160,7 @@ function LinkFields({
       </Cell>
       <Cell
         id={field("username")}
-        label="Username"
+        label="使用者名稱"
         error={issueFor(issues, "username")}
       >
         <input
@@ -174,18 +170,18 @@ function LinkFields({
           maxLength={100}
           spellCheck={false}
           autoComplete="off"
-          placeholder="Optional"
+          placeholder="選填"
           defaultValue={link?.username ?? ""}
         />
       </Cell>
-      <Cell id={field("icon")} label="Icon" error={issueFor(issues, "icon")}>
+      <Cell id={field("icon")} label="圖示" error={issueFor(issues, "icon")}>
         <select
           id={field("icon")}
           name="icon"
           className="studio-input studio-select"
           defaultValue={link?.icon ?? ""}
         >
-          <option value="">Platform default</option>
+          <option value="">平台預設</option>
           {SOCIAL_PLATFORM_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -216,9 +212,9 @@ function EnabledSwitch({
         <span className="p3-switch__thumb" />
       </span>
       <span className="p3-switch__label">
-        {link.enabled ? "Shown" : "Hidden"}
+        {link.enabled ? "顯示" : "隱藏"}
         <span className="visually-hidden">
-          {` on the site: ${link.label.en || link.label.zh}`}
+          {`（網站上的「${link.label.en || link.label.zh}」）`}
         </span>
       </span>
     </button>
@@ -309,7 +305,7 @@ function LinkRow({
       baseline.current = snapshot();
       setDirty(false);
       onDirty(link.id, false);
-      toast.show({ message: `Saved “${name}”` });
+      toast.show({ message: `已儲存「${name}」` });
     }
   }, [fetcher.state, fetcher.data]);
 
@@ -322,7 +318,7 @@ function LinkRow({
     removed.current = result;
     toast.show(
       result.ok
-        ? { message: `Deleted “${name}”` }
+        ? { message: `已刪除「${name}」` }
         : { tone: "error", message: result.message },
     );
   }, [remover.state, remover.data, toast, name]);
@@ -353,10 +349,8 @@ function LinkRow({
     }
     const shown = result.link?.enabled ?? false;
     toast.show({
-      message: shown
-        ? `“${name}” is shown in the footer`
-        : `“${name}” is hidden`,
-      action: { label: "Undo", onAction: () => toggle(!shown) },
+      message: shown ? `「${name}」已顯示在頁尾` : `「${name}」已隱藏`,
+      action: { label: "復原", onAction: () => toggle(!shown) },
     });
   }, [toggler.state, toggler.data, toast, toggle, name]);
 
@@ -369,12 +363,12 @@ function LinkRow({
   const failed = fetcher.data && !fetcher.data.ok ? fetcher.data : null;
   const saving = fetcher.state !== "idle";
   const state = saving
-    ? "Saving…"
+    ? "儲存中…"
     : failed
-      ? "Not saved"
+      ? "儲存失敗"
       : dirty
-        ? "Unsaved changes"
-        : "Saved";
+        ? "尚未儲存的變更"
+        : "已儲存";
 
   return (
     <li
@@ -397,7 +391,7 @@ function LinkRow({
         ref={formRef}
         className="p3-social__form"
         data-social-row=""
-        aria-label={`Link: ${name}`}
+        aria-label={`連結：${name}`}
         onInput={onInput}
         onChange={onInput}
         noValidate
@@ -421,14 +415,14 @@ function LinkRow({
             aria-busy={saving || undefined}
             aria-keyshortcuts="Control+S Meta+S"
           >
-            Save
+            儲存
           </button>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => setConfirming(true)}
           >
-            Delete…
+            刪除…
           </button>
         </div>
         {failed && !failed.issues?.length ? (
@@ -440,7 +434,7 @@ function LinkRow({
       <ConfirmDialog
         open={confirming}
         tone="danger"
-        title={`Delete “${name}”?`}
+        title={`要刪除「${name}」嗎？`}
         onClose={() => setConfirming(false)}
         actions={
           <>
@@ -449,7 +443,7 @@ function LinkRow({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => setConfirming(false)}
             >
-              Cancel
+              取消
             </button>
             {shown ? (
               <button
@@ -460,7 +454,7 @@ function LinkRow({
                   toggle(false);
                 }}
               >
-                Hide it instead
+                改為隱藏
               </button>
             ) : null}
             <button
@@ -476,14 +470,13 @@ function LinkRow({
                 setConfirming(false);
               }}
             >
-              Delete permanently
+              永久刪除
             </button>
           </>
         }
       >
         <p>
-          It leaves the footer at once and cannot be restored. Hiding keeps it
-          here for later.
+          它會立即從頁尾移除，且無法復原。隱藏則會保留在這裡，之後還能使用。
         </p>
       </ConfirmDialog>
     </li>
@@ -533,7 +526,7 @@ function AddLink({
     if (result.ok && result.link) {
       onDirty("new", false);
       toast.show({
-        message: `Added “${result.link.label.en || result.link.label.zh}”`,
+        message: `已新增「${result.link.label.en || result.link.label.zh}」`,
       });
       setEpoch((value) => value + 1);
     }
@@ -544,7 +537,7 @@ function AddLink({
   return (
     <section className="p3-social__add" aria-labelledby="p3-social-add">
       <h2 className="studio-section-label" id="p3-social-add">
-        Add a link
+        新增連結
       </h2>
       <StudioForm
         key={epoch}
@@ -574,7 +567,7 @@ function AddLink({
               value="true"
               defaultChecked
             />
-            Show on the site
+            顯示在網站上
           </label>
           <button
             type="submit"
@@ -583,7 +576,7 @@ function AddLink({
             className="studio-btn studio-btn--primary studio-btn--compact"
             aria-busy={fetcher.state !== "idle" || undefined}
           >
-            {fetcher.state !== "idle" ? "Adding…" : "Add link"}
+            {fetcher.state !== "idle" ? "新增中…" : "新增連結"}
           </button>
         </div>
         {failed && !failed.issues?.length ? (
@@ -598,6 +591,8 @@ function AddLink({
 
 /** The footer group these links fill, as Settings → Footer sets it. */
 type FindMeGroup = { label: LocalizedText; enabled: boolean };
+
+const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
 
 function FooterPreview({
   links,
@@ -614,9 +609,9 @@ function FooterPreview({
     <aside className="p3-footer-preview" aria-labelledby="p3-footer-preview">
       <div className="p3-footer-preview__head">
         <h2 className="studio-section-label" id="p3-footer-preview">
-          Public footer
+          公開頁尾
         </h2>
-        <fieldset className="studio-segmented" aria-label="Preview language">
+        <fieldset className="studio-segmented" aria-label="預覽語言">
           {(["zh", "en"] as const).map((value) => (
             <button
               key={value}
@@ -625,7 +620,7 @@ function FooterPreview({
               aria-pressed={locale === value}
               onClick={() => setLocale(value)}
             >
-              {value.toUpperCase()}
+              {LOCALE_NAME[value]}
             </button>
           ))}
         </fieldset>
@@ -637,13 +632,11 @@ function FooterPreview({
         {heading}
       </p>
       {findMe && !findMe.enabled ? (
-        <p className="studio-hint">
-          This group is hidden in Settings → Footer.
-        </p>
+        <p className="studio-hint">這個群組已在「設定 → 頁尾」中隱藏。</p>
       ) : null}
       {items.length === 0 ? (
         <p className="studio-hint">
-          No link is shown, so the footer leaves this group out.
+          沒有顯示中的連結，所以頁尾不會列出這個群組。
         </p>
       ) : (
         <ul
@@ -653,7 +646,7 @@ function FooterPreview({
           {items.map((item) => (
             <li key={item.id}>
               {item.label || (
-                <span className="studio-row__untitled">No label</span>
+                <span className="studio-row__untitled">沒有名稱</span>
               )}
               <span aria-hidden="true"> ↗</span>
             </li>
@@ -661,9 +654,9 @@ function FooterPreview({
         </ul>
       )}
       <p className="studio-hint">
-        Only links switched to Shown appear, in this order.{" "}
+        只會依這個順序列出設為「顯示」的連結。
         <Link className="studio-link" to="/studio/settings/footer">
-          Rename, move or hide this group in Settings → Footer.
+          到「設定 → 頁尾」重新命名、移動或隱藏這個群組。
         </Link>
       </p>
     </aside>
@@ -726,7 +719,7 @@ export function SocialLinks({
       return;
     }
     handled.current = result;
-    if (result.ok) toast.show({ message: "Order saved" });
+    if (result.ok) toast.show({ message: "已儲存順序" });
     else {
       toast.show({ tone: "error", message: result.message });
       setResetKey((value) => value + 1);
@@ -773,29 +766,28 @@ export function SocialLinks({
   const shownCount = links.filter((link) => link.enabled).length;
 
   return (
-    <StudioPage title="Social links">
+    <StudioPage title="社群連結">
       <p className="p3-intro">
-        Every change is live when you save it. {shownCount} of {links.length}{" "}
-        {links.length === 1 ? "link is" : "links are"} shown in the footer.
+        {`每項變更儲存後立即上線。共 ${links.length} 個連結，其中 ${shownCount} 個顯示在頁尾。`}
       </p>
       <div className="p3-social">
         <div className="p3-social__main">
           {links.length === 0 ? (
             <EmptyState
-              title="No social links yet"
-              body="Add Threads, Instagram, GitHub, YouTube, Spotify, SoundCloud, LinkedIn, Devpost, an email address or any other link below."
+              title="還沒有社群連結"
+              body="可以在下方新增 Threads、Instagram、GitHub、YouTube、Spotify、SoundCloud、LinkedIn、Devpost、電子郵件地址或其他任何連結。"
             />
           ) : (
             <>
               <div className="p3-social__head" aria-hidden="true">
-                <span>Platform</span>
-                <span>Label ZH</span>
-                <span>Label EN</span>
-                <span>Address</span>
-                <span>Username</span>
-                <span>Icon</span>
+                <span>平台</span>
+                <span>中文名稱</span>
+                <span>英文名稱</span>
+                <span>網址</span>
+                <span>使用者名稱</span>
+                <span>圖示</span>
               </div>
-              <ol className="p3-social__list" aria-label="Social links">
+              <ol className="p3-social__list" aria-label="社群連結">
                 {ordered.map((link, index) => (
                   <LinkRow
                     key={link.id}
@@ -822,7 +814,7 @@ export function SocialLinks({
       </div>
       <ConfirmDialog
         open={blocker.state === "blocked"}
-        title="Leave without saving?"
+        title="不儲存就離開嗎？"
         onClose={() => blocker.reset?.()}
         actions={
           <>
@@ -831,21 +823,20 @@ export function SocialLinks({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => blocker.reset?.()}
             >
-              Stay
+              繼續編輯
             </button>
             <button
               type="button"
               className="studio-btn studio-btn--danger studio-btn--compact"
               onClick={() => blocker.proceed?.()}
             >
-              Discard changes
+              捨棄變更
             </button>
           </>
         }
       >
         <p>
-          {dirtyRows.size} {dirtyRows.size === 1 ? "link has" : "links have"}{" "}
-          unsaved edits. Save each row, or leave and lose them.
+          {`有 ${dirtyRows.size} 個連結尚未儲存。請逐列儲存，或離開並捨棄這些變更。`}
         </p>
       </ConfirmDialog>
     </StudioPage>

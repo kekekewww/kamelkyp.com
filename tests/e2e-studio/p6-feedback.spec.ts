@@ -45,9 +45,9 @@ function topSaveState(page: Page) {
 }
 
 async function quickCreateMusic(page: Page, title: string) {
-  await page.getByRole("textbox", { name: /ZH/ }).first().fill(title);
-  await page.getByRole("textbox", { name: /EN/ }).first().fill(title);
-  await page.getByRole("button", { name: "Create and edit" }).click();
+  await page.getByRole("textbox", { name: /中文/ }).first().fill(title);
+  await page.getByRole("textbox", { name: /英文/ }).first().fill(title);
+  await page.getByRole("button", { name: "建立並編輯" }).click();
   await expect(page).toHaveURL(/\/studio\/music\/[0-9a-f-]{36}$/);
   await expect(
     page.getByRole("heading", { level: 1, name: title }),
@@ -59,11 +59,11 @@ async function archiveTrack(page: Page, cdp: CDPSession, path: string) {
   await unthrottle(cdp);
   acceptDialogs(page);
   await openStudio(page, path);
-  const archive = page.getByRole("button", { name: "Archive", exact: true });
+  const archive = page.getByRole("button", { name: "封存", exact: true });
   if (await archive.isVisible()) {
     await archive.click();
     await expect(
-      page.getByRole("button", { name: "Restore to draft" }),
+      page.getByRole("button", { name: "還原為草稿" }),
     ).toBeVisible();
   }
 }
@@ -79,9 +79,9 @@ async function createProjectDraft(page: Page, en: string): Promise<string> {
       timeout: 2_000,
     });
   }).toPass();
-  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.getByRole("button", { name: "建立草稿" }).click();
   await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
-  await expect(topSaveState(page)).toHaveText(/SAVED|NO CHANGES/);
+  await expect(topSaveState(page)).toHaveText(/已儲存|沒有變更/);
   return new URL(page.url()).pathname;
 }
 
@@ -101,11 +101,11 @@ async function archiveProject(page: Page, cdp: CDPSession, path: string) {
   await unthrottle(cdp);
   acceptDialogs(page);
   await openStudio(page, path);
-  const archive = page.getByRole("button", { name: "Archive", exact: true });
+  const archive = page.getByRole("button", { name: "封存", exact: true });
   if (await archive.isVisible()) {
     await archive.click();
     await expect(
-      page.getByRole("button", { name: "Restore to draft" }),
+      page.getByRole("button", { name: "還原為草稿" }),
     ).toBeVisible();
   }
 }
@@ -115,7 +115,7 @@ function availability(page: Page) {
   return {
     message: form.locator('input[name="availability.message.en"]'),
     state: form.locator(".studio-homepage-form__save .studio-save-state"),
-    save: form.getByRole("button", { name: "Save availability" }),
+    save: form.getByRole("button", { name: "儲存接案狀態" }),
   };
 }
 
@@ -139,7 +139,7 @@ async function restoreAvailability(page: Page, original: string) {
   );
   await save.click();
   expect((await response).ok()).toBe(true);
-  await expect(state).toHaveText(/^SAVED [上下]午 \d{1,2}:\d{2}$/);
+  await expect(state).toHaveText(/^已儲存 [上下]午 \d{1,2}:\d{2}$/);
 }
 
 test.describe("studio feedback on a slow CPU", () => {
@@ -164,47 +164,47 @@ test.describe("studio feedback on a slow CPU", () => {
 
       // A change first, so SAVED can only come from this submission.
       await page.locator('input[name="role.en"]').fill("Mixing");
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
-      await page.getByRole("button", { name: "Publish" }).first().click();
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
+      await page.getByRole("button", { name: "發布" }).first().click();
       await expect(
-        toast(page, "Saved as a draft. Fix the checklist"),
+        toast(page, "已儲存為草稿。請先修正檢查清單中的問題"),
       ).toBeVisible();
       await expect(topSaveState(page)).toHaveText(
-        /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+        /^已儲存 [上下]午 \d{1,2}:\d{2}$/,
       );
 
       await page.locator("#section-links > summary").click();
       await page
         .getByRole("textbox", { name: "YouTube" })
         .fill("https://www.youtube.com/watch?v=p6Feedback");
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
       // SAVED alone does not prove the save settled: the editor re-baselines
       // on the revalidated server copy too. Only the settled save clears the
       // local backup the editor keeps while dirty.
       await expect.poll(storedBackup).not.toBeNull();
       await page.keyboard.press("ControlOrMeta+s");
       await expect(topSaveState(page)).toHaveText(
-        /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+        /^已儲存 [上下]午 \d{1,2}:\d{2}$/,
       );
       await expect.poll(storedBackup).toBeNull();
 
-      await page.getByRole("button", { name: "Publish" }).first().click();
-      await expect(toast(page, /^Published$/)).toBeVisible();
+      await page.getByRole("button", { name: "發布" }).first().click();
+      await expect(toast(page, /^已發布$/)).toBeVisible();
 
       // Placement through this track's own flag: the single showreel slot
       // would replace whatever showreel the local D1 holds.
-      await page.getByRole("button", { name: "Feature on homepage" }).click();
-      await expect(toast(page, /^Homepage updated$/)).toBeVisible();
+      await page.getByRole("button", { name: "設為主頁精選" }).click();
+      await expect(toast(page, /^主頁已更新$/)).toBeVisible();
       await expect(
-        page.getByRole("button", { name: "Remove from homepage", exact: true }),
+        page.getByRole("button", { name: "從主頁移除", exact: true }),
       ).toBeVisible();
 
       // Archiving reports its result and takes the track off the public
       // pages and the homepage again.
-      await page.getByRole("button", { name: "Archive", exact: true }).click();
-      await expect(toast(page, /^Archived$/)).toBeVisible();
+      await page.getByRole("button", { name: "封存", exact: true }).click();
+      await expect(toast(page, /^已封存$/)).toBeVisible();
       await expect(
-        page.getByRole("button", { name: "Restore to draft" }),
+        page.getByRole("button", { name: "還原為草稿" }),
       ).toBeVisible();
       archived = true;
     } finally {
@@ -219,11 +219,11 @@ test.describe("studio feedback on a slow CPU", () => {
     await openStudio(page, "/studio/media");
     await throttle(page);
 
-    await page.getByRole("button", { name: "Register URL" }).click();
-    const address = page.getByRole("textbox", { name: "Address (https://)" });
+    await page.getByRole("button", { name: "加入 URL" }).click();
+    const address = page.getByRole("textbox", { name: "網址（https://）" });
     await address.fill(`https://images.example.com/${file}`);
-    await page.getByRole("button", { name: "Register", exact: true }).click();
-    await expect(toast(page, `Registered ${file}`)).toBeVisible();
+    await page.getByRole("button", { name: "加入", exact: true }).click();
+    await expect(toast(page, `已加入 ${file}`)).toBeVisible();
     // Only the settled handler resets the form; the panel stays open for the
     // next address (`onDone` revalidates the list).
     await expect(address).toHaveValue("");
@@ -234,28 +234,28 @@ test.describe("studio feedback on a slow CPU", () => {
     ).toBeVisible();
 
     // The message follows the action, not the revalidated asset.
-    await page.getByRole("button", { name: "Archive", exact: true }).click();
-    await expect(toast(page, /^Archived$/)).toBeVisible();
-    await page.getByRole("button", { name: "Restore", exact: true }).click();
-    await expect(toast(page, /^Restored$/)).toBeVisible();
+    await page.getByRole("button", { name: "封存", exact: true }).click();
+    await expect(toast(page, /^已封存$/)).toBeVisible();
+    await page.getByRole("button", { name: "還原", exact: true }).click();
+    await expect(toast(page, /^已還原$/)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Archive", exact: true }),
+      page.getByRole("button", { name: "封存", exact: true }),
     ).toBeVisible();
 
-    await page.getByRole("textbox", { name: /EN/ }).nth(1).fill("P6 image");
-    await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
-    await page.getByRole("button", { name: "Save" }).first().click();
-    await expect(toast(page, /^Saved$/)).toBeVisible();
+    await page.getByRole("textbox", { name: /英文/ }).nth(1).fill("P6 image");
+    await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
+    await page.getByRole("button", { name: "儲存" }).first().click();
+    await expect(toast(page, /^已儲存$/)).toBeVisible();
     await expect(topSaveState(page)).toHaveText(
-      /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+      /^已儲存 [上下]午 \d{1,2}:\d{2}$/,
     );
 
     // Clean up, then rebuild the usage index from the library.
-    await page.getByRole("button", { name: "Delete…" }).click();
-    await page.getByRole("button", { name: "Delete permanently" }).click();
+    await page.getByRole("button", { name: "刪除…" }).click();
+    await page.getByRole("button", { name: "永久刪除" }).click();
     await expect(page).toHaveURL(/\/studio\/media\?deleted=/);
-    await page.getByRole("button", { name: "Rebuild usage index" }).click();
-    await expect(toast(page, /^Usage index rebuilt: /)).toBeVisible();
+    await page.getByRole("button", { name: "重建使用索引" }).click();
+    await expect(toast(page, /^已重建使用索引：/)).toBeVisible();
   });
 
   test("project: Save and leave saves, then leaves", async ({ page }) => {
@@ -271,20 +271,17 @@ test.describe("studio feedback on a slow CPU", () => {
         timeout: 2_000,
       });
     }).toPass();
-    await page.getByRole("button", { name: "Create draft" }).click();
+    await page.getByRole("button", { name: "建立草稿" }).click();
     await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
-    await expect(topSaveState(page)).toHaveText(/SAVED|NO CHANGES/);
+    await expect(topSaveState(page)).toHaveText(/已儲存|沒有變更/);
     const editorUrl = page.url();
 
     const role = `Sound ${token}`;
     await page.locator('input[name="role.en"]').fill(role);
-    await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
-    await page
-      .locator("header")
-      .getByRole("link", { name: "Projects" })
-      .click();
-    const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
-    await dialog.getByRole("button", { name: "Save and leave" }).click();
+    await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
+    await page.locator("header").getByRole("link", { name: "作品" }).click();
+    const dialog = page.getByRole("dialog", { name: "不儲存就離開嗎？" });
+    await dialog.getByRole("button", { name: "儲存後離開" }).click();
     // The guard proceeds once the save settles; the list route's modules
     // then load at a sixth of the CPU, which can take longer than 20 s.
     await expect(dialog).toBeHidden();
@@ -318,14 +315,14 @@ test.describe("studio feedback on a slow CPU", () => {
         .fill("Summary");
       await role.fill(publishedRole);
       await page.locator('header button[value="publish"]').click();
-      await expect(toast(page, /^Published$/)).toBeVisible();
+      await expect(toast(page, /^已發布$/)).toBeVisible();
       published = true;
 
       // An unpublished change, saved.
       await role.fill(`Draft role ${token}`);
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
       expect((await saveProject(page, editorPath)).ok()).toBe(true);
-      const revert = page.getByRole("button", { name: "Revert to published" });
+      const revert = page.getByRole("button", { name: "還原為已發布版本" });
       await expect(revert).toBeVisible();
 
       // Typing while the revert is in flight renders the editor urgently,
@@ -335,7 +332,7 @@ test.describe("studio feedback on a slow CPU", () => {
       // (4 s) can come and go while the slow typing runs, so it is awaited
       // from the click on.
       await revert.click();
-      const reverted = toast(page, "Reverted to the published version")
+      const reverted = toast(page, "已還原為已發布版本")
         .waitFor({ timeout: 60_000 })
         .then(
           () => true,
@@ -351,7 +348,7 @@ test.describe("studio feedback on a slow CPU", () => {
       // The next save keeps the published text: the fields came from the
       // reverted copy, not from the pre-revert working copy.
       await page.locator('textarea[name="description.en"]').fill("After");
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
       expect((await saveProject(page, editorPath)).ok()).toBe(true);
       await openStudio(page, editorPath);
       await expect(page.locator('input[name="role.en"]')).toHaveValue(
@@ -389,9 +386,9 @@ test.describe("studio feedback on a slow CPU", () => {
     // This tab's save is refused as stale; Reload latest shows the newer copy.
     await role.fill(`This tab role ${token}`);
     expect((await saveProject(page, path)).ok()).toBe(false);
-    await page.getByRole("button", { name: "Reload latest" }).click();
+    await page.getByRole("button", { name: "載入最新版本" }).click();
     await expect(role).toHaveValue(otherRole);
-    await expect(topSaveState(page)).not.toHaveText("UNSAVED CHANGES");
+    await expect(topSaveState(page)).not.toHaveText("尚未儲存的變更");
 
     // Saving from the reloaded editor is accepted and keeps the newer copy.
     await page.locator('textarea[name="description.en"]').fill("Reloaded");
@@ -407,15 +404,15 @@ test.describe("studio feedback on a slow CPU", () => {
     const original = await message.inputValue();
     try {
       await message.fill(`P6 availability ${token}`);
-      await expect(state).toHaveText("UNSAVED CHANGES");
+      await expect(state).toHaveText("尚未儲存的變更");
       await save.click();
-      await expect(state).toHaveText(/^SAVED [上下]午 \d{1,2}:\d{2}$/);
+      await expect(state).toHaveText(/^已儲存 [上下]午 \d{1,2}:\d{2}$/);
     } finally {
       // The section goes live immediately: never leave the token behind,
       // whatever the save state under test shows.
       await unthrottle(cdp);
       await expect(state)
-        .not.toHaveText("SAVING…")
+        .not.toHaveText("儲存中…")
         .catch(() => {});
       await restoreAvailability(page, original);
     }

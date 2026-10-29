@@ -59,18 +59,17 @@ const STATUS: Record<UploadErrorCode, number> = {
 
 const UPLOAD_ERROR_MESSAGES: Record<UploadErrorCode, string> = {
   uploads_not_configured:
-    "Uploads are off: no media bucket is configured for this site. Register a URL instead.",
-  invalid_request: "The upload request was incomplete.",
-  unsupported_media_type: "This file type is not allowed.",
-  file_too_large: "This file is larger than the upload limit.",
-  empty_file: "This file is empty.",
-  length_required: "The upload size was missing.",
-  size_mismatch: "The file size changed during the upload. Try again.",
-  signature_mismatch:
-    "The file contents do not match its type. Export it again and retry.",
-  upload_not_pending: "This upload has already finished.",
-  not_found: "This upload no longer exists. Start it again.",
-  upload_failed: "The file could not be stored. Try again.",
+    "上傳功能已關閉：這個網站沒有設定媒體儲存空間。請改用「加入 URL」。",
+  invalid_request: "上傳要求不完整。",
+  unsupported_media_type: "不允許這種檔案類型。",
+  file_too_large: "這個檔案超過上傳大小上限。",
+  empty_file: "這個檔案是空的。",
+  length_required: "缺少上傳檔案的大小。",
+  size_mismatch: "上傳期間檔案大小改變了，請再試一次。",
+  signature_mismatch: "檔案內容與類型不符。請重新匯出後再試一次。",
+  upload_not_pending: "這個上傳已經完成。",
+  not_found: "這個上傳已不存在，請重新開始。",
+  upload_failed: "無法儲存檔案，請再試一次。",
 };
 
 export class UploadError extends Error {

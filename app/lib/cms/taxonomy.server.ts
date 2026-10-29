@@ -56,7 +56,7 @@ function invalid(field: string, message: string): CmsError {
 
 function parseLabel(label: LocalizedText): LocalizedText {
   const parsed = TermLabelSchema.safeParse(label);
-  if (!parsed.success) throw invalid("label", "Both labels are required.");
+  if (!parsed.success) throw invalid("label", "中文和英文名稱都必填。");
   return parsed.data;
 }
 
@@ -64,13 +64,12 @@ function parseData(vocabulary: Vocabulary, data: object | undefined) {
   if (vocabulary !== "service_group") return data ?? {};
   const parsed = ServiceGroupDataSchema.safeParse(data ?? {});
   if (!parsed.success) {
-    throw invalid(
-      "data.area",
-      "Choose the service area this group belongs to.",
-    );
+    throw invalid("data.area", "請選擇這個群組所屬的服務領域。");
   }
   return parsed.data;
 }
+
+const SLUG_INVALID = "網址代稱只能使用小寫英文字母、數字和連字號。";
 
 export async function listTerms(
   db: D1Database,
@@ -123,7 +122,7 @@ export async function createTerm(
   const data = parseData(vocabulary, input.data);
   const requested = input.slug?.trim().toLowerCase();
   if (requested && !isValidSlug(requested)) {
-    throw invalid("slug", "Use lowercase letters, digits and hyphens only.");
+    throw invalid("slug", SLUG_INVALID);
   }
   const base = requested || slugify(label.en) || fallbackSlug("term");
   const slug = uniqueSlug(base, await takenSlugs(db, vocabulary, base));
@@ -166,7 +165,7 @@ export async function updateTerm(
   if (input.slug !== undefined && input.slug.trim() !== current.slug) {
     const requested = input.slug.trim().toLowerCase();
     if (!isValidSlug(requested)) {
-      throw invalid("slug", "Use lowercase letters, digits and hyphens only.");
+      throw invalid("slug", SLUG_INVALID);
     }
     const taken = await takenSlugs(db, current.vocabulary, requested);
     if (taken.has(requested)) throw new CmsError("slug_taken");

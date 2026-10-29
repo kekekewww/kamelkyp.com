@@ -35,6 +35,12 @@ describe("taxonomy screen", () => {
   it("lists one vocabulary with usage counts", async () => {
     const screen = await loadTaxonomyScreen(env.DB, "service_group");
     expect(screen.vocabulary).toBe("service_group");
+    expect(screen.vocabularies.map((item) => item.label)).toEqual([
+      "作品類別",
+      "獲獎與肯定類型",
+      "文章類別",
+      "服務群組",
+    ]);
     const mixing = screen.terms.find(
       (term) => term.id === "term-service_group-mixing",
     );
@@ -63,7 +69,10 @@ describe("taxonomy actions", () => {
       "label.zh": "聲音裝置",
       "label.en": "Sound Installation",
     });
-    expect(body(result).ok).toBe(true);
+    expect(body(result)).toMatchObject({
+      ok: true,
+      message: "已新增「Sound Installation」",
+    });
     const terms = await listTerms(env.DB, "project_category");
     expect(terms.map((term) => term.slug)).toContain("sound-installation");
   });
@@ -76,8 +85,29 @@ describe("taxonomy actions", () => {
     });
     expect(status(result)).toBe(422);
     expect(body(result).issues).toEqual(
-      expect.arrayContaining([expect.objectContaining({ field: "label" })]),
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "label",
+          message: "中文和英文名稱都必填。",
+        }),
+      ]),
     );
+  });
+
+  it("refuses a slug outside the slug rules", async () => {
+    const result = await act("create", {
+      vocabulary: "writing_category",
+      "label.zh": "日記",
+      "label.en": "Diary",
+      slug: "Not A Slug",
+    });
+    expect(status(result)).toBe(422);
+    expect(body(result).issues).toEqual([
+      expect.objectContaining({
+        field: "slug",
+        message: "網址代稱只能使用小寫英文字母、數字和連字號。",
+      }),
+    ]);
   });
 
   it("requires a service area for service groups", async () => {
@@ -87,6 +117,12 @@ describe("taxonomy actions", () => {
       "label.en": "Sound Design",
     });
     expect(status(missing)).toBe(422);
+    expect(body(missing).issues).toEqual([
+      expect.objectContaining({
+        field: "data.area",
+        message: "請選擇這個群組所屬的服務領域。",
+      }),
+    ]);
     const created = await act("create", {
       vocabulary: "service_group",
       "label.zh": "聲音設計",
@@ -110,18 +146,24 @@ describe("taxonomy actions", () => {
       "label.en": "Studio Notes",
       slug: "studio-notes",
     });
-    expect(body(result).ok).toBe(true);
+    expect(body(result)).toMatchObject({ ok: true, message: "已儲存" });
     const term = await getTerm(env.DB, "term-writing_category-notes");
     expect(term?.label).toEqual({ zh: "工作筆記", en: "Studio Notes" });
     expect(term?.slug).toBe("studio-notes");
   });
 
   it("archives and restores terms", async () => {
-    await act("archive", { id: "term-recognition_type-speaking" });
+    const archived = await act("archive", {
+      id: "term-recognition_type-speaking",
+    });
+    expect(body(archived).message).toBe("已封存：不會出現在選單與篩選中");
     expect(
       (await getTerm(env.DB, "term-recognition_type-speaking"))?.archivedAt,
     ).toBe(now.toISOString());
-    await act("restore", { id: "term-recognition_type-speaking" });
+    const restored = await act("restore", {
+      id: "term-recognition_type-speaking",
+    });
+    expect(body(restored).message).toBe("已還原");
     expect(
       (await getTerm(env.DB, "term-recognition_type-speaking"))?.archivedAt,
     ).toBeNull();
@@ -140,7 +182,7 @@ describe("taxonomy actions", () => {
     const unused = await act("delete", {
       id: "term-writing_category-scratch",
     });
-    expect(body(unused).ok).toBe(true);
+    expect(body(unused)).toMatchObject({ ok: true, message: "已刪除" });
     expect(await getTerm(env.DB, "term-writing_category-scratch")).toBeNull();
   });
 
@@ -151,9 +193,15 @@ describe("taxonomy actions", () => {
       vocabulary: "recognition_type",
       ids: JSON.stringify(reversed),
     });
-    expect(body(result).ok).toBe(true);
+    expect(body(result)).toMatchObject({ ok: true, message: "已儲存順序" });
     const after = await listTerms(env.DB, "recognition_type");
     expect(after.map((term) => term.id)).toEqual(reversed);
+    const unreadable = await act("reorder", {
+      vocabulary: "recognition_type",
+      ids: "x",
+    });
+    expect(status(unreadable)).toBe(422);
+    expect(body(unreadable).message).toBe("無法讀取新的順序。");
   });
 
   it("rejects unknown intents", async () => {

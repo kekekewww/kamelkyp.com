@@ -15,6 +15,7 @@ import {
   groupUsages,
   usageFieldLabel,
   usageHref,
+  usageTypeLabel,
 } from "../../app/components/studio/media/usage";
 import { MusicEditorView } from "../../app/components/studio/music/music-editor";
 import { MusicListView } from "../../app/components/studio/music/music-list";
@@ -62,8 +63,11 @@ describe("media uploader", () => {
       DEFAULT_MEDIA_CONFIG,
       <MediaUploader onUploaded={() => {}} />,
     );
-    expect(html).toContain("Uploads are off");
-    expect(html).toContain("Register URL");
+    expect(html).toContain("上傳功能已關閉：這個網站沒有設定媒體儲存空間。");
+    expect(html).toContain(
+      "請用「加入 URL」加入放在其他地方的媒體（YouTube、Google Drive、GitHub，或任何 https:// 檔案）。",
+    );
+    expect(html).not.toContain("Register URL");
     expect(html).not.toContain('type="file"');
   });
 
@@ -75,8 +79,8 @@ describe("media uploader", () => {
     expect(html).toContain('type="file"');
     expect(html).toContain('accept="audio/mpeg,audio/wav');
     expect(html).not.toContain("image/png");
-    expect(html).toContain("Audio up to 95 MB");
-    expect(html).toContain("Drop a file here, or choose one");
+    expect(html).toContain("上限：音訊 95 MB");
+    expect(html).toContain("將檔案拖放到這裡，或選擇檔案");
   });
 
   it("never names its controls, so nothing leaks into an editor form", () => {
@@ -88,7 +92,7 @@ describe("media uploader", () => {
 
   it("lists every kind's limit when no kind is required", () => {
     expect(uploadLimitsLabel()).toBe(
-      "Images up to 20 MB · Audio up to 95 MB · Video up to 95 MB · PDF up to 20 MB",
+      "上限：圖片 20 MB · 音訊 95 MB · 影片 95 MB · PDF 20 MB",
     );
     expect(uploadLimitsLabel("embed")).toBe(uploadLimitsLabel());
   });
@@ -402,15 +406,19 @@ describe("usage references", () => {
     expect(usageHref({ entityType: "site_settings", entityId: "site" })).toBe(
       "/studio/settings/site",
     );
-    expect(usageFieldLabel("coverImageId")).toBe("Cover image");
-    expect(usageFieldLabel("body.zh")).toBe("Content blocks (ZH)");
+    expect(usageFieldLabel("coverImageId")).toBe("封面圖片");
+    expect(usageFieldLabel("ogImageId")).toBe("OpenGraph 圖片");
+    expect(usageFieldLabel("body.zh")).toBe("內容區塊（中文）");
+    expect(usageFieldLabel("content.en")).toBe("內容區塊（英文）");
+    expect(usageTypeLabel({ entityType: "recognition" })).toBe("獲獎與肯定");
+    expect(usageTypeLabel({ entityType: "site_settings" })).toBe("設定");
   });
 
   it("groups working and live usages of one entry into one row", () => {
     const groups = groupUsages(detailData().usages);
     expect(groups).toHaveLength(2);
-    expect(groups[0]).toMatchObject({ live: true, fields: ["Cover image"] });
-    expect(groups[1]).toMatchObject({ live: false, fields: ["Artwork"] });
+    expect(groups[0]).toMatchObject({ live: true, fields: ["封面圖片"] });
+    expect(groups[1]).toMatchObject({ live: false, fields: ["封面圖片"] });
   });
 });
 
@@ -419,11 +427,15 @@ describe("usage references", () => {
 describe("media library view", () => {
   it("shows upload availability, the analysis status and the usage index action", () => {
     const html = renderRoute(<MediaLibraryView data={libraryData()} />);
-    expect(html).toContain("Uploads on");
+    expect(html).toContain("<title>媒體庫 — KAMEL STUDIO</title>");
+    expect(html).toContain('aria-label="媒體狀態"');
+    expect(html).toContain("上傳功能已開啟");
     expect(html).toContain("media.example.test");
-    expect(html).toContain("Audio analysis off");
-    expect(html).toContain("Rebuild usage index");
-    expect(html).toContain("1 upload pending or failed");
+    expect(html).toContain("音訊分析已關閉");
+    expect(html).toContain("分析適用於：raw.githubusercontent.com。");
+    expect(html).toContain("重建使用索引");
+    expect(html).toContain("1 個上傳尚未完成或失敗");
+    expect(html).toContain("未完成的上傳會在 24 小時後移除。");
   });
 
   it("explains when uploads are off", () => {
@@ -433,26 +445,29 @@ describe("media library view", () => {
       />,
       DEFAULT_MEDIA_CONFIG,
     );
-    expect(html).toContain("Uploads off");
-    expect(html).toContain("Register URL");
+    expect(html).toContain("上傳功能已關閉");
+    expect(html).toContain("沒有設定媒體儲存空間。仍可使用「加入 URL」。");
+    expect(html).toContain(">加入 URL</button>");
   });
 
   it("lists assets with type, size, duration, usage, state and copy URL", () => {
     const html = renderRoute(<MediaLibraryView data={libraryData()} />);
+    expect(html).toContain('aria-label="媒體檔案"');
     expect(html).toContain("cover.jpg");
-    expect(html).toContain("2.4 MB");
-    expect(html).toContain("1600 × 900");
-    expect(html).toContain("Used in 2 places");
-    expect(html).toContain("Live");
-    expect(html).toContain("Alt text missing");
+    expect(html).toContain("圖片 · 2.4 MB · 1600 × 900");
+    expect(html).toContain("用於 2 處");
+    expect(html).toContain(">已上線<");
+    expect(html).toContain(">缺少替代文字<");
     expect(html).toContain("reel.mp3");
-    expect(html).toContain("03:15");
-    expect(html).toContain("Unused");
-    expect(html).toContain("Upload failed");
+    expect(html).toMatch(/音訊 · [\d.]+ MB · 03:15/);
+    expect(html).toContain(">未使用<");
+    expect(html).toContain(">上傳失敗<");
     expect(html).toContain(`href="/studio/media/asset-1"`);
-    expect(html).toContain("Copy URL");
+    expect(html).toContain(">複製 URL<");
     expect(html).toContain(`data-copy="${coverUrl}"`);
+    expect(html).toContain(">播放<");
     expect(html).toContain("?cursor=cursor-1");
+    expect(html).toContain("較舊的媒體");
   });
 
   it("filters by search, kind, usage, missing alt text and archive", () => {
@@ -463,13 +478,42 @@ describe("media library view", () => {
     expect(html).toContain('name="usage"');
     expect(html).toContain('name="missingAlt"');
     expect(html).toContain('name="archived"');
+    expect(html).toContain('aria-label="篩選媒體"');
+    expect(html).toContain('placeholder="搜尋檔名、標題、替代文字  /"');
+    expect(html).toContain(">所有類型</option>");
+    expect(html).toContain(">嵌入內容</option>");
+    for (const option of [
+      "不限",
+      "使用中",
+      "未使用",
+      "缺少替代文字",
+      "已封存",
+    ]) {
+      expect(html).toContain(`<span>${option}</span>`);
+    }
+    expect(html).toContain(">套用</button>");
   });
 
   it("invites the first upload when the library is empty", () => {
     const html = renderRoute(
       <MediaLibraryView data={libraryData({ items: [], next: null })} />,
     );
-    expect(html).toContain("No media yet");
+    expect(html).toContain("還沒有媒體");
+    expect(html).toContain("上傳檔案或加入 URL，開始建立媒體庫。");
+  });
+
+  it("offers to clear filters when nothing matches", () => {
+    const html = renderRoute(
+      <MediaLibraryView
+        data={libraryData({
+          items: [],
+          next: null,
+          filters: { ...libraryData().filters, q: "nothing" },
+        })}
+      />,
+    );
+    expect(html).toContain("沒有符合篩選條件的媒體");
+    expect(html).toContain("清除篩選");
   });
 });
 
@@ -478,11 +522,21 @@ describe("media library view", () => {
 describe("asset detail view", () => {
   it("shows facts, the public URL and editable text fields", () => {
     const html = renderRoute(<MediaDetailView data={detailData()} />);
+    expect(html).toMatch(/href="\/studio\/media"[^>]*>媒體庫<\/a>/);
     expect(html).toContain("cover.jpg");
-    expect(html).toContain("image/jpeg");
-    expect(html).toContain("2.4 MB");
+    expect(html).toContain("<dt>類型</dt><dd>圖片 · image/jpeg</dd>");
+    expect(html).toContain("<dt>大小</dt><dd>2.4 MB</dd>");
+    expect(html).toContain("<dt>尺寸</dt>");
     expect(html).toContain("1600 × 900");
+    expect(html).toContain("<dt>來源</dt><dd>已上傳</dd>");
+    expect(html).toContain("<dt>加入日期</dt><dd>2026/09/20</dd>");
+    expect(html).toContain("公開 URL");
     expect(html).toContain(`value="${coverUrl}"`);
+    expect(html).toContain("替代文字");
+    expect(html).toContain("圖說");
+    expect(html).toContain("出處");
+    expect(html).toContain("例如：攝影：Kamel。");
+    expect(html).toContain("用於在媒體庫中搜尋，不會公開顯示。");
     for (const name of [
       "title.zh",
       "title.en",
@@ -502,16 +556,28 @@ describe("asset detail view", () => {
     expect(html).toContain('name="focalX:number" value="0.25"');
     expect(html).toContain('name="focalY:number" value="0.5"');
     expect(html).not.toMatch(/\sstyle="/);
+    expect(html).toContain("焦點");
+    expect(html).toContain("焦點：距左 25%、距上 50%");
+    expect(html).toContain("裁切時保留距左 25%、距上 50% 的位置。");
+    expect(html).toContain("重設為置中");
   });
 
   it("lists usages with links and refuses deletion while content is live", () => {
     const html = renderRoute(<MediaDetailView data={detailData()} />);
+    expect(html).toContain("使用位置");
     expect(html).toContain('href="/studio/projects/p1"');
     expect(html).toContain('href="/studio/music/m1"');
     expect(html).toContain("訊號花園");
-    expect(html).toContain("Cover image");
+    expect(html).toContain('studio-usages__type">作品</span>');
+    expect(html).toContain("封面圖片");
+    expect(html).toContain(">已上線<");
+    expect(html).toContain(">僅草稿<");
+    expect(html).toContain("封存與刪除");
     expect(html).toContain(
-      "Published content uses this asset. Unpublish or replace it in: 訊號花園.",
+      "封存後不會出現在選擇器中；使用它的項目仍可正常運作。",
+    );
+    expect(html).toContain(
+      "已發布的內容正在使用這個檔案。請先在這些項目中取消發布或替換：訊號花園。",
     );
   });
 
@@ -525,8 +591,8 @@ describe("asset detail view", () => {
         }}
       />,
     );
-    expect(html).toContain("Delete…");
-    expect(html).not.toContain("Published content uses this asset");
+    expect(html).toContain(">刪除…</button>");
+    expect(html).not.toContain("已發布的內容正在使用這個檔案");
   });
 
   it("plays audio without autoplay and reports the analysis status", () => {
@@ -561,9 +627,17 @@ describe("asset detail view", () => {
     expect(html).toContain('preload="none"');
     expect(html).not.toMatch(AUTOPLAY_ATTRIBUTE);
     expect(html).toContain("03:15");
-    expect(html).toContain("Test CORS");
+    expect(html).toContain("音訊分析");
+    expect(html).toContain(
+      "已關閉：這個檔案播放時不會分析音量。它的主機不在 CORS 清單中。",
+    );
+    expect(html).toContain(">測試 CORS</button>");
+    expect(html).toContain("檢查這個檔案的主機是否允許音訊分析。");
+    expect(html).toContain("試聽開始（秒）");
+    expect(html).toContain("試聽結束（秒）");
     expect(html).toContain('name="previewStartSeconds:number"');
     expect(html).not.toContain('name="focal"');
+    expect(html).toContain("沒有任何地方使用，可以放心刪除。");
   });
 });
 
