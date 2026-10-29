@@ -42,7 +42,7 @@ export const BLOCK_KINDS: ReadonlyArray<{ type: BlockKind; label: string }> = [
   { type: "list", label: "清單" },
   { type: "quote", label: "引言" },
   { type: "media", label: "媒體" },
-  { type: "external_image", label: "圖片網址" },
+  { type: "external_image", label: "圖片 URL" },
   { type: "external_link", label: "連結" },
   { type: "divider", label: "分隔線" },
 ];
@@ -307,7 +307,7 @@ function blockProblems(block: ContentBlock): string[] {
       break;
     case "external_image":
       if (!isHttps(block.url)) {
-        problems.push("請使用 https:// 開頭的圖片網址。");
+        problems.push("請使用 https:// 開頭的圖片 URL。");
       }
       if (!block.alt) problems.push("請加上描述圖片的替代文字。");
       if (block.alt.length > 300) {

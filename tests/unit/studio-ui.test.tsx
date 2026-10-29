@@ -17,6 +17,7 @@ import {
   LocalizedTextArea,
   LocalizedTextField,
   MediaField,
+  MediaPicker,
   NumberInput,
   OrderControls,
   PreviewPane,
@@ -211,6 +212,18 @@ describe("fields", () => {
     );
     expect(empty).toContain("尚未選擇");
     expect(empty).toContain("選擇…");
+  });
+
+  it("keeps URL in English in the media picker", () => {
+    const html = render(
+      <MediaPicker kind="image" onSelect={() => {}} onClose={() => {}} />,
+    );
+    expect(html).toContain(">選擇圖片<");
+    expect(html).toMatch(/role="tab"[^>]*>媒體庫</);
+    expect(html).toMatch(/role="tab"[^>]*>加入 URL</);
+    expect(html).toMatch(/role="tab"[^>]*>上傳</);
+    expect(html).toContain("媒體庫是空的。可以用「加入 URL」新增。");
+    expect(html).not.toContain("加入網址");
   });
 });
 

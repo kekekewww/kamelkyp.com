@@ -129,7 +129,7 @@ export function SlugField({
       case "redirect":
         return {
           tone: "warning",
-          text: `這是「${check.label}」的舊網址。發布後會取代那個轉址。`,
+          text: `這是「${check.label}」的舊 URL。發布後會取代那個轉址。`,
         };
       case "taken":
         return {

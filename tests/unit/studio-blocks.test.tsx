@@ -92,7 +92,7 @@ describe("block model", () => {
     const { blocks, errors } = serializeBlocks([image, link, list, quote]);
     expect(blocks).toHaveLength(4);
     expect(errors[image.key]).toBe(
-      "請使用 https:// 開頭的圖片網址。請加上描述圖片的替代文字。",
+      "請使用 https:// 開頭的圖片 URL。請加上描述圖片的替代文字。",
     );
     expect(errors[link.key]).toBe("請輸入連結文字。");
     expect(errors[list.key]).toBe("清單項目不能重複。");
@@ -171,7 +171,7 @@ describe("block editor", () => {
       "每行一個項目。",
       "引言",
       "出處（選填）",
-      "圖片網址",
+      ">圖片 URL</label>",
       "替代文字",
       "為看不到圖片的人描述圖片內容。",
       "圖說（選填）",
@@ -183,8 +183,10 @@ describe("block editor", () => {
     ]) {
       expect(html, label).toContain(label);
     }
-    for (const kind of ["標題", "清單", "媒體", "連結", "分隔線"]) {
+    for (const kind of ["標題", "清單", "媒體", "圖片 URL", "連結", "分隔線"]) {
       expect(html, kind).toContain(`>${kind}<`);
     }
+    // "URL" stays in English; 網址 only translates "address".
+    expect(html).not.toContain("圖片網址");
   });
 });

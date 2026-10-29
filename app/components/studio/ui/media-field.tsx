@@ -183,7 +183,7 @@ export function MediaPicker({
 
   const tabs: Array<[PickerTab, string]> = [
     ["library", "媒體庫"],
-    ["url", "加入網址"],
+    ["url", "加入 URL"],
     ["upload", "上傳"],
   ];
 
@@ -236,7 +236,7 @@ export function MediaPicker({
           {items.length === 0 && !loading ? (
             <p className="studio-hint">
               {query ? `沒有符合「${query}」的媒體。` : "媒體庫是空的。"}
-              可以用「加入網址」新增。
+              可以用「加入 URL」新增。
             </p>
           ) : null}
           <ul className="studio-picker__results">

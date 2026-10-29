@@ -156,7 +156,7 @@ function BlockFields({
     case "external_image":
       return (
         <div className="studio-block__grid">
-          {input("url", "圖片網址", item.url, {
+          {input("url", "圖片 URL", item.url, {
             type: "url",
             placeholder: "https://",
           })}
