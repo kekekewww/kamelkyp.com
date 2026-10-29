@@ -297,7 +297,7 @@ test.describe("terms", () => {
     const saveState = page.locator(".studio-topbar .studio-save-state");
     await expect(saveState).toHaveText("UNSAVED CHANGES");
     await page.keyboard.press("ControlOrMeta+s");
-    await expect(saveState).toHaveText(/SAVED \d\d:\d\d/);
+    await expect(saveState).toHaveText(/SAVED [上下]午 \d{1,2}:\d\d/);
 
     // The draft is stored on the server.
     await page.reload();
@@ -313,7 +313,9 @@ test.describe("terms", () => {
     await expect(legal).not.toBeChecked();
     await legal.check();
     await legal.uncheck();
-    await expect(saveState).toHaveText(/SAVED \d\d:\d\d|NO CHANGES/);
+    await expect(saveState).toHaveText(
+      /SAVED [上下]午 \d{1,2}:\d\d|NO CHANGES/,
+    );
 
     // Publish without the checkbox: nothing is sent, the checkbox is focused.
     await page
@@ -417,7 +419,7 @@ test.describe("terms", () => {
     await addClause(page, `stale_a_${token}`);
     await page.keyboard.press("ControlOrMeta+s");
     await expect(page.locator(".studio-topbar .studio-save-state")).toHaveText(
-      /SAVED \d\d:\d\d/,
+      /SAVED [上下]午 \d{1,2}:\d\d/,
     );
     await addClause(other, `stale_b_${token}`);
     await other.keyboard.press("ControlOrMeta+s");

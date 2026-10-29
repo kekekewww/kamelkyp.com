@@ -262,7 +262,9 @@ test.describe("C3 e: project body blocks", () => {
       await blocks.getByRole("textbox", { name: "Paragraph" }).fill(en);
       await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
       await page.keyboard.press("ControlOrMeta+s");
-      await expect(topSaveState(page)).toHaveText(/^SAVED \d{2}:\d{2}$/);
+      await expect(topSaveState(page)).toHaveText(
+        /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+      );
 
       // A fresh page starts from the stored blocks.
       await openStudio(page, editorPath);

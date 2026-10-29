@@ -3,7 +3,7 @@
  * admin-architecture §4.6–4.8) on a slow CPU. Throttling widens the window in
  * which React batches the router's transition updates and can skip the
  * "submitting"/"loading" renders; every handler must still report the result
- * (toast, SAVED hh:mm, "Save and leave"). The skipped-render path itself is
+ * (toast, SAVED 下午 h:mm, "Save and leave"). The skipped-render path itself is
  * pinned deterministically by tests/unit/studio-fetcher-settle.test.ts.
  *
  * Titles carry a per-run token because the local D1 keeps rows between runs.
@@ -139,7 +139,7 @@ async function restoreAvailability(page: Page, original: string) {
   );
   await save.click();
   expect((await response).ok()).toBe(true);
-  await expect(state).toHaveText(/^SAVED \d{2}:\d{2}$/);
+  await expect(state).toHaveText(/^SAVED [上下]午 \d{1,2}:\d{2}$/);
 }
 
 test.describe("studio feedback on a slow CPU", () => {
@@ -169,7 +169,9 @@ test.describe("studio feedback on a slow CPU", () => {
       await expect(
         toast(page, "Saved as a draft. Fix the checklist"),
       ).toBeVisible();
-      await expect(topSaveState(page)).toHaveText(/^SAVED \d{2}:\d{2}$/);
+      await expect(topSaveState(page)).toHaveText(
+        /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+      );
 
       await page.locator("#section-links > summary").click();
       await page
@@ -181,7 +183,9 @@ test.describe("studio feedback on a slow CPU", () => {
       // local backup the editor keeps while dirty.
       await expect.poll(storedBackup).not.toBeNull();
       await page.keyboard.press("ControlOrMeta+s");
-      await expect(topSaveState(page)).toHaveText(/^SAVED \d{2}:\d{2}$/);
+      await expect(topSaveState(page)).toHaveText(
+        /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+      );
       await expect.poll(storedBackup).toBeNull();
 
       await page.getByRole("button", { name: "Publish" }).first().click();
@@ -242,7 +246,9 @@ test.describe("studio feedback on a slow CPU", () => {
     await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
     await page.getByRole("button", { name: "Save" }).first().click();
     await expect(toast(page, /^Saved$/)).toBeVisible();
-    await expect(topSaveState(page)).toHaveText(/^SAVED \d{2}:\d{2}$/);
+    await expect(topSaveState(page)).toHaveText(
+      /^SAVED [上下]午 \d{1,2}:\d{2}$/,
+    );
 
     // Clean up, then rebuild the usage index from the library.
     await page.getByRole("button", { name: "Delete…" }).click();
@@ -403,7 +409,7 @@ test.describe("studio feedback on a slow CPU", () => {
       await message.fill(`P6 availability ${token}`);
       await expect(state).toHaveText("UNSAVED CHANGES");
       await save.click();
-      await expect(state).toHaveText(/^SAVED \d{2}:\d{2}$/);
+      await expect(state).toHaveText(/^SAVED [上下]午 \d{1,2}:\d{2}$/);
     } finally {
       // The section goes live immediately: never leave the token behind,
       // whatever the save state under test shows.

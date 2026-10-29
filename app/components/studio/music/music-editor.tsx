@@ -21,6 +21,7 @@ import type {
   LinkItem,
   ValidationIssue,
 } from "../../../lib/cms/types";
+import { studioTime } from "../../../lib/time/studio-display";
 import { LeaveGuard } from "../media/leave-guard";
 import { StudioPage } from "../shell/studio-page";
 import { FlagBadge, SaveStateIndicator, StatusBadge } from "../ui/badges";
@@ -346,10 +347,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
       ) : null}
       {editor.backup ? (
         <div className="studio-backup" role="status">
-          <p>
-            Unsaved changes from{" "}
-            {new Date(editor.backup.savedAt).toTimeString().slice(0, 5)} found.
-          </p>
+          <p>Unsaved changes from {studioTime(editor.backup.savedAt)} found.</p>
           <button
             type="button"
             className="studio-btn studio-btn--secondary studio-btn--compact"

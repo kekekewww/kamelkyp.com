@@ -104,7 +104,7 @@ async function publishListed(page: Page, editor: string, listed: boolean) {
   ).toHaveText(LISTED_HINT);
   await checkbox.setChecked(listed);
   await page.keyboard.press("ControlOrMeta+s");
-  await expect(saveState(page)).toHaveText(/SAVED \d\d:\d\d/);
+  await expect(saveState(page)).toHaveText(/SAVED [上下]午 \d{1,2}:\d\d/);
   await page.locator('header button[value="publish"]').click();
   await expect(saveState(page)).toHaveText(/SAVED|NO CHANGES/);
 }
@@ -133,7 +133,7 @@ test("publish, unlist and unpublish drive the sitemap and the page head", async 
     .locator('textarea[name="shortDescription.en"]')
     .fill("Search summary");
   await page.keyboard.press("ControlOrMeta+s");
-  await expect(saveState(page)).toHaveText(/SAVED \d\d:\d\d/);
+  await expect(saveState(page)).toHaveText(/SAVED [上下]午 \d{1,2}:\d\d/);
   await page.locator('header button[value="publish"]').click();
   await expect(badge(page)).toHaveText("Published");
 

@@ -5,17 +5,11 @@
  */
 import { useState } from "react";
 import type { EntityMeta, ValidationIssue } from "../../../lib/cms/types";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import { FlagBadge, StatusBadge } from "./badges";
 import { ConfirmDialog, TypeToConfirm } from "./confirm-dialog";
 import { Checkbox } from "./fields";
 import { IntentButton } from "./studio-form";
-
-function formatStamp(iso: string | null): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
-}
 
 /** Focus the field an issue points to (opening its section). */
 export function focusIssueField(issue: ValidationIssue) {
@@ -128,7 +122,7 @@ export function PublicationPanel({
         <StatusBadge status={meta.status} />
         {meta.status === "published" && meta.publishedAt ? (
           <span className="studio-publication__stamp">
-            {formatStamp(meta.publishedAt)} UTC
+            {studioDateTime(meta.publishedAt)}
           </span>
         ) : null}
         {meta.hasUnpublishedChanges ? <FlagBadge flag="CHANGES" /> : null}

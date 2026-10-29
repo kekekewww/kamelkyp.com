@@ -37,7 +37,7 @@ test("a music entry goes from quick create to published homepage showreel", asyn
   await expect(page.getByRole("status").first()).toHaveText("UNSAVED CHANGES");
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page.getByRole("status").first()).toHaveText(
-    /^SAVED \d{2}:\d{2}$/,
+    /^SAVED [上下]午 \d{1,2}:\d{2}$/,
   );
 
   await page.getByRole("button", { name: "Publish" }).first().click();

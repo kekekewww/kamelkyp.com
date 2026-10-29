@@ -243,6 +243,10 @@ describe("publication", () => {
         }}
       />,
     );
+    // 14:02 UTC is 22:02 in Taipei: the stamp is Taipei time, with no "UTC".
+    expect(changed).toContain(
+      'class="studio-publication__stamp">2026/09/24 下午 10:02</span>',
+    );
     expect(changed).toContain(">Publish changes<");
     expect(changed).toContain(">Revert to published<");
     expect(changed).toContain(">Unpublish<");

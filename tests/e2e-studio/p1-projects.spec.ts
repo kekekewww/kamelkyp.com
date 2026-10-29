@@ -72,7 +72,9 @@ test.describe("projects", () => {
 
     // Keyboard save.
     await page.keyboard.press("ControlOrMeta+s");
-    await expect(await saveState(page)).toHaveText(/SAVED \d\d:\d\d/);
+    await expect(await saveState(page)).toHaveText(
+      /SAVED [上下]午 \d{1,2}:\d\d/,
+    );
 
     await publish.click();
     await expect(
@@ -182,7 +184,9 @@ test.describe("projects", () => {
       .locator(".projects-editor__mobilebar")
       .getByRole("button", { name: "Save" })
       .click();
-    await expect(await saveState(page)).toHaveText(/SAVED \d\d:\d\d/);
+    await expect(await saveState(page)).toHaveText(
+      /SAVED [上下]午 \d{1,2}:\d\d/,
+    );
   });
 
   test("archives with undo and never offers delete for published projects", async ({
