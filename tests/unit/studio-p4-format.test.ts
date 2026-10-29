@@ -39,13 +39,16 @@ describe("service prices", () => {
       currency: null,
     } as const;
     expect(servicePriceLabel({ ...base, priceMode: "custom_quote" })).toBe(
-      "Custom quote",
+      "客製報價",
     );
     expect(servicePriceLabel({ ...base, priceMode: "contact" })).toBe(
-      "Contact",
+      "聯絡洽詢",
     );
     expect(servicePriceLabel({ ...base, priceMode: "fixed" })).toBe(
-      "Fixed · price not set",
+      "固定價格 · 尚未設定價格",
+    );
+    expect(servicePriceLabel({ ...base, priceMode: "starting_from" })).toBe(
+      "起價 · 尚未設定價格",
     );
     expect(
       servicePriceLabel({
@@ -54,7 +57,7 @@ describe("service prices", () => {
         priceAmount: 500,
         currency: "USD",
       }),
-    ).toBe("From US$500");
+    ).toBe("US$500 起");
     expect(
       servicePriceLabel({
         ...base,
@@ -74,7 +77,7 @@ describe("service prices", () => {
         priceAmount: null,
         currency: null,
       }),
-    ).toBe("From NT$4,321");
+    ).toBe("NT$4,321 起");
     expect(
       servicePriceLabel({
         commissionServiceId: "full_mix",
@@ -83,7 +86,7 @@ describe("service prices", () => {
         priceAmount: null,
         currency: null,
       }),
-    ).toBe("No active price");
+    ).toBe("沒有生效中的價格");
   });
 
   it("offers the four price modes in the brief's order", () => {
@@ -94,10 +97,16 @@ describe("service prices", () => {
       "contact",
     ]);
     expect(PRICE_MODE_OPTIONS.map((option) => option.label)).toEqual([
-      "Fixed",
-      "Starting from",
-      "Custom quote",
-      "Contact",
+      "固定價格",
+      "起價",
+      "客製報價",
+      "聯絡洽詢",
+    ]);
+    expect(PRICE_MODE_OPTIONS.map((option) => option.description)).toEqual([
+      "整個服務一個價格。",
+      "最低價格；最終報價依專案而定。",
+      "不顯示數字。訪客會請你報價。",
+      "不顯示數字。訪客會先與你聯絡。",
     ]);
   });
 });

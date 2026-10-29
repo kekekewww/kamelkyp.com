@@ -28,15 +28,13 @@ export function withHighlight(
 
 const NOTE = {
   shown: null,
-  over: "Over the limit",
-  draft: "Not live until published",
-  unlisted: "Unlisted: not shown",
+  over: "超過上限",
+  draft: "發布後才會上線",
+  unlisted: "不公開列出：不會顯示",
 } as const;
 
 function cutLabel(limit: number): string {
-  return limit === 1
-    ? "Homepage shows the first one"
-    : `Homepage shows the first ${limit}`;
+  return limit === 1 ? "主頁只顯示第 1 個" : `主頁只顯示前 ${limit} 個`;
 }
 
 export function FeaturedStrip({
@@ -57,7 +55,7 @@ export function FeaturedStrip({
 }) {
   const byId = useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
   const labelOf = useCallback(
-    (id: string) => byId.get(id)?.label || "Untitled",
+    (id: string) => byId.get(id)?.label || "未命名",
     [byId],
   );
   const [moved, setMoved] = useState<string | null>(null);
@@ -83,17 +81,15 @@ export function FeaturedStrip({
     <section className="projects-home" aria-labelledby="projects-home-title">
       <div className="projects-home__head">
         <h2 className="studio-section-label" id="projects-home-title">
-          On the homepage
+          主頁精選
         </h2>
         <p className="projects-home__meta">
-          Selected work · {shown} of {limit} {limit === 1 ? "slot" : "slots"}{" "}
-          used
+          {`精選作品 · 已使用 ${shown} / ${limit} 個名額`}
         </p>
       </div>
       {ordered.length === 0 ? (
         <p className="projects-home__empty">
-          No featured projects. The homepage hides Selected work until you
-          feature one from the row menu of a project below.
+          沒有精選作品。在下方作品的列選單中設為精選之前，主頁不會顯示「精選作品」。
         </p>
       ) : (
         <ol className="projects-home__list" aria-busy={busy || undefined}>
@@ -112,7 +108,7 @@ export function FeaturedStrip({
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <OrderControls
-                  label={row.label || "Untitled"}
+                  label={row.label || "未命名"}
                   index={index}
                   total={ordered.length}
                   picked={reorder.picked === row.id}
@@ -129,7 +125,7 @@ export function FeaturedStrip({
                   to={`/studio/projects/${row.id}`}
                 >
                   {row.label || (
-                    <span className="studio-row__untitled">Untitled</span>
+                    <span className="studio-row__untitled">未命名</span>
                   )}
                 </Link>
                 <span className="projects-home__state">
@@ -143,9 +139,9 @@ export function FeaturedStrip({
                   className="studio-btn studio-btn--ghost studio-btn--compact projects-home__remove"
                   onClick={() => onRemove(row)}
                 >
-                  Remove from homepage
+                  從主頁移除
                   <span className="visually-hidden">
-                    : {row.label || "Untitled"}
+                    {`：${row.label || "未命名"}`}
                   </span>
                 </button>
               </li>

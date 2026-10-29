@@ -162,7 +162,7 @@ async function saveIfChanged<T extends EditorialType>(
           field: "expectedRevision",
           code: "invalid_value",
           severity: "error",
-          message: "Reload the page, then save again.",
+          message: "請重新載入頁面，再儲存一次。",
         },
       ],
     });
@@ -236,7 +236,7 @@ async function createTermInline(
   const vocabulary = readString(formData, "vocabulary") ?? "";
   if (!(INLINE_VOCABULARIES[type] as readonly string[]).includes(vocabulary)) {
     return actionError("invalid_request", {
-      message: "That list cannot be extended here.",
+      message: "這個清單無法在這裡新增項目。",
     });
   }
   const raw = formDataToObject(formData);
@@ -267,7 +267,7 @@ export async function handleEntryListIntent(
         const ids = readIds(formData);
         if (!ids) {
           return actionError("invalid_request", {
-            message: "The new order could not be read. Reload and try again.",
+            message: "無法讀取新的順序。請重新載入後再試一次。",
           });
         }
         await reorder(db, type, ids, "sort_order");
@@ -363,7 +363,7 @@ export async function handleEntryEditorIntent<T extends EditorialType>(
         const revision = readExpectedRevision(formData);
         if (revision === null) {
           return actionError("invalid_request", {
-            message: "Reload the page, then revert again.",
+            message: "請重新載入頁面，再還原一次。",
           });
         }
         return actionOk({

@@ -77,7 +77,7 @@ export function NewEntryLink({ href, label }: { href: string; label: string }) {
 export function YearRail({
   year,
   count,
-  emptyLabel = "No year",
+  emptyLabel = "沒有年份",
   children,
 }: {
   year: number | null;
@@ -96,9 +96,7 @@ export function YearRail({
         >
           {year ?? emptyLabel}
         </span>
-        <span className="p3-year__count">
-          {count} {count === 1 ? "entry" : "entries"}
-        </span>
+        <span className="p3-year__count">{`${count} 筆`}</span>
       </h2>
       <div className="p3-year__rows">{children}</div>
     </section>
@@ -176,7 +174,7 @@ export function RowMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-label={`Actions for ${label}`}
+        aria-label={`「${label}」的操作`}
         onClick={() => setOpen((value) => !value)}
       >
         <span aria-hidden="true">⋯</span>
@@ -187,7 +185,7 @@ export function RowMenu({
           className="p3-menu__list"
           role="menu"
           id={id}
-          aria-label={`Actions for ${label}`}
+          aria-label={`「${label}」的操作`}
           tabIndex={-1}
           onKeyDown={onMenuKey}
         >
@@ -205,7 +203,7 @@ export function RowMenu({
               >
                 {item.label}
                 {item.newTab ? (
-                  <span className="visually-hidden"> (opens a new tab)</span>
+                  <span className="visually-hidden">（在新分頁開啟）</span>
                 ) : null}
               </a>
             ) : (
@@ -265,28 +263,28 @@ export function useListActions({ editorBase }: { editorBase: string }) {
     const id = result.id ?? "";
     switch (result.intent) {
       case "reorder":
-        toast.show({ message: "Order saved" });
+        toast.show({ message: "已儲存順序" });
         break;
       case "feature":
-        toast.show({ message: "Featured on the homepage" });
+        toast.show({ message: "已設為主頁精選" });
         break;
       case "unfeature":
-        toast.show({ message: "Removed from the homepage" });
+        toast.show({ message: "已從主頁移除" });
         break;
       case "archive":
         toast.show({
-          message: "Archived",
-          action: { label: "Undo", onAction: () => submit("restore", { id }) },
+          message: "已封存",
+          action: { label: "復原", onAction: () => submit("restore", { id }) },
         });
         break;
       case "restore":
-        toast.show({ message: "Restored to draft" });
+        toast.show({ message: "已還原為草稿" });
         break;
       case "duplicate":
         toast.show({
-          message: "Duplicated as a draft",
+          message: "已複製為草稿",
           action: result.copyId
-            ? { label: "Open copy", href: `${editorBase}/${result.copyId}` }
+            ? { label: "開啟副本", href: `${editorBase}/${result.copyId}` }
             : undefined,
         });
         break;

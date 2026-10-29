@@ -21,10 +21,10 @@ async function createProject(page: Page, en: string, zh = "測試專案") {
       timeout: 500,
     });
   }).toPass();
-  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.getByRole("button", { name: "建立草稿" }).click();
   await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
   await expect(page.locator(".studio-topbar .studio-save-state")).toHaveText(
-    /SAVED|NO CHANGES/,
+    /已儲存|沒有變更/,
   );
 }
 
@@ -43,45 +43,41 @@ test.describe("projects", () => {
 
     // Publishing a title-only draft does not submit: the checklist opens.
     const publish = page.locator('header button[value="publish"]');
-    await expect(publish).toHaveText(/Publish · 4 issues/);
+    await expect(publish).toHaveText(/發布 · 4 個問題/);
     await publish.click();
     const checklist = page.locator(".studio-checklist");
-    await expect(checklist).toContainText("Year is required.");
-    await expect(checklist).toContainText("Choose a primary category.");
-    await expect(checklist).toContainText(
-      "Short description is required in ZH.",
-    );
-    await expect(checklist).toContainText(
-      "Short description is required in EN.",
-    );
+    await expect(checklist).toContainText("年份為必填。");
+    await expect(checklist).toContainText("請選擇主要類別。");
+    await expect(checklist).toContainText("中文簡短說明為必填。");
+    await expect(checklist).toContainText("英文簡短說明為必填。");
     await expect(
       page.locator(".studio-topbar .studio-badge").first(),
-    ).toHaveText("Draft");
+    ).toHaveText("草稿");
 
     // Complete the required fields; the checklist follows the typing.
     await page.locator('input[name="year:number"]').fill("2026");
     // A checklist item opens its (collapsed) section and focuses the field.
-    await checklist.getByRole("button", { name: /primary category/ }).click();
+    await checklist.getByRole("button", { name: /主要類別/ }).click();
     const primary = page.locator('select[name="primaryCategoryId"]');
     await expect(primary).toBeFocused();
     await primary.selectOption("term-project_category-software");
     await page.locator('textarea[name="shortDescription.zh"]').fill("摘要");
     await page.locator('textarea[name="shortDescription.en"]').fill("Summary");
-    await expect(await saveState(page)).toHaveText("UNSAVED CHANGES");
-    await expect(publish).toHaveText("Publish");
+    await expect(await saveState(page)).toHaveText("尚未儲存的變更");
+    await expect(publish).toHaveText("發布");
 
     // Keyboard save.
     await page.keyboard.press("ControlOrMeta+s");
     await expect(await saveState(page)).toHaveText(
-      /SAVED [上下]午 \d{1,2}:\d\d/,
+      /已儲存 [上下]午 \d{1,2}:\d\d/,
     );
 
     await publish.click();
     await expect(
       page.locator(".studio-topbar .studio-badge").first(),
-    ).toHaveText("Published");
+    ).toHaveText("已發布");
     await expect(page.locator(".studio-publication__links")).toContainText(
-      "View live",
+      "查看正式網站",
     );
 
     // Typing into the slug of a published project sticks and warns about the redirect.
@@ -89,7 +85,7 @@ test.describe("projects", () => {
     await slug.fill(`${firstSlug}-renamed`);
     await expect(slug).toHaveValue(`${firstSlug}-renamed`);
     await expect(page.locator(".studio-slug")).toContainText(
-      `/en/works/${firstSlug} will redirect here`,
+      `/en/works/${firstSlug} 會轉址到這裡`,
     );
     await page.locator('header button[value="publish"]').click();
     await expect(page.locator(".projects-redirects")).toContainText(
@@ -107,22 +103,16 @@ test.describe("projects", () => {
   test("guards unsaved changes when leaving the editor", async ({ page }) => {
     await createProject(page, `P1 Guard ${token}`);
     await page.locator('input[name="role.en"]').fill("Sound");
-    await expect(await saveState(page)).toHaveText("UNSAVED CHANGES");
-    await page
-      .locator("header")
-      .getByRole("link", { name: "Projects" })
-      .click();
-    const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
+    await expect(await saveState(page)).toHaveText("尚未儲存的變更");
+    await page.locator("header").getByRole("link", { name: "作品" }).click();
+    const dialog = page.getByRole("dialog", { name: "不儲存就離開嗎？" });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Stay" }).click();
+    await dialog.getByRole("button", { name: "繼續編輯" }).click();
     await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
     await expect(page.locator('input[name="role.en"]')).toHaveValue("Sound");
 
-    await page
-      .locator("header")
-      .getByRole("link", { name: "Projects" })
-      .click();
-    await dialog.getByRole("button", { name: "Save and leave" }).click();
+    await page.locator("header").getByRole("link", { name: "作品" }).click();
+    await dialog.getByRole("button", { name: "儲存後離開" }).click();
     await expect(page).toHaveURL(/\/studio\/projects$/);
   });
 
@@ -134,15 +124,15 @@ test.describe("projects", () => {
     await openStudio(page, "/studio/projects");
 
     for (const name of [`首頁甲${token}`, `首頁乙${token}`]) {
-      await page.locator(`summary[aria-label="Actions for ${name}"]`).click();
+      await page.locator(`summary[aria-label="「${name}」的操作"]`).click();
       await page
         .locator("details[open] .projects-menu__item", {
-          hasText: "Feature on homepage",
+          hasText: "設為主頁精選",
         })
         .click();
       // Name the project: the previous iteration's toast also says "on the homepage".
       await expect(page.locator(".studio-toast").last()).toContainText(
-        `Featured "${name}" on the homepage`,
+        `已將「${name}」設為主頁精選`,
       );
     }
 
@@ -154,11 +144,11 @@ test.describe("projects", () => {
     expect(b).toBeGreaterThan(0);
     await page
       .getByRole("button", {
-        name: `Reorder: 首頁乙${token}, position ${b + 1} of ${before.length}`,
+        name: `調整順序：首頁乙${token}，第 ${b + 1} 個，共 ${before.length} 個`,
       })
       .press("Alt+ArrowUp");
     await expect(page.locator(".studio-toast").last()).toContainText(
-      "Order saved",
+      "已儲存順序",
     );
     await page.reload();
     const after = await titles();
@@ -182,10 +172,10 @@ test.describe("projects", () => {
     await page.locator('input[name="role.en"]').fill("Code");
     await page
       .locator(".projects-editor__mobilebar")
-      .getByRole("button", { name: "Save" })
+      .getByRole("button", { name: "儲存" })
       .click();
     await expect(await saveState(page)).toHaveText(
-      /SAVED [上下]午 \d{1,2}:\d\d/,
+      /已儲存 [上下]午 \d{1,2}:\d\d/,
     );
   });
 
@@ -193,19 +183,17 @@ test.describe("projects", () => {
     page,
   }) => {
     await createProject(page, `P1 Archive ${token}`, `封存${token}`);
-    await expect(page.getByText("Danger zone")).toBeVisible();
+    await expect(page.getByText("危險操作")).toBeVisible();
     await openStudio(page, "/studio/projects");
+    await page.locator(`summary[aria-label="「封存${token}」的操作"]`).click();
     await page
-      .locator(`summary[aria-label="Actions for 封存${token}"]`)
-      .click();
-    await page
-      .locator("details[open] .projects-menu__item", { hasText: "Archive" })
+      .locator("details[open] .projects-menu__item", { hasText: "封存" })
       .click();
     const toast = page.locator(".studio-toast").last();
-    await expect(toast).toContainText(`Archived "封存${token}"`);
-    await toast.getByRole("button", { name: "Undo" }).click();
+    await expect(toast).toContainText(`已封存「封存${token}」`);
+    await toast.getByRole("button", { name: "復原" }).click();
     await expect(page.locator(".studio-toast").last()).toContainText(
-      "Restored",
+      `已將「封存${token}」還原為草稿`,
     );
   });
 });

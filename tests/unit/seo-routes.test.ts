@@ -232,11 +232,11 @@ describe("Studio hints (WP4 §4.12)", () => {
   it("states what unlisting does to the sitemap and search", () => {
     hint(
       "projects/editor-sections.tsx",
-      "Unlisted projects stay reachable by their URL but are left out of /works, the homepage and the sitemap, and ask search engines not to index them. Takes effect when you publish.",
+      "不公開列出的作品仍可透過 URL 開啟，但不會出現在 /works、主頁與網站地圖，並要求搜尋引擎不要收錄。發布後生效。",
     );
     hint(
       "writing/writing-editor.tsx",
-      "Unlisted articles stay reachable by their URL but are left out of lists, the homepage and the sitemap, and ask search engines not to index them. Takes effect when you publish.",
+      "不公開列出的文章仍可透過 URL 開啟，但不會出現在清單、主頁與網站地圖，並要求搜尋引擎不要收錄。發布後生效。",
     );
   });
 });

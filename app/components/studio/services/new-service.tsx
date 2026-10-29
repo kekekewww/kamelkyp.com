@@ -26,43 +26,41 @@ export function NewServiceForm({
 }) {
   return (
     <StudioPage
-      title="New service"
-      breadcrumb={<Link to="/studio/services">Services</Link>}
+      title="新增服務"
+      breadcrumb={<Link to="/studio/services">服務</Link>}
       width="narrow"
     >
-      <StudioForm className="studio-new-service" aria-label="New service">
+      <StudioForm className="studio-new-service" aria-label="新增服務">
         <LocalizedTextField
           name="name"
-          label="Name"
+          label="名稱"
           sameInBoth
           maxLength={200}
-          hint="One language is enough to start; both are needed to publish."
+          hint="先填一種語言即可；發布前需要中英文。"
           errors={error ? { zh: error } : undefined}
         />
         <TermSelect
           name="groupTermId"
-          label="Group"
+          label="群組"
           terms={groups}
           defaultValue={defaultGroup || null}
-          placeholder="Choose later"
-          hint="Mixing, Music Production, Software Development and the other groups live in Settings → Taxonomies."
+          placeholder="稍後再選"
+          hint="混音、音樂製作、軟體開發等群組在「設定 → 分類與標籤」管理。"
         />
         <p className="studio-hint">
-          The draft starts with price mode Contact: no number is shown until you
-          choose Fixed or Starting from and enter a confirmed price. Nothing
-          goes live until you publish.
+          草稿的定價方式預設為「聯絡洽詢」：要等你選擇「固定價格」或「起價」並輸入確定的價格後，才會顯示數字。發布之前都不會上線。
         </p>
         <div className="studio-new-service__actions">
           <IntentButton
             intent="create"
             variant="primary"
             pending={pending}
-            pendingLabel="Creating…"
+            pendingLabel="建立中…"
           >
-            Create draft
+            建立草稿
           </IntentButton>
           <Link className="studio-link" to="/studio/services">
-            Cancel
+            取消
           </Link>
         </div>
       </StudioForm>

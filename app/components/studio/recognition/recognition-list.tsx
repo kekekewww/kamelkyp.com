@@ -85,13 +85,13 @@ export function RecognitionList({
 
   const renderRow = (row: RecognitionListRow, handle: React.ReactNode) => {
     const title = studioLabel(row.event, "");
-    const label = title || "Untitled";
+    const label = title || "未命名";
     const flags: Flag[] = [];
     if (row.featured) flags.push("FEATURED");
     if (row.hasUnpublishedChanges) flags.push("CHANGES");
     if (row.todoContent) flags.push("TODO_CONTENT");
     const meta = [
-      row.typeTermId ? typeLabel.get(row.typeTermId) : "No type",
+      row.typeTermId ? typeLabel.get(row.typeTermId) : "沒有類型",
       row.date ?? (filters.sort === "updated" ? row.year : null),
     ]
       .filter(Boolean)
@@ -111,35 +111,33 @@ export function RecognitionList({
           <RowMenu
             label={label}
             items={[
-              { label: "Edit", href: `${BASE}/${row.id}` },
+              { label: "編輯", href: `${BASE}/${row.id}` },
               {
-                label: "Preview",
+                label: "預覽",
                 href: `/studio/preview/recognition/${row.id}?locale=zh`,
                 newTab: true,
               },
               {
-                label: "Duplicate",
+                label: "複製",
                 onSelect: () => actions.submit("duplicate", { id: row.id }),
               },
               ...(row.status === "archived"
                 ? [
                     {
-                      label: "Restore to draft",
+                      label: "還原為草稿",
                       onSelect: () => actions.submit("restore", { id: row.id }),
                     },
                   ]
                 : [
                     {
-                      label: row.featured
-                        ? "Remove from homepage"
-                        : "Feature on homepage",
+                      label: row.featured ? "從主頁移除" : "設為主頁精選",
                       onSelect: () =>
                         actions.submit(row.featured ? "unfeature" : "feature", {
                           id: row.id,
                         }),
                     },
                     {
-                      label: "Archive",
+                      label: "封存",
                       onSelect: () => actions.submit("archive", { id: row.id }),
                     },
                   ]),
@@ -157,7 +155,7 @@ export function RecognitionList({
       reorderable={reorderable}
       tieKeyOf={recognitionTieKey}
       idOf={(row) => row.id}
-      labelOf={(row) => studioLabel(row.event)}
+      labelOf={(row) => studioLabel(row.event, "未命名")}
       onCommit={(ids) =>
         actions.submit("reorder", { ids: JSON.stringify(ids) })
       }
@@ -168,18 +166,14 @@ export function RecognitionList({
 
   return (
     <StudioPage
-      title="Recognition"
-      actions={<NewEntryLink href={`${BASE}/new`} label="New recognition" />}
+      title="獲獎與展演"
+      actions={<NewEntryLink href={`${BASE}/new`} label="新增獲獎與展演" />}
     >
-      <FilterBar
-        q={filters.q}
-        status={filters.status}
-        label="Filter recognition"
-      >
+      <FilterBar q={filters.q} status={filters.status} label="篩選獲獎與展演">
         <Select
           name="year"
-          label="Year"
-          placeholder="All years"
+          label="年份"
+          placeholder="所有年份"
           defaultValue={filters.year ? String(filters.year) : ""}
           options={facets.years.map((year) => ({
             value: String(year),
@@ -189,8 +183,8 @@ export function RecognitionList({
         />
         <Select
           name="type"
-          label="Type"
-          placeholder="All types"
+          label="類型"
+          placeholder="所有類型"
           defaultValue={filters.typeTermId ?? ""}
           options={facets.types.map((term) => ({
             value: term.id,
@@ -200,25 +194,20 @@ export function RecognitionList({
         />
         <SegmentedControl
           name="sort"
-          legend="Sort"
+          legend="排序"
           defaultValue={filters.sort}
           options={[
-            { value: "public", label: "Public order" },
-            { value: "updated", label: "Last updated" },
+            { value: "public", label: "公開順序" },
+            { value: "updated", label: "最近更新" },
           ]}
           onChange={submitFilters}
         />
       </FilterBar>
 
       <p className="p3-count" aria-live="polite">
-        <span className="p3-count__n">
-          {rows.length} {rows.length === 1 ? "entry" : "entries"}
-        </span>
+        <span className="p3-count__n">{`共 ${rows.length} 筆`}</span>
         {reorderable && rows.length > 1 ? (
-          <span>
-            Newest year first. Entries that share a year and date can be
-            reordered.
-          </span>
+          <span>最新的年份在前。同一年份且同一日期的項目可以調整順序。</span>
         ) : null}
       </p>
 
@@ -227,32 +216,32 @@ export function RecognitionList({
           <EmptyState
             title={
               filters.q
-                ? `No results for “${filters.q}”`
-                : "Nothing matches these filters"
+                ? `找不到符合「${filters.q}」的結果`
+                : "沒有符合這些篩選條件的項目"
             }
             action={
               <Link className="studio-link" to={BASE}>
-                Clear filters
+                清除篩選
               </Link>
             }
           />
         ) : (
           <EmptyState
-            title="No recognition yet"
-            body="Awards, publications, talks, events, competitions and research each get an entry here. Drafts stay private until you publish them."
+            title="還沒有獲獎與展演"
+            body="獎項、刊物、演講、活動、競賽與研究，各自在這裡建立一筆紀錄。草稿在發布前不會公開。"
             action={
               <Link
                 className="studio-btn studio-btn--primary"
                 to={`${BASE}/new`}
               >
-                New recognition
+                新增獲獎與展演
               </Link>
             }
           />
         )
       ) : filters.sort === "updated" ? (
         <div className="studio-rows">
-          {list(rows, "Recognition, last updated first")}
+          {list(rows, "獲獎與展演，依最近更新排序")}
         </div>
       ) : (
         groupByYear(rows, (row) => row.year).map((group) => (
@@ -261,7 +250,12 @@ export function RecognitionList({
             year={group.year}
             count={group.rows.length}
           >
-            {list(group.rows, `Recognition ${group.year ?? "without a year"}`)}
+            {list(
+              group.rows,
+              group.year === null
+                ? "沒有年份的獲獎與展演"
+                : `${group.year} 年的獲獎與展演`,
+            )}
           </YearRail>
         ))
       )}

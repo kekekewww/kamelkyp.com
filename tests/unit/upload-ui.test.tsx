@@ -572,9 +572,9 @@ describe("asset detail view", () => {
 describe("music list view", () => {
   it("shows the homepage showreel slot and never promises autoplay", () => {
     const html = renderRoute(<MusicListView data={listData()} />);
-    expect(html).toContain("Homepage showreel");
+    expect(html).toContain("主頁 Showreel");
     expect(html).toContain("訊號花園");
-    expect(html).toContain("Never autoplays");
+    expect(html).toContain("不會自動播放");
   });
 
   it("warns when the showreel track is not live", () => {
@@ -585,11 +585,11 @@ describe("music list view", () => {
         })}
       />,
     );
-    expect(html).toContain("Not live until this track is published");
+    expect(html).toContain("這首曲目發布後才會上線。");
     const none = renderRoute(
       <MusicListView data={listData({ showreel: null })} />,
     );
-    expect(none).toContain("No homepage showreel");
+    expect(none).toContain("尚未設定主頁 Showreel");
   });
 
   it("renders rows with flags, meta and order controls in manual order", () => {
@@ -617,7 +617,7 @@ describe("music list view", () => {
   it("invites the first entry or clearing filters when empty", () => {
     expect(
       renderRoute(<MusicListView data={listData({ rows: [] })} />),
-    ).toContain("No music yet");
+    ).toContain("還沒有音樂");
     expect(
       renderRoute(
         <MusicListView
@@ -628,7 +628,7 @@ describe("music list view", () => {
           })}
         />,
       ),
-    ).toContain("Clear filters");
+    ).toContain("清除篩選");
   });
 });
 
@@ -677,15 +677,15 @@ describe("music editor view", () => {
   it("offers the project relation with the current project selected", () => {
     const html = renderRoute(<MusicEditorView data={editorData()} />);
     expect(html).toMatch(/<option value="p1" selected="">訊號花園/);
-    expect(html).toContain("Other (draft)");
+    expect(html).toContain("Other（草稿）");
   });
 
   it("makes the showreel and featured toggles live placement controls", () => {
     const html = renderRoute(<MusicEditorView data={editorData()} />);
     expect(html).toContain('form="music-placement"');
-    expect(html).toContain("Make homepage showreel");
-    expect(html).toContain("Feature on homepage");
-    expect(html).toContain("Never autoplays");
+    expect(html).toContain("設為主頁 Showreel");
+    expect(html).toContain("設為主頁精選");
+    expect(html).toContain("不會自動播放");
 
     const reel = renderRoute(
       <MusicEditorView
@@ -700,8 +700,8 @@ describe("music editor view", () => {
         })}
       />,
     );
-    expect(reel).toContain("Remove from homepage showreel");
-    expect(reel).toContain("Remove from homepage");
+    expect(reel).toContain("取消主頁 Showreel");
+    expect(reel).toContain("從主頁移除");
   });
 
   it("shows the save state and never autoplays", () => {

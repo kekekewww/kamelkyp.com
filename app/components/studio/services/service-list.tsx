@@ -60,7 +60,7 @@ type Submit = (fields: Record<string, string>) => void;
 
 function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
   const linked = Boolean(row.commissionServiceId);
-  const name = row.name.en || row.name.zh || "service";
+  const name = row.name.en || row.name.zh || "服務";
   const act = (intent: string) => () => submit({ intent, id: row.id });
   return (
     <details
@@ -74,7 +74,7 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
     >
       <summary
         className="studio-rowmenu__button"
-        aria-label={`Actions for ${name}`}
+        aria-label={`「${name}」的操作`}
       >
         <span aria-hidden="true">⋯</span>
       </summary>
@@ -83,7 +83,7 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
           className="studio-rowmenu__item"
           to={`/studio/services/${row.id}`}
         >
-          Edit
+          編輯
         </Link>
         <a
           className="studio-rowmenu__item"
@@ -91,7 +91,7 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
           target="_blank"
           rel="noopener"
         >
-          Preview
+          預覽
         </a>
         {row.status !== "archived" ? (
           <>
@@ -100,16 +100,14 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
               className="studio-rowmenu__item"
               onClick={act("duplicate")}
             >
-              Duplicate
+              複製
             </button>
             <button
               type="button"
               className="studio-rowmenu__item"
               onClick={act(row.featured ? "unfeature" : "feature")}
             >
-              {row.featured
-                ? "Remove homepage highlight"
-                : "Highlight on homepage"}
+              {row.featured ? "取消主頁重點" : "列為主頁重點"}
             </button>
           </>
         ) : null}
@@ -119,7 +117,7 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
             className="studio-rowmenu__item"
             onClick={act("restore")}
           >
-            Restore to draft
+            還原為草稿
           </button>
         ) : !linked ? (
           <button
@@ -127,7 +125,7 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
             className="studio-rowmenu__item"
             onClick={act("archive")}
           >
-            Archive
+            封存
           </button>
         ) : null}
       </div>
@@ -161,7 +159,7 @@ function ServiceRowItem({
             {servicePriceLabel(row)}
           </span>
           {row.commissionServiceId ? (
-            <span className="studio-service-row__tag">Commission</span>
+            <span className="studio-service-row__tag">委託</span>
           ) : null}
         </span>
       }
@@ -199,7 +197,7 @@ function GroupBlock({
   const labelOf = useCallback(
     (id: string) => {
       const row = byId.get(id);
-      return row?.name.en || row?.name.zh || "service";
+      return row?.name.en || row?.name.zh || "服務";
     },
     [byId],
   );
@@ -212,7 +210,7 @@ function GroupBlock({
   const ordered = reorder.order
     .map((id) => byId.get(id))
     .filter((row): row is StudioServiceRow => Boolean(row));
-  const heading = term ? termLabel(term) : "No group";
+  const heading = term ? termLabel(term) : "沒有群組";
   const area = typeof term?.data.area === "string" ? term.data.area : null;
 
   return (
@@ -223,18 +221,18 @@ function GroupBlock({
         {area ? (
           <span className="studio-service-group__area">
             {area === "software"
-              ? "Listed on /services/software"
+              ? "列在 /services/software"
               : area === "mixing"
-                ? "Listed on /mixing"
-                : "Listed on /song-transition"}
+                ? "列在 /mixing"
+                : "列在 /song-transition"}
           </span>
         ) : null}
         {term?.archivedAt ? (
-          <span className="studio-service-group__area">Archived group</span>
+          <span className="studio-service-group__area">已封存的群組</span>
         ) : null}
       </header>
       <RowList
-        label={`${heading} services`}
+        label={`服務：${heading}`}
         rows={ordered}
         empty={null}
         renderRow={(row, index) => (
@@ -313,11 +311,9 @@ export function ServiceList({
 
   return (
     <StudioPage
-      title="Services"
+      title="服務"
       status={
-        <span className="studio-service-total">
-          {rows.length} {rows.length === 1 ? "service" : "services"}
-        </span>
+        <span className="studio-service-total">{`共 ${rows.length} 項服務`}</span>
       }
       actions={
         <>
@@ -325,27 +321,27 @@ export function ServiceList({
             className="studio-btn studio-btn--ghost studio-btn--compact"
             to="/studio/services/pricing"
           >
-            Pricing
+            價格
           </Link>
           <Link
             className="studio-btn studio-btn--primary studio-btn--compact"
             to="/studio/services/new"
             aria-keyshortcuts="n"
           >
-            New service
+            新增服務
           </Link>
         </>
       }
     >
-      <FilterBar q={filters.q} status={filters.status} label="Filter services">
+      <FilterBar q={filters.q} status={filters.status} label="篩選服務">
         <label className="studio-field">
-          <span className="studio-field__label">Group</span>
+          <span className="studio-field__label">群組</span>
           <select
             name="group"
             className="studio-input studio-select"
             defaultValue={filters.groupTermId}
           >
-            <option value="">All groups</option>
+            <option value="">所有群組</option>
             {groups.map((term) => (
               <option key={term.id} value={term.id}>
                 {termLabel(term)}
@@ -355,33 +351,31 @@ export function ServiceList({
         </label>
       </FilterBar>
       <p className="studio-hint studio-service-note">
-        Commission prices come from Pricing and are shown here read-only.
-        {filtered
-          ? " Clear the filters to change the order."
-          : " Use the handles to change the order within a group."}
+        委託服務的價格來自「價格」頁，這裡只能查看。
+        {filtered ? "清除篩選後才能調整順序。" : "用拖曳把手調整群組內的順序。"}
       </p>
       {blocks.length === 0 ? (
         filtered ? (
           <EmptyState
             title={
-              filters.q ? `No results for “${filters.q}”` : "No services match"
+              filters.q ? `找不到符合「${filters.q}」的結果` : "沒有符合的服務"
             }
             action={
               <Link className="studio-link" to="/studio/services">
-                Clear filters
+                清除篩選
               </Link>
             }
           />
         ) : (
           <EmptyState
-            title="No services yet"
-            body="Add a service with a name and a group; pricing can wait."
+            title="還沒有服務"
+            body="先輸入名稱和群組來新增服務，價格之後再設定。"
             action={
               <Link
                 className="studio-btn studio-btn--primary studio-btn--compact"
                 to="/studio/services/new"
               >
-                New service
+                新增服務
               </Link>
             }
           />

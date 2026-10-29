@@ -12,25 +12,29 @@ export const PRICE_MODE_OPTIONS: ReadonlyArray<{
 }> = [
   {
     value: "fixed",
-    label: "Fixed",
-    description: "One price for the whole service.",
+    label: "固定價格",
+    description: "整個服務一個價格。",
   },
   {
     value: "starting_from",
-    label: "Starting from",
-    description: "The lowest price; the final quote depends on the project.",
+    label: "起價",
+    description: "最低價格；最終報價依專案而定。",
   },
   {
     value: "custom_quote",
-    label: "Custom quote",
-    description: "No number is shown. Visitors ask for a quote.",
+    label: "客製報價",
+    description: "不顯示數字。訪客會請你報價。",
   },
   {
     value: "contact",
-    label: "Contact",
-    description: "No number is shown. Visitors get in touch first.",
+    label: "聯絡洽詢",
+    description: "不顯示數字。訪客會先與你聯絡。",
   },
 ];
+
+const MODE_LABEL = Object.fromEntries(
+  PRICE_MODE_OPTIONS.map((option) => [option.value, option.label]),
+) as Record<PriceMode, string>;
 
 export const CURRENCY_OPTIONS: ReadonlyArray<{
   value: Currency;
@@ -58,21 +62,20 @@ type PriceLabelInput = {
 export function servicePriceLabel(row: PriceLabelInput): string {
   if (row.commissionServiceId) {
     return row.livePrice
-      ? `From ${formatMoney(row.livePrice.baseTwd, "TWD")}`
-      : "No active price";
+      ? `${formatMoney(row.livePrice.baseTwd, "TWD")} 起`
+      : "沒有生效中的價格";
   }
   switch (row.priceMode) {
     case "custom_quote":
-      return "Custom quote";
     case "contact":
-      return "Contact";
+      return MODE_LABEL[row.priceMode];
     case "fixed":
     case "starting_from": {
       if (row.priceAmount === null || row.currency === null) {
-        return `${row.priceMode === "fixed" ? "Fixed" : "Starting from"} · price not set`;
+        return `${MODE_LABEL[row.priceMode]} · 尚未設定價格`;
       }
       const money = formatMoney(row.priceAmount, row.currency);
-      return row.priceMode === "fixed" ? money : `From ${money}`;
+      return row.priceMode === "fixed" ? money : `${money} 起`;
     }
   }
 }

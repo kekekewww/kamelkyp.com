@@ -82,9 +82,9 @@ function yearOf(date: string | null): number | null {
 
 function routeLabel(row: WritingListRow): string {
   const route = writingRoute(row);
-  if (route.kind === "article") return "Article";
-  if (route.kind === "link") return "Links out ↗";
-  return "Link missing";
+  if (route.kind === "article") return "文章頁面";
+  if (route.kind === "link") return "外部連結 ↗";
+  return "缺少連結";
 }
 
 export function WritingList({ rows, facets, filters, now }: WritingListProps) {
@@ -101,17 +101,17 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
 
   const renderRow = (row: WritingListRow, handle: React.ReactNode) => {
     const title = studioLabel(row.title, "");
-    const label = title || "Untitled";
+    const label = title || "未命名";
     const flags: Flag[] = [];
     if (row.featured) flags.push("FEATURED");
     if (row.hasUnpublishedChanges) flags.push("CHANGES");
     if (row.todoContent) flags.push("TODO_CONTENT");
     const meta = [
-      row.date ? row.date.replaceAll("-", ".") : "No date",
+      row.date ? row.date.replaceAll("-", ".") : "沒有日期",
       platformDisplay(row.platform, row.platformLabel),
       routeLabel(row),
       row.categoryTermId ? categoryLabel.get(row.categoryTermId) : null,
-      row.listed ? null : "Unlisted",
+      row.listed ? null : "不公開列出",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -130,35 +130,33 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
           <RowMenu
             label={label}
             items={[
-              { label: "Edit", href: `${BASE}/${row.id}` },
+              { label: "編輯", href: `${BASE}/${row.id}` },
               {
-                label: "Preview",
+                label: "預覽",
                 href: `/studio/preview/writing/${row.id}?locale=zh`,
                 newTab: true,
               },
               {
-                label: "Duplicate",
+                label: "複製",
                 onSelect: () => actions.submit("duplicate", { id: row.id }),
               },
               ...(row.status === "archived"
                 ? [
                     {
-                      label: "Restore to draft",
+                      label: "還原為草稿",
                       onSelect: () => actions.submit("restore", { id: row.id }),
                     },
                   ]
                 : [
                     {
-                      label: row.featured
-                        ? "Remove from homepage"
-                        : "Feature on homepage",
+                      label: row.featured ? "從主頁移除" : "設為主頁精選",
                       onSelect: () =>
                         actions.submit(row.featured ? "unfeature" : "feature", {
                           id: row.id,
                         }),
                     },
                     {
-                      label: "Archive",
+                      label: "封存",
                       onSelect: () => actions.submit("archive", { id: row.id }),
                     },
                   ]),
@@ -176,7 +174,7 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
       reorderable={reorderable}
       tieKeyOf={writingTieKey}
       idOf={(row) => row.id}
-      labelOf={(row) => studioLabel(row.title)}
+      labelOf={(row) => studioLabel(row.title, "未命名")}
       onCommit={(ids) =>
         actions.submit("reorder", { ids: JSON.stringify(ids) })
       }
@@ -187,22 +185,22 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
 
   return (
     <StudioPage
-      title="Writing"
-      actions={<NewEntryLink href={`${BASE}/new`} label="New writing" />}
+      title="文章"
+      actions={<NewEntryLink href={`${BASE}/new`} label="新增文章" />}
     >
-      <FilterBar q={filters.q} status={filters.status} label="Filter writing">
+      <FilterBar q={filters.q} status={filters.status} label="篩選文章">
         <Select
           name="platform"
-          label="Platform"
-          placeholder="All platforms"
+          label="平台"
+          placeholder="所有平台"
           defaultValue={filters.platform ?? ""}
           options={PLATFORM_OPTIONS}
           onChange={submitFilters}
         />
         <Select
           name="category"
-          label="Category"
-          placeholder="All categories"
+          label="類別"
+          placeholder="所有類別"
           defaultValue={filters.categoryTermId ?? ""}
           options={facets.categories.map((term) => ({
             value: term.id,
@@ -212,22 +210,20 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
         />
         <SegmentedControl
           name="sort"
-          legend="Sort"
+          legend="排序"
           defaultValue={filters.sort}
           options={[
-            { value: "public", label: "Public order" },
-            { value: "updated", label: "Last updated" },
+            { value: "public", label: "公開順序" },
+            { value: "updated", label: "最近更新" },
           ]}
           onChange={submitFilters}
         />
       </FilterBar>
 
       <p className="p3-count" aria-live="polite">
-        <span className="p3-count__n">
-          {rows.length} {rows.length === 1 ? "entry" : "entries"}
-        </span>
+        <span className="p3-count__n">{`共 ${rows.length} 筆`}</span>
         {reorderable && rows.length > 1 ? (
-          <span>Newest first. Entries on the same date can be reordered.</span>
+          <span>最新的在前。同一日期的項目可以調整順序。</span>
         ) : null}
       </p>
 
@@ -236,42 +232,43 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
           <EmptyState
             title={
               filters.q
-                ? `No results for “${filters.q}”`
-                : "Nothing matches these filters"
+                ? `找不到符合「${filters.q}」的結果`
+                : "沒有符合這些篩選條件的項目"
             }
             action={
               <Link className="studio-link" to={BASE}>
-                Clear filters
+                清除篩選
               </Link>
             }
           />
         ) : (
           <EmptyState
-            title="No writing yet"
-            body="Write an article here, or add a card that links to a post on Threads, Instagram, Medium or Devpost. Drafts stay private until you publish them."
+            title="還沒有文章"
+            body="在這裡撰寫文章，或新增連到 Threads、Instagram、Medium 或 Devpost 貼文的卡片。草稿在發布前不會公開。"
             action={
               <Link
                 className="studio-btn studio-btn--primary"
                 to={`${BASE}/new`}
               >
-                New writing
+                新增文章
               </Link>
             }
           />
         )
       ) : filters.sort === "updated" ? (
-        <div className="studio-rows">
-          {list(rows, "Writing, last updated first")}
-        </div>
+        <div className="studio-rows">{list(rows, "文章，依最近更新排序")}</div>
       ) : (
         groupByYear(rows, (row) => yearOf(row.date)).map((group) => (
           <YearRail
             key={group.year ?? "none"}
             year={group.year}
             count={group.rows.length}
-            emptyLabel="No date"
+            emptyLabel="沒有日期"
           >
-            {list(group.rows, `Writing ${group.year ?? "without a date"}`)}
+            {list(
+              group.rows,
+              group.year === null ? "沒有日期的文章" : `${group.year} 年的文章`,
+            )}
           </YearRail>
         ))
       )}

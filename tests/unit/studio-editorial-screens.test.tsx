@@ -138,7 +138,34 @@ describe("recognition list", () => {
     expect(html).toContain('name="type"');
     expect(html).toContain("Award");
     expect(html).toContain("3 小時前");
-    expect(html).toContain('aria-label="Actions for 活動 a"');
+    expect(html).toContain('aria-label="「活動 a」的操作"');
+    expect(html).toContain("獲獎與展演 — KAMEL STUDIO");
+    expect(html).toContain(">新增獲獎與展演<");
+    expect(html).toContain('aria-label="篩選獲獎與展演"');
+    expect(html).toContain(">所有年份<");
+    expect(html).toContain(">所有類型<");
+    expect(html).toContain(">公開順序<");
+    expect(html).toContain(">共 3 筆<");
+    expect(html).toContain(">2 筆<");
+    expect(html).toContain(
+      "最新的年份在前。同一年份且同一日期的項目可以調整順序。",
+    );
+    expect(html).toContain('aria-label="2026 年的獲獎與展演"');
+  });
+
+  it("names untitled entries in Chinese, also in the reorder handles", () => {
+    const untitled = { event: text("") };
+    const html = render(
+      <RecognitionList
+        {...listProps([
+          recognitionRow("a", untitled),
+          recognitionRow("b", untitled),
+        ])}
+      />,
+    );
+    expect(html).toContain("調整順序：未命名，第 1 個，共 2 個");
+    expect(html).toContain('aria-label="「未命名」的操作"');
+    expect(html).not.toContain("Untitled");
   });
 
   it("drops the order controls while filtering", () => {
@@ -154,11 +181,14 @@ describe("recognition list", () => {
 
   it("invites the first entry, or clearing filters", () => {
     expect(render(<RecognitionList {...listProps([])} />)).toContain(
-      "No recognition yet",
+      "還沒有獲獎與展演",
     );
     expect(
       render(<RecognitionList {...listProps([], { q: "prize" })} />),
-    ).toContain("No results for “prize”");
+    ).toContain("找不到符合「prize」的結果");
+    expect(
+      render(<RecognitionList {...listProps([], { year: 2026 })} />),
+    ).toContain("沒有符合這些篩選條件的項目");
   });
 });
 
@@ -195,13 +225,13 @@ describe("recognition editor", () => {
         locale: "en",
         code: "required_locale",
         severity: "error",
-        message: "Event is required in EN.",
+        message: "英文活動名稱為必填。",
       },
       {
         field: "year",
         code: "required",
         severity: "error",
-        message: "Year is required.",
+        message: "年份為必填。",
       },
     ];
     const html = render(
@@ -215,14 +245,41 @@ describe("recognition editor", () => {
     expect(html).toContain('name="event.zh"');
     expect(html).toContain('name="year:number"');
     expect(html).toContain('name="typeTermId"');
-    expect(html).toContain("Add type…");
-    expect(html).toContain("Signal Garden (draft)");
-    expect(html).toContain("Publish · 2 issues");
-    expect(html).toContain("Event is required in EN.");
+    expect(html).toContain("新增類型…");
+    expect(html).toContain("Signal Garden（草稿）");
+    expect(html).toContain("發布 · 2 個問題");
+    expect(html).toContain("英文活動名稱為必填。");
     expect(html).toContain('form="recognition-editor-form"');
     expect(html).toContain("沒有變更");
     expect(html).toContain("輸入 DELETE 以確認");
-    expect(html).toContain("Feature on homepage");
+    expect(html).toContain("設為主頁精選");
+    for (const label of ["基本資料", "詳細資料", "發布"]) {
+      expect(html).toContain(`<span>${label}</span>`);
+    }
+    expect(html).toContain(">獲獎與展演</a>");
+    expect(html).toContain("活動名稱");
+    expect(html).toContain("主辦單位");
+    expect(html).toContain(">選擇類型<");
+    expect(html).toContain("領域");
+    expect(html).toContain("相關作品");
+    expect(html).toContain(">隱藏預覽<");
+    expect(html).toContain(">預覽變更<");
+    expect(html).toContain(">儲存<");
+    expect(html).toContain(">更多<");
+    expect(html).toContain(
+      "立即生效。精選的獲獎與展演會排在主頁清單最前面；順序在「主頁」設定。",
+    );
+  });
+
+  it("names an entry without an event", () => {
+    const data = recognitionData();
+    const html = render(
+      <RecognitionEditor
+        data={{ ...data, content: { ...data.content, event: text("") } }}
+        onReset={() => {}}
+      />,
+    );
+    expect(html).toContain("未命名項目 — KAMEL STUDIO");
   });
 });
 
@@ -279,12 +336,39 @@ describe("writing list", () => {
         now="2026-09-24T12:00:00Z"
       />,
     );
-    expect(html).toContain("2026.09.01 · Internal · Article");
-    expect(html).toContain("Threads · Links out ↗");
-    expect(html).toContain("Substack · Link missing");
-    expect(html).toContain("Unlisted");
-    expect(html).toContain(">No date<");
+    expect(html).toContain("2026.09.01 · 本站 · 文章頁面");
+    expect(html).toContain("Threads · 外部連結 ↗");
+    expect(html).toContain("沒有日期 · Substack · 缺少連結 · 不公開列出");
+    expect(html).toContain(">沒有日期<");
     expect(html).toContain("調整順序：文章 a，第 1 個，共 2 個");
+    expect(html).toContain("文章 — KAMEL STUDIO");
+    expect(html).toContain(">新增文章<");
+    expect(html).toContain(">所有平台<");
+    expect(html).toContain(">所有類別<");
+    expect(html).toContain('aria-label="沒有日期的文章"');
+    expect(html).toContain("最新的在前。同一日期的項目可以調整順序。");
+    expect(html).toContain('aria-label="「文章 a」的操作"');
+  });
+
+  it("invites the first article", () => {
+    const html = render(
+      <WritingList
+        rows={[]}
+        facets={{ categories: [] }}
+        filters={{
+          q: "",
+          platform: null,
+          categoryTermId: null,
+          status: "active",
+          sort: "public",
+        }}
+        now="2026-09-24T12:00:00Z"
+      />,
+    );
+    expect(html).toContain("還沒有文章");
+    expect(html).toContain(
+      "在這裡撰寫文章，或新增連到 Threads、Instagram、Medium 或 Devpost 貼文的卡片。草稿在發布前不會公開。",
+    );
   });
 });
 
@@ -332,8 +416,23 @@ describe("writing editor", () => {
     expect(html).toContain("<code>/zh/writing/notes</code>");
     expect(html).toContain('name="listed:bool"');
     expect(html).toContain('name="seo.title.zh"');
-    expect(html).toContain("Add category…");
+    expect(html).toContain("新增類別…");
     expect(html).toContain('name="coverImageId"');
+    for (const label of ["基本資料", "來源", "內容", "媒體", "發布"]) {
+      expect(html).toContain(`<span>${label}</span>`);
+    }
+    expect(html).toContain(">文章</a>");
+    expect(html).toContain("發布後成為");
+    expect(html).toContain(
+      "本站的文章頁面：<code>/zh/writing/notes</code> 與 <code>/en/writing/notes</code>",
+    );
+    expect(html).toContain(">本站<");
+    expect(html).toContain(">其他<");
+    expect(html).toContain("在本站撰寫：本站的文章頁面。");
+    expect(html).toContain("原文連結");
+    expect(html).toContain("在本站撰寫的文章可以不填。");
+    expect(html).toContain("顯示在清單與主頁");
+    expect(html).toContain("SEO 標題");
   });
 
   it("describes an external post as a card that links out", () => {
@@ -347,9 +446,10 @@ describe("writing editor", () => {
       />,
     );
     expect(html).toContain(
-      "A card that links out to <code>https://medium.com/@kamel/notes</code>",
+      "連到 <code>https://medium.com/@kamel/notes</code> 的外部連結卡片（本站不會有頁面）",
     );
-    expect(html).toContain("Content blocks are kept but not shown");
+    expect(html).toContain("內容區塊會保留但不顯示");
+    expect(html).toContain("必填：公開的卡片會在新分頁開啟這個網址。");
   });
 });
 

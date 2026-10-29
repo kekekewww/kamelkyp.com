@@ -75,6 +75,8 @@ type EditorContext = {
 
 type SectionDef = { readonly id: string; readonly label: string };
 
+const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
+
 function serializeSection(form: HTMLFormElement, id: string): string {
   const section = form.querySelector(`#section-${CSS.escape(id)}`);
   if (!section) return "";
@@ -265,15 +267,15 @@ export function EntryEditorFrame({
     setPreviewKey((key) => key + 1);
     switch (result.intent) {
       case "save":
-        toast.show({ message: result.saved ? "Saved" : "No changes to save" });
+        toast.show({ message: result.saved ? "已儲存" : "沒有需要儲存的變更" });
         break;
       case "publish":
         if (result.published) {
           setShowBlockers(false);
           toast.show({
-            message: "Published",
+            message: "已發布",
             action: liveUrls
-              ? { label: "View live", href: liveUrls.zh }
+              ? { label: "查看正式網站", href: liveUrls.zh }
               : undefined,
           });
         } else {
@@ -284,44 +286,44 @@ export function EntryEditorFrame({
           openSection("publication");
           toast.show({
             tone: "info",
-            message: `Saved. Publishing needs ${count} ${count === 1 ? "fix" : "fixes"}.`,
+            message: `已儲存。還有 ${count} 個問題需要修正才能發布。`,
           });
         }
         break;
       case "unpublish":
-        toast.show({ message: "Unpublished. It is no longer on the site." });
+        toast.show({ message: "已取消發布，網站上不會再顯示。" });
         break;
       case "archive":
         toast.show({
-          message: "Archived",
-          action: { label: "Undo", onAction: () => submitIntent("restore") },
+          message: "已封存",
+          action: { label: "復原", onAction: () => submitIntent("restore") },
         });
         break;
       case "restore":
-        toast.show({ message: "Restored to draft" });
+        toast.show({ message: "已還原為草稿" });
         break;
       case "revert":
-        toast.show({ message: "Reverted to the published version" });
+        toast.show({ message: "已還原為已發布版本" });
         onReset();
         return;
       case "duplicate":
         toast.show({
-          message: "Duplicated as a draft",
+          message: "已複製為草稿",
           action: result.copyId
-            ? { label: "Open copy", href: `${listHref}/${result.copyId}` }
+            ? { label: "開啟副本", href: `${listHref}/${result.copyId}` }
             : undefined,
         });
         break;
       case "feature":
-        toast.show({ message: "Featured on the homepage" });
+        toast.show({ message: "已設為主頁精選" });
         break;
       case "unfeature":
-        toast.show({ message: "Removed from the homepage" });
+        toast.show({ message: "已從主頁移除" });
         break;
       case "delete":
         bypassGuard.current = true;
         editor.discardBackup();
-        toast.show({ message: "Deleted permanently" });
+        toast.show({ message: "已永久刪除" });
         navigate(result.redirectTo ?? listHref);
         return;
     }
@@ -408,7 +410,7 @@ export function EntryEditorFrame({
       }
       toast.show({
         tone: "error",
-        message: `Publishing needs ${blocking.length} ${blocking.length === 1 ? "fix" : "fixes"}. The first one is selected.`,
+        message: `還有 ${blocking.length} 個問題需要修正才能發布，已選取第一個。`,
       });
     }
   };
@@ -461,8 +463,7 @@ export function EntryEditorFrame({
   const canPublish =
     meta.status !== "archived" &&
     (meta.status === "draft" || meta.hasUnpublishedChanges || editor.dirty);
-  const publishLabel =
-    meta.status === "published" ? "Publish changes" : "Publish";
+  const publishLabel = meta.status === "published" ? "發布變更" : "發布";
   const publishButton = (compact: boolean, inForm: boolean) =>
     canPublish ? (
       <button
@@ -473,16 +474,12 @@ export function EntryEditorFrame({
         className={`studio-btn studio-btn--primary${compact ? " studio-btn--compact" : ""}`}
         disabled={meta.todoContent}
         aria-busy={pendingIntent === "publish" || undefined}
-        title={
-          meta.todoContent
-            ? "Seeded sample content cannot be published"
-            : undefined
-        }
+        title={meta.todoContent ? "預先填入的示範內容無法發布" : undefined}
       >
         {pendingIntent === "publish"
-          ? "Publishing…"
+          ? "發布中…"
           : blocking.length > 0 && !meta.todoContent
-            ? `${publishLabel} · ${blocking.length} ${blocking.length === 1 ? "issue" : "issues"}`
+            ? `${publishLabel} · ${blocking.length} 個問題`
             : publishLabel}
       </button>
     ) : null;
@@ -525,7 +522,7 @@ export function EntryEditorFrame({
             aria-pressed={previewOpen}
             onClick={() => setPreviewOpen((open) => !open)}
           >
-            {previewOpen ? "Hide preview" : "Show preview"}
+            {previewOpen ? "隱藏預覽" : "顯示預覽"}
           </button>
           <button
             type="button"
@@ -533,7 +530,7 @@ export function EntryEditorFrame({
             aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
             onClick={previewChanges}
           >
-            Preview changes
+            預覽變更
           </button>
           <button
             type="submit"
@@ -544,7 +541,7 @@ export function EntryEditorFrame({
             aria-keyshortcuts="Control+S Meta+S"
             aria-busy={pendingIntent === "save" || undefined}
           >
-            {pendingIntent === "save" ? "Saving…" : "Save"}
+            {pendingIntent === "save" ? "儲存中…" : "儲存"}
           </button>
           <span className="p3-topbar-publish">
             {publishButton(true, false)}
@@ -555,29 +552,29 @@ export function EntryEditorFrame({
       {editor.backup ? (
         <div className="p3-banner" role="status">
           <p>
-            Unsaved changes from {studioTime(editor.backup.savedAt)} found in
-            this tab.
+            在這個分頁找到 {studioTime(editor.backup.savedAt)} 尚未儲存的變更。
           </p>
           <button
             type="button"
             className="studio-btn studio-btn--secondary studio-btn--compact"
             onClick={restoreBackup}
           >
-            Restore
+            還原
           </button>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={editor.discardBackup}
           >
-            Discard
+            捨棄變更
           </button>
         </div>
       ) : null}
       {editor.state.kind === "error" ? (
         <div className="p3-banner p3-banner--error" role="alert">
           <p>
-            <strong>Not saved.</strong> {editor.state.message}
+            <strong>未儲存。</strong>
+            {editor.state.message}
           </p>
           {failed?.code === "stale_revision" ? (
             <button
@@ -588,7 +585,7 @@ export function EntryEditorFrame({
                 onReset();
               }}
             >
-              Reload latest
+              載入最新版本
             </button>
           ) : null}
           {structural.length > 0 ? (
@@ -604,7 +601,7 @@ export function EntryEditorFrame({
                     }}
                   >
                     {issue.field}
-                    {issue.locale ? ` (${issue.locale.toUpperCase()})` : ""}:{" "}
+                    {issue.locale ? `（${LOCALE_NAME[issue.locale]}）` : ""}：
                     {issue.message}
                   </button>
                 </li>
@@ -651,14 +648,14 @@ export function EntryEditorFrame({
               value="save"
               className="studio-btn studio-btn--secondary studio-btn--compact"
             >
-              Save
+              儲存
             </button>
             {publishButton(true, true)}
             <a
               className="studio-btn studio-btn--ghost studio-btn--compact"
               href="#section-publication"
             >
-              More
+              更多
             </a>
           </div>
           {children(context)}
@@ -667,7 +664,7 @@ export function EntryEditorFrame({
 
       <ConfirmDialog
         open={leaving}
-        title="Leave without saving?"
+        title="不儲存就離開嗎？"
         onClose={() => {
           if (editor.blocker.state === "blocked" && !leaveAfterSave.current) {
             editor.blocker.reset();
@@ -680,7 +677,7 @@ export function EntryEditorFrame({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => editor.blocker.reset?.()}
             >
-              Stay
+              繼續編輯
             </button>
             <button
               type="button"
@@ -694,7 +691,7 @@ export function EntryEditorFrame({
                 form?.requestSubmit(save ?? undefined);
               }}
             >
-              Save and leave
+              儲存後離開
             </button>
             <button
               type="button"
@@ -704,12 +701,12 @@ export function EntryEditorFrame({
                 editor.blocker.proceed?.();
               }}
             >
-              Discard changes
+              捨棄變更
             </button>
           </>
         }
       >
-        <p>Your edits to “{title}” are not saved yet.</p>
+        <p>「{title}」的變更尚未儲存。</p>
       </ConfirmDialog>
     </StudioPage>
   );

@@ -158,6 +158,27 @@ describe("projects list", () => {
     expect(html).toContain("2026 · Software +1");
     expect(html).toContain("3 小時前");
     expect(html).toContain('href="/studio/projects/new"');
+    expect(html).toContain("作品 — KAMEL STUDIO");
+    expect(html).toContain(">共 2 件作品<");
+    expect(html).toContain(">新增作品<");
+    expect(html).toContain("狀態 · 年份 · 類別 · 更新時間");
+    expect(html).toContain('aria-label="篩選作品"');
+  });
+
+  it("marks unlisted rows and rows without a year or category", () => {
+    const html = render(
+      <ProjectsListView
+        data={listData({
+          rows: [
+            row({ listed: false }),
+            row({ id: "p-9", year: null, primaryCategoryId: null }),
+          ],
+        })}
+      />,
+      "/studio/projects",
+    );
+    expect(html).toContain("2026 · Software +1 · 不公開列出");
+    expect(html).toContain("沒有年份或類別");
   });
 
   it("offers keyboard reorder handles only in manual order", () => {
@@ -178,7 +199,9 @@ describe("projects list", () => {
       "/studio/projects",
     );
     expect(filtered).not.toContain("調整順序：訊號花園");
-    expect(filtered).toContain("Clear filters");
+    expect(filtered).toContain("清除篩選");
+    expect(filtered).toContain("需要在手動排序下顯示完整清單，才能調整順序。");
+    expect(filtered).toContain(">找到 2 件作品<");
   });
 
   it("shows the homepage order with the cut-off after the configured count", () => {
@@ -186,14 +209,16 @@ describe("projects list", () => {
       <ProjectsListView data={listData()} />,
       "/studio/projects",
     );
-    expect(html).toContain("On the homepage");
-    expect(html).toContain("Homepage shows the first 2");
+    expect(html).toContain("主頁精選");
+    expect(html).toContain("精選作品 · 已使用 2 / 2 個名額");
+    expect(html).toContain('data-cut="主頁只顯示前 2 個"');
     // Drafts never take a homepage slot; the third live row is cut.
-    expect(html).toContain("Not live until published");
-    expect(html.match(/Over the limit/g)).toHaveLength(1);
-    expect(html).toMatch(/超出名額[\s\S]*Over the limit/);
+    expect(html).toContain("發布後才會上線");
+    expect(html.match(/超過上限/g)).toHaveLength(1);
+    expect(html).toMatch(/超出名額[\s\S]*超過上限/);
     expect(html).toContain('aria-label="調整順序：室內音，第 1 個，共 4 個"');
-    expect(html).toContain("Remove from homepage");
+    expect(html).toContain("從主頁移除");
+    expect(html).toContain('<span class="visually-hidden">：室內音</span>');
   });
 
   it("invites the next action when the list is empty", () => {
@@ -201,7 +226,9 @@ describe("projects list", () => {
       <ProjectsListView data={listData({ rows: [], featured: [] })} />,
       "/studio/projects",
     );
-    expect(empty).toContain("No projects yet");
+    expect(empty).toContain("還沒有作品");
+    expect(empty).toContain("先輸入標題就好，其他之後再補。草稿不會公開。");
+    expect(empty).toContain("沒有精選作品。");
     const none = render(
       <ProjectsListView
         data={listData({
@@ -212,8 +239,8 @@ describe("projects list", () => {
       />,
       "/studio/projects",
     );
-    // ASCII quotes: curly ones render full-width in the CJK body font.
-    expect(none).toContain("No results for &quot;nothing&quot;");
+    // CJK corner brackets, the quotes of Chinese sentences.
+    expect(none).toContain("找不到符合「nothing」的結果");
     expect(none).toContain('href="/studio/projects"');
   });
 
@@ -232,7 +259,11 @@ describe("projects list", () => {
       "/studio/projects",
     );
     expect(html).toMatch(/<details class="projects-filters"[^>]*open/);
-    expect(html).toContain("Filters · 2");
+    expect(html).toContain("篩選 · 2");
+    expect(html).toContain(">類別<");
+    expect(html).toContain(">未精選<");
+    expect(html).toContain(">手動排序<");
+    expect(html).toContain(">最近更新<");
   });
 
   it("puts row actions in a menu: preview, duplicate, feature, archive", () => {
@@ -240,11 +271,15 @@ describe("projects list", () => {
       <ProjectsListView data={listData()} />,
       "/studio/projects",
     );
-    expect(html).toContain('aria-label="Actions for 訊號花園"');
+    expect(html).toContain('aria-label="「訊號花園」的操作"');
     expect(html).toContain('href="/studio/preview/projects/p-1?locale=zh"');
-    expect(html).toContain(">Duplicate<");
-    expect(html).toContain(">Feature on homepage<");
-    expect(html).toContain(">Archive<");
+    expect(html).toContain(">編輯<");
+    expect(html).toContain(">預覽<");
+    expect(html).toContain(">複製<");
+    expect(html).toContain(">設為主頁精選<");
+    expect(html).toContain(">從主頁移除<");
+    expect(html).toContain(">封存<");
+    expect(html).toContain("移到第幾個");
   });
 });
 
@@ -291,21 +326,21 @@ function editorData(
         field: "year",
         code: "required",
         severity: "error",
-        message: "Year is required.",
+        message: "年份為必填。",
       },
       {
         field: "shortDescription",
         code: "required_locale",
         locale: "zh",
         severity: "error",
-        message: "Short description is required in ZH.",
+        message: "中文簡短說明為必填。",
       },
       {
         field: "story.problem",
         code: "one_locale_only",
         locale: "en",
         severity: "warning",
-        message: "Problem is only in ZH; it will not show on the English page.",
+        message: "問題只有中文版本，不會顯示在英文頁面。",
       },
     ],
     terms,
@@ -346,6 +381,56 @@ describe("project editor", () => {
     expect(html).toContain('name="links:json"');
     expect(html).toContain('name="credits:json"');
     expect(html).toContain('name="expectedRevision" value="4"');
+    for (const label of [
+      "基本資料",
+      "媒體",
+      "分類",
+      "案例研究",
+      "連結",
+      "參與人員",
+      "發布",
+    ]) {
+      expect(html).toContain(`<span>${label}</span>`);
+    }
+    expect(html).toContain('aria-label="編輯「訊號花園」"');
+    expect(html).toContain(">作品</a>");
+  });
+
+  it("labels the fields, the case study and the lists in Chinese", () => {
+    const html = render(
+      <ProjectEditor data={editorData()} />,
+      "/studio/projects/p-1",
+    );
+    for (const label of [
+      "背景",
+      "問題",
+      "方法",
+      "過程",
+      "系統與架構",
+      "成果",
+      "心得",
+    ]) {
+      expect(html).toContain(`title="${label}"`);
+    }
+    // Case-study coverage per locale (ZH: context and problem; EN: context).
+    expect(html).toContain('projects-coverage__locale">中文<');
+    expect(html).toContain('projects-coverage__locale">英文<');
+    expect(html).toContain("已填寫 2 / 7 項");
+    expect(html).toContain("已填寫 1 / 7 項");
+    expect(html).toContain("簡短說明");
+    expect(html).toContain("封面圖片");
+    expect(html).toContain("社群分享圖片");
+    expect(html).toContain("主要類別");
+    expect(html).toContain(">新增連結<");
+    expect(html).toContain(">新增參與人員<");
+    expect(html).toContain("顯示在清單中");
+    expect(html).toContain("SEO 標題");
+    expect(html).toContain("SEO 說明");
+    expect(html).toContain("輸入時即時更新");
+    expect(html).toContain("未設為精選。主頁最多顯示 4 個精選作品。");
+    expect(html).toContain(">設為主頁精選<");
+    expect(html).toContain("立即生效");
+    expect(html).toContain(">更多<");
   });
 
   it("shows the save state and a publish button that counts blocking issues", () => {
@@ -354,9 +439,10 @@ describe("project editor", () => {
       "/studio/projects/p-1",
     );
     expect(html).toContain("已儲存");
-    expect(html).toMatch(/Publish · 2 issues/);
+    expect(html).toMatch(/發布 · 2 個問題/);
     expect(html).toContain('value="save"');
-    expect(html).toContain("Preview changes");
+    expect(html).toContain("預覽變更");
+    expect(html).toContain(">儲存<");
   });
 
   it("lists the checklist", () => {
@@ -364,7 +450,7 @@ describe("project editor", () => {
       <ProjectEditor data={editorData()} />,
       "/studio/projects/p-1",
     );
-    expect(html).toContain("Year is required.");
+    expect(html).toContain("年份為必填。");
     expect(html).toContain("2 個問題阻擋發布");
   });
 
@@ -383,8 +469,8 @@ describe("project editor", () => {
     // Empty EN blocks, on the EN field itself (the gallery, links and
     // credits post `[]` too).
     expect(html).toContain('name="body.en:json" value="[]"');
-    expect(html).toContain("Additional content blocks");
-    expect(html).toContain("Shown after the case study on the public page.");
+    expect(html).toContain("其他內容區塊");
+    expect(html).toContain("在公開頁面上顯示於案例研究之後。");
     expect(html).toContain(" · 1 個區塊");
     expect(html).not.toContain("Remove the blocks on save");
     expect(html).not.toContain("Imported from the old admin");
@@ -409,13 +495,13 @@ describe("project editor", () => {
               code: "alt_required",
               locale: "en",
               severity: "error",
-              message: "Add EN alt text to this image before publishing.",
+              message: "發布前請為這張圖片加上英文替代文字。",
             },
             {
               field: "body.en",
               code: "missing_asset",
               severity: "error",
-              message: "This media asset no longer exists.",
+              message: "這個媒體檔案已不存在。",
             },
           ],
         })}
@@ -432,7 +518,7 @@ describe("project editor", () => {
       /class="studio-blocks__tab" data-invalid="">英文<span/,
     );
     expect(blocks).toContain(
-      '<p class="studio-field__error" role="alert">Add EN alt text to this image before publishing.</p>',
+      '<p class="studio-field__error" role="alert">發布前請為這張圖片加上英文替代文字。</p>',
     );
   });
 
@@ -474,11 +560,20 @@ describe("project editor", () => {
       />,
       "/studio/projects/p-1",
     );
-    expect(html).toContain("Unpublished changes in Basic, Case study");
+    expect(html).toContain(
+      "尚未發布的變更：基本資料、案例研究。正式網站仍顯示已發布的版本。",
+    );
     expect(html).toContain('href="/en/works/signal-garden"');
     expect(html).toContain("/en/works/old-garden");
+    expect(html).toContain("舊網址");
+    expect(html).toContain(
+      "作品發布期間，這些網址在中英文版都會轉址（301）到這裡。",
+    );
     expect(html).toContain(">發布變更<");
-    expect(html).toContain("Remove from homepage");
+    expect(html).toContain("發布變更 · 2 個問題");
+    expect(html).toContain("從主頁移除");
+    expect(html).toContain("已列入「精選作品」。順序請在「作品」清單調整。");
+    expect(html).toContain(">取消發布<");
   });
 
   it("explains seeded TODO_CONTENT rows", () => {
@@ -504,6 +599,9 @@ describe("quick create", () => {
     expect(html).toContain("依英文標題自動產生");
     expect(html).toContain('name="primaryCategoryId"');
     expect(html).toContain('value="create"');
-    expect(html).toContain("Create draft");
+    expect(html).toContain(">建立草稿<");
+    expect(html).toContain("網址代稱會依英文標題產生。");
+    expect(html).toContain(">稍後再選<");
+    expect(html).toContain(">取消<");
   });
 });

@@ -28,7 +28,7 @@ export function TermField({
   required,
   hint,
   error,
-  placeholder = "None",
+  placeholder = "無",
   onChange,
 }: {
   name: string;
@@ -68,7 +68,7 @@ export function TermField({
     setValue(result.term.id);
     setAdding(false);
     setDraft({ zh: "", en: "" });
-    toast.show({ message: `Added “${result.term.label.en}”` });
+    toast.show({ message: `已新增「${result.term.label.en}」` });
     window.setTimeout(() => onChange?.(), 0);
   }, [fetcher.state, fetcher.data, toast, onChange]);
 
@@ -80,9 +80,7 @@ export function TermField({
     .filter((term) => !term.archivedAt || term.id === value)
     .map((term) => ({
       value: term.id,
-      label: term.archivedAt
-        ? `${termLabel(term)} (archived)`
-        : termLabel(term),
+      label: term.archivedAt ? `${termLabel(term)}（已封存）` : termLabel(term),
     }));
   const ready = draft.zh.trim() && draft.en.trim();
   const create = () => {
@@ -119,14 +117,14 @@ export function TermField({
           </legend>
           {/* No `name`: these never post with the editor form. */}
           <label className="visually-hidden" htmlFor={`${id}-zh`}>
-            ZH label
+            中文名稱
           </label>
           <input
             ref={zhRef}
             id={`${id}-zh`}
             className="studio-input"
             lang="zh-Hant"
-            placeholder="ZH"
+            placeholder="中文"
             value={draft.zh}
             onChange={(event) =>
               setDraft({ ...draft, zh: event.currentTarget.value })
@@ -139,13 +137,13 @@ export function TermField({
             }}
           />
           <label className="visually-hidden" htmlFor={`${id}-en`}>
-            EN label
+            英文名稱
           </label>
           <input
             id={`${id}-en`}
             className="studio-input"
             lang="en"
-            placeholder="EN"
+            placeholder="英文"
             value={draft.en}
             onChange={(event) =>
               setDraft({ ...draft, en: event.currentTarget.value })
@@ -165,14 +163,14 @@ export function TermField({
             disabled={!ready || fetcher.state !== "idle"}
             onClick={create}
           >
-            {fetcher.state !== "idle" ? "Adding…" : "Add"}
+            {fetcher.state !== "idle" ? "新增中…" : "新增"}
           </button>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => setAdding(false)}
           >
-            Cancel
+            取消
           </button>
         </fieldset>
       ) : (

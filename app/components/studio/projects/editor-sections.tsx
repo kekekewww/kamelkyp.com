@@ -41,38 +41,40 @@ import type { ProjectEditorData } from "./types";
 export const SECTION_STORAGE_KEY = "studio:sections:project";
 
 const FORMAT_HINT =
-  "Plain text. A blank line starts a new paragraph; lines that start with a hyphen and a space become a list. Links belong in Links.";
+  "純文字。空一行開始新段落；以連字號加空格開頭的行會成為清單。連結請放在「連結」區段。";
 
 const STORY: Record<StoryKey, { label: string; hint: string }> = {
   context: {
-    label: "Context",
-    hint: "Where the project comes from: the brief, the people, the constraints.",
+    label: "背景",
+    hint: "專案的起點：需求、參與的人與限制條件。",
   },
   problem: {
-    label: "Problem",
-    hint: "What needed solving, in a paragraph or two.",
+    label: "問題",
+    hint: "需要解決的問題，一兩段即可。",
   },
   approach: {
-    label: "Approach",
-    hint: "The idea, and the decisions that shaped it.",
+    label: "方法",
+    hint: "核心想法，以及形塑它的決定。",
   },
   process: {
-    label: "Process",
-    hint: "How it was made: iterations, tests, turning points.",
+    label: "過程",
+    hint: "製作過程：迭代、測試與轉折點。",
   },
   architecture: {
-    label: "Architecture",
-    hint: "Systems, signal flow or structure. Lists work well here.",
+    label: "系統與架構",
+    hint: "系統、訊號流程或結構。這裡很適合用清單。",
   },
   result: {
-    label: "Result",
-    hint: "What shipped, and what changed because of it.",
+    label: "成果",
+    hint: "最後交付了什麼，以及因此帶來的改變。",
   },
   reflection: {
-    label: "Reflection",
-    hint: "What you would keep, or change, next time.",
+    label: "心得",
+    hint: "下次會保留或改變的地方。",
   },
 };
+
+const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
 
 /** Inline structural errors from the last failed save. */
 type FieldErrors = (field: string, locale?: "zh" | "en") => string | undefined;
@@ -97,7 +99,7 @@ function missingAsset(id: string): MediaSummary {
   return {
     id,
     kind: "image",
-    filename: "Missing asset",
+    filename: "遺失的媒體檔案",
     url: null,
     alt: { zh: "", en: "" },
   };
@@ -123,14 +125,14 @@ export function BasicSection({
   return (
     <EditorSection
       id="basic"
-      label="Basic"
+      label="基本資料"
       storageKey={SECTION_STORAGE_KEY}
       defaultOpen
     >
       <div className="projects-fields">
         <LocalizedTextField
           name="title"
-          label="Title"
+          label="標題"
           required
           maxLength={200}
           defaultValue={content.title}
@@ -148,7 +150,7 @@ export function BasicSection({
         />
         <NumberInput
           name="year"
-          label="Year"
+          label="年份"
           required
           min={1990}
           max={2100}
@@ -158,25 +160,25 @@ export function BasicSection({
         />
         <LocalizedTextField
           name="role"
-          label="Role"
+          label="角色"
           maxLength={200}
           defaultValue={content.role}
-          hint="Your part in the project, for example Design and development."
+          hint="你在專案中負責的部分，例如「設計與開發」。"
           errors={localeErrors(errors, "role")}
         />
         <LocalizedTextArea
           name="shortDescription"
-          label="Short description"
+          label="簡短說明"
           required
           rows={3}
           maxLength={280}
           defaultValue={content.shortDescription}
-          hint="One or two sentences for cards and lists. English reads best under 140 characters."
+          hint="一兩句話，用在卡片與清單。英文在 140 個字元以內最好讀。"
           errors={localeErrors(errors, "shortDescription")}
         />
         <LocalizedTextArea
           name="description"
-          label="Description"
+          label="說明"
           rows={6}
           maxLength={4000}
           defaultValue={content.description}
@@ -196,24 +198,24 @@ export function MediaSection({
   assets: Record<string, MediaSummary>;
 }) {
   return (
-    <EditorSection id="media" label="Media" storageKey={SECTION_STORAGE_KEY}>
+    <EditorSection id="media" label="媒體" storageKey={SECTION_STORAGE_KEY}>
       <div className="projects-fields">
         <MediaField
           name="coverImageId"
-          label="Cover image"
+          label="封面圖片"
           kind="image"
           value={assetOf(assets, content.coverImageId)}
-          hint="Cards and the top of the project page. Needs alt text in both languages before publishing."
+          hint="用在卡片與作品頁頂端。發布前需要中英文替代文字。"
         />
         <MediaField
           name="coverVideoId"
-          label="Cover video"
+          label="封面影片"
           value={assetOf(assets, content.coverVideoId)}
-          hint="Optional. A video file, or a YouTube or Google Drive link from the library."
+          hint="選填。影片檔，或媒體庫中的 YouTube、Google Drive 連結。"
         />
         <MediaListField
           name="gallery"
-          label="Gallery"
+          label="圖集"
           kind="image"
           value={content.gallery.map((item) => ({
             asset: assetOf(assets, item.assetId) ?? missingAsset(item.assetId),
@@ -222,10 +224,10 @@ export function MediaSection({
         />
         <MediaField
           name="socialImageId"
-          label="Social image"
+          label="社群分享圖片"
           kind="image"
           value={assetOf(assets, content.socialImageId)}
-          hint="Link previews. Falls back to the cover image."
+          hint="用於連結預覽。未設定時使用封面圖片。"
         />
       </div>
     </EditorSection>
@@ -246,44 +248,44 @@ export function ClassificationSection({
   return (
     <EditorSection
       id="classification"
-      label="Classification"
+      label="分類"
       storageKey={SECTION_STORAGE_KEY}
     >
       <div className="projects-fields">
         <TermSelect
           name="primaryCategoryId"
-          label="Primary category"
+          label="主要類別"
           terms={terms}
           required
-          placeholder="None"
+          placeholder="無"
           defaultValue={content.primaryCategoryId}
-          hint="Shown first, and used by the category filter on /works."
+          hint="最先顯示，也用於 /works 的類別篩選。"
           error={errors("primaryCategoryId")}
         />
         <TermMultiSelect
           name="categoryIds"
-          label="Categories"
+          label="類別"
           terms={terms}
           defaultValue={content.categoryIds}
           vocabulary="project_category"
-          addLabel="Add category"
-          hint="A project can sit in several categories; the primary one is always included."
+          addLabel="新增類別"
+          hint="一個作品可以屬於多個類別；主要類別一定包含在內。"
         />
         <TagInput
           name="tools"
-          label="Tools"
+          label="工具"
           defaultValue={content.tools}
-          hint="Software and instruments, e.g. Ableton Live, TouchDesigner."
+          hint="軟體與樂器，例如 Ableton Live、TouchDesigner。"
         />
         <TagInput
           name="technologies"
-          label="Technologies"
+          label="技術"
           defaultValue={content.technologies}
-          hint="Languages, frameworks and platforms."
+          hint="程式語言、框架與平台。"
         />
         {music.length > 0 ? (
           <div className="projects-related">
-            <p className="studio-field__label">Linked music</p>
+            <p className="studio-field__label">相關音樂</p>
             <ul className="projects-related__list">
               {music.map((track) => (
                 <li key={track.id}>
@@ -297,9 +299,7 @@ export function ClassificationSection({
                 </li>
               ))}
             </ul>
-            <p className="studio-hint">
-              Tracks choose their project in the music editor.
-            </p>
+            <p className="studio-hint">曲目在音樂編輯器中選擇所屬作品。</p>
           </div>
         ) : null}
       </div>
@@ -318,7 +318,7 @@ function StoryCoverage({ story }: { story: ProjectContent["story"] }) {
       {(["zh", "en"] as const).map((locale) => (
         <p className="projects-coverage__row" key={locale}>
           <span className="projects-coverage__locale">
-            {locale.toUpperCase()}
+            {LOCALE_NAME[locale]}
           </span>
           <span className="projects-coverage__ticks" aria-hidden="true">
             {STORY_KEYS.map((key) => (
@@ -331,7 +331,7 @@ function StoryCoverage({ story }: { story: ProjectContent["story"] }) {
             ))}
           </span>
           <span className="projects-coverage__count">
-            {filledCount(story, locale)} of 7 written
+            {`已填寫 ${filledCount(story, locale)} / 7 項`}
           </span>
         </p>
       ))}
@@ -367,7 +367,7 @@ export function CaseStudySection({
   return (
     <EditorSection
       id="case-study"
-      label="Case study"
+      label="案例研究"
       storageKey={SECTION_STORAGE_KEY}
     >
       <div className="projects-fields">
@@ -388,8 +388,8 @@ export function CaseStudySection({
         <BlockEditor
           key={`body-${bodyKey}`}
           name="body"
-          label="Additional content blocks"
-          hint="Shown after the case study on the public page."
+          label="其他內容區塊"
+          hint="在公開頁面上顯示於案例研究之後。"
           defaultValue={body}
           assets={Object.values(assets)}
           onChange={onBlocksChange}
@@ -404,26 +404,26 @@ const emptyText = (): LocalizedText => ({ zh: "", en: "" });
 
 export function LinksSection({ content }: { content: ProjectContent }) {
   return (
-    <EditorSection id="links" label="Links" storageKey={SECTION_STORAGE_KEY}>
+    <EditorSection id="links" label="連結" storageKey={SECTION_STORAGE_KEY}>
       <ListEditor
         name="links"
-        label="Links"
+        label="連結"
         items={content.links}
         max={20}
-        addLabel="Add link"
-        itemLabel={(index) => `link ${index + 1}`}
+        addLabel="新增連結"
+        itemLabel={(index) => `第 ${index + 1} 個連結`}
         create={() => ({ label: emptyText(), url: "" })}
         renderItem={(item, _index, field) => (
           <>
             <LocalizedTextField
               name={field("label")}
-              label="Label"
+              label="連結文字"
               maxLength={200}
               defaultValue={item.label}
             />
             <TextInput
               name={field("url")}
-              label="Address"
+              label="網址"
               type="url"
               inputMode="url"
               placeholder="https://"
@@ -434,8 +434,8 @@ export function LinksSection({ content }: { content: ProjectContent }) {
         )}
       />
       <p className="studio-hint">
-        Source code, a live demo, a paper or press. Every link needs a label in
-        both languages and an https:// address.
+        原始碼、線上展示、論文或媒體報導。每個連結都需要中英文連結文字和
+        https:// 網址。
       </p>
     </EditorSection>
   );
@@ -445,28 +445,28 @@ export function CreditsSection({ content }: { content: ProjectContent }) {
   return (
     <EditorSection
       id="credits"
-      label="Credits"
+      label="參與人員"
       storageKey={SECTION_STORAGE_KEY}
     >
       <ListEditor
         name="credits"
-        label="Credits"
+        label="參與人員"
         items={content.credits}
         max={40}
-        addLabel="Add credit"
-        itemLabel={(index) => `credit ${index + 1}`}
+        addLabel="新增參與人員"
+        itemLabel={(index) => `第 ${index + 1} 位參與人員`}
         create={() => ({ role: emptyText(), name: "" })}
         renderItem={(item, _index, field) => (
           <>
             <LocalizedTextField
               name={field("role")}
-              label="Role"
+              label="角色"
               maxLength={200}
               defaultValue={item.role}
             />
             <TextInput
               name={field("name")}
-              label="Name"
+              label="姓名"
               maxLength={200}
               defaultValue={item.name}
             />
@@ -474,8 +474,7 @@ export function CreditsSection({ content }: { content: ProjectContent }) {
         )}
       />
       <p className="studio-hint">
-        Collaborators and what they did. Names are shown as written in both
-        languages.
+        合作者與他們負責的工作。姓名在中英文頁面都照原樣顯示。
       </p>
     </EditorSection>
   );
@@ -498,7 +497,7 @@ export function PublicationSection({
   return (
     <EditorSection
       id="publication"
-      label="Publication"
+      label="發布"
       storageKey={SECTION_STORAGE_KEY}
       defaultOpen
     >
@@ -509,28 +508,28 @@ export function PublicationSection({
         <FeatureToggle meta={meta} limit={data.featuredLimit} />
         <Checkbox
           name="listed"
-          label="Show in lists"
+          label="顯示在清單中"
           defaultChecked={content.listed}
-          hint="Unlisted projects stay reachable by their URL but are left out of /works, the homepage and the sitemap, and ask search engines not to index them. Takes effect when you publish."
+          hint="不公開列出的作品仍可透過 URL 開啟，但不會出現在 /works、主頁與網站地圖，並要求搜尋引擎不要收錄。發布後生效。"
         />
         <LocalizedTextField
           name="seo.title"
-          label="SEO title"
+          label="SEO 標題"
           maxLength={300}
           defaultValue={content.seo.title}
-          hint="Optional. Falls back to the title."
+          hint="選填。未填寫時使用標題。"
         />
         <LocalizedTextArea
           name="seo.description"
-          label="SEO description"
+          label="SEO 說明"
           rows={3}
           maxLength={400}
           defaultValue={content.seo.description}
-          hint="Optional. Falls back to the short description."
+          hint="選填。未填寫時使用簡短說明。"
         />
         {data.redirects.length > 0 ? (
           <div className="projects-redirects">
-            <p className="studio-field__label">Old addresses</p>
+            <p className="studio-field__label">舊網址</p>
             <ul className="projects-redirects__list">
               {data.redirects.map((redirect) => (
                 <li key={redirect.fromSlug}>
@@ -539,8 +538,7 @@ export function PublicationSection({
               ))}
             </ul>
             <p className="studio-hint">
-              These redirect here (301), in both languages, while the project is
-              published.
+              作品發布期間，這些網址在中英文版都會轉址（301）到這裡。
             </p>
           </div>
         ) : null}

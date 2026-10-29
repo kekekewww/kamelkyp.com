@@ -42,19 +42,18 @@ export function ProjectCreateForm({
   return (
     <StudioForm className="projects-create" noValidate>
       <p className="projects-create__lede">
-        Start with a title. The year, media, case study and everything else live
-        in the editor; nothing is public until you publish.
+        先輸入標題。年份、媒體、案例研究和其他內容都在編輯器中填寫；發布之前都不會公開。
       </p>
       <LocalizedTextField
         name="title"
-        label="Title"
+        label="標題"
         required
         maxLength={200}
         errors={{
           zh: issueFor(failed, "title", "zh"),
           en: issueFor(failed, "title", "en"),
         }}
-        hint="The slug follows the English title."
+        hint="網址代稱會依英文標題產生。"
       />
       <SlugField
         entityType="project"
@@ -64,10 +63,10 @@ export function ProjectCreateForm({
       />
       <TermSelect
         name="primaryCategoryId"
-        label="Primary category"
+        label="主要類別"
         terms={categories}
-        placeholder="Choose later"
-        hint="More categories can be added in the editor."
+        placeholder="稍後再選"
+        hint="其他類別可以在編輯器中加入。"
         error={issueFor(failed, "primaryCategoryId")}
       />
       {failed && !failed.issues?.length ? (
@@ -80,12 +79,12 @@ export function ProjectCreateForm({
           intent="create"
           variant="primary"
           pending={creating}
-          pendingLabel="Creating…"
+          pendingLabel="建立中…"
         >
-          Create draft
+          建立草稿
         </IntentButton>
         <Link className="studio-btn studio-btn--ghost" to="/studio/projects">
-          Cancel
+          取消
         </Link>
       </div>
     </StudioForm>

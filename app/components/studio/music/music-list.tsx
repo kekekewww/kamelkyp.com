@@ -75,14 +75,14 @@ function useListActions() {
         toast.show({ tone: "error", message: result.message });
       } else if (result?.ok) {
         const messages: Record<string, string> = {
-          reorder: "Order saved",
-          feature: "Featured on the homepage",
-          unfeature: "Removed from the homepage",
-          "set-showreel": "Homepage showreel set",
-          "clear-showreel": "Homepage showreel cleared",
-          archive: "Archived",
-          restore: "Restored to draft",
-          duplicate: "Duplicated as a draft",
+          reorder: "已儲存順序",
+          feature: "已設為主頁精選",
+          unfeature: "已從主頁移除",
+          "set-showreel": "已設定主頁 Showreel",
+          "clear-showreel": "已清除主頁 Showreel",
+          archive: "已封存",
+          restore: "已還原為草稿",
+          duplicate: "已複製為草稿",
         };
         const message = messages[pending.current ?? ""];
         if (message) toast.show({ message });
@@ -105,7 +105,7 @@ function ShowreelSlot({
   return (
     <section className="studio-showreel" aria-labelledby="showreel-label">
       <h2 className="studio-section-label" id="showreel-label">
-        Homepage showreel
+        主頁 Showreel
       </h2>
       <div className="studio-showreel__line">
         <span className="studio-showreel__trace" aria-hidden="true" />
@@ -125,30 +125,30 @@ function ShowreelSlot({
                 submit({ intent: "clear-showreel", id: showreel.id })
               }
             >
-              Clear
+              清除
             </button>
           </>
         ) : (
-          <span className="studio-showreel__empty">No homepage showreel</span>
+          <span className="studio-showreel__empty">尚未設定主頁 Showreel</span>
         )}
       </div>
       <p className="studio-hint">
         {showreel && showreel.status !== "published"
-          ? "Not live until this track is published. "
+          ? "這首曲目發布後才會上線。"
           : ""}
         {showreel && !showreel.ready
-          ? "It needs preview audio, full audio or a YouTube link. "
+          ? "需要試聽音訊、完整音訊或 YouTube 連結。"
           : ""}
         {showreel
-          ? "Never autoplays: visitors press play."
-          : "Pick a track: open its ⋯ menu and choose Set as showreel. Never autoplays: visitors press play."}
+          ? "不會自動播放：訪客需要自己按下播放。"
+          : "選一首曲目：打開它的 ⋯ 選單，選擇「設為 Showreel」。不會自動播放：訪客需要自己按下播放。"}
       </p>
     </section>
   );
 }
 
 function RowMenu({ row, submit }: { row: StudioMusicRow; submit: Submit }) {
-  const title = studioLabel(row.title);
+  const title = studioLabel(row.title, "未命名");
   const item = (intent: string, text: string) => (
     <li>
       <button
@@ -167,30 +167,30 @@ function RowMenu({ row, submit }: { row: StudioMusicRow; submit: Submit }) {
     <details className="studio-menu">
       <summary
         className="studio-menu__toggle"
-        aria-label={`Actions for ${title}`}
+        aria-label={`「${title}」的操作`}
       >
         <span aria-hidden="true">⋯</span>
       </summary>
       <ul className="studio-menu__list">
         <li>
           <Link className="studio-menu__item" to={`/studio/music/${row.id}`}>
-            Edit
+            編輯
           </Link>
         </li>
         {row.status !== "archived"
           ? item(
               row.featured ? "unfeature" : "feature",
-              row.featured ? "Remove from homepage" : "Feature on homepage",
+              row.featured ? "從主頁移除" : "設為主頁精選",
             )
           : null}
         {row.status !== "archived" && !row.isShowreel && row.showreelReady
-          ? item("set-showreel", "Set as showreel")
+          ? item("set-showreel", "設為 Showreel")
           : null}
-        {row.isShowreel ? item("clear-showreel", "Remove showreel") : null}
-        {item("duplicate", "Duplicate")}
+        {row.isShowreel ? item("clear-showreel", "取消 Showreel") : null}
+        {item("duplicate", "複製")}
         {row.status === "archived"
-          ? item("restore", "Restore to draft")
-          : item("archive", "Archive")}
+          ? item("restore", "還原為草稿")
+          : item("archive", "封存")}
       </ul>
     </details>
   );
@@ -199,9 +199,9 @@ function RowMenu({ row, submit }: { row: StudioMusicRow; submit: Submit }) {
 function Filters({ data }: { data: MusicListData }) {
   const { filters, facets } = data;
   return (
-    <FilterBar q={filters.q} status={filters.status} label="Filter music">
+    <FilterBar q={filters.q} status={filters.status} label="篩選音樂">
       <label className="visually-hidden" htmlFor="music-filter-artist">
-        Artist
+        藝人
       </label>
       <select
         id="music-filter-artist"
@@ -209,7 +209,7 @@ function Filters({ data }: { data: MusicListData }) {
         name="artist"
         defaultValue={filters.artist}
       >
-        <option value="">All artists</option>
+        <option value="">所有藝人</option>
         {facets.artists.map((artist) => (
           <option key={artist} value={artist}>
             {artist}
@@ -217,7 +217,7 @@ function Filters({ data }: { data: MusicListData }) {
         ))}
       </select>
       <label className="visually-hidden" htmlFor="music-filter-year">
-        Year
+        年份
       </label>
       <select
         id="music-filter-year"
@@ -225,7 +225,7 @@ function Filters({ data }: { data: MusicListData }) {
         name="year"
         defaultValue={filters.year ? String(filters.year) : ""}
       >
-        <option value="">All years</option>
+        <option value="">所有年份</option>
         {facets.years.map((year) => (
           <option key={year} value={String(year)}>
             {year}
@@ -233,7 +233,7 @@ function Filters({ data }: { data: MusicListData }) {
         ))}
       </select>
       <label className="visually-hidden" htmlFor="music-filter-role">
-        Role
+        角色
       </label>
       <select
         id="music-filter-role"
@@ -241,7 +241,7 @@ function Filters({ data }: { data: MusicListData }) {
         name="role"
         defaultValue={filters.role}
       >
-        <option value="">All roles</option>
+        <option value="">所有角色</option>
         {facets.roles.map((role) => (
           <option key={role} value={role}>
             {role}
@@ -255,10 +255,10 @@ function Filters({ data }: { data: MusicListData }) {
           value="1"
           defaultChecked={filters.featured}
         />
-        <span>Featured</span>
+        <span>精選</span>
       </label>
       <label className="visually-hidden" htmlFor="music-filter-sort">
-        Sort
+        排序
       </label>
       <select
         id="music-filter-sort"
@@ -266,9 +266,9 @@ function Filters({ data }: { data: MusicListData }) {
         name="sort"
         defaultValue={filters.sort}
       >
-        <option value="order">Manual order</option>
-        <option value="updated">Recently updated</option>
-        <option value="year">Year</option>
+        <option value="order">手動排序</option>
+        <option value="updated">最近更新</option>
+        <option value="year">年份</option>
       </select>
     </FilterBar>
   );
@@ -283,7 +283,7 @@ export function MusicListView({ data }: { data: MusicListData }) {
     [rows],
   );
   const labelOf = useCallback(
-    (id: string) => studioLabel(byId.get(id)?.title),
+    (id: string) => studioLabel(byId.get(id)?.title, "未命名"),
     [byId],
   );
   const reorder = useKeyboardReorder({
@@ -333,13 +333,13 @@ export function MusicListView({ data }: { data: MusicListData }) {
 
   return (
     <StudioPage
-      title="Music"
+      title="音樂"
       actions={
         <Link
           className="studio-btn studio-btn--primary studio-btn--compact"
           to="/studio/music/new"
         >
-          New music entry
+          新增音樂
         </Link>
       }
     >
@@ -350,28 +350,32 @@ export function MusicListView({ data }: { data: MusicListData }) {
           {reorder.announcement}
         </p>
         <RowList
-          label="Music entries"
+          label="音樂"
           rows={ordered}
           empty={
             filtered ? (
               <EmptyState
-                title={filters.q ? `No results for ${filters.q}` : "No results"}
+                title={
+                  filters.q
+                    ? `找不到符合「${filters.q}」的結果`
+                    : "沒有符合的結果"
+                }
                 action={
                   <Link className="studio-link" to="/studio/music">
-                    Clear filters
+                    清除篩選
                   </Link>
                 }
               />
             ) : (
               <EmptyState
-                title="No music yet"
-                body="Add a track, then choose one as the homepage showreel."
+                title="還沒有音樂"
+                body="先新增一首曲目，再選一首設為主頁 Showreel。"
                 action={
                   <Link
                     className="studio-btn studio-btn--secondary studio-btn--compact"
                     to="/studio/music/new"
                   >
-                    New music entry
+                    新增音樂
                   </Link>
                 }
               />
@@ -394,7 +398,7 @@ export function MusicListView({ data }: { data: MusicListData }) {
                 handle={
                   data.manualOrder ? (
                     <OrderControls
-                      label={studioLabel(row.title)}
+                      label={studioLabel(row.title, "未命名")}
                       index={index}
                       total={ordered.length}
                       picked={reorder.picked === row.id}

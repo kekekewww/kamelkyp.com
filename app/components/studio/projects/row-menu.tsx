@@ -9,7 +9,7 @@ export function RowMenu({
   label,
   children,
 }: {
-  /** Row title, for the accessible name "Actions for <title>". */
+  /** Row title, for the accessible name `「<title>」的操作`. */
   label: string;
   children: React.ReactNode;
 }) {
@@ -50,7 +50,7 @@ export function RowMenu({
     <details ref={ref} className="projects-menu">
       <summary
         className="projects-menu__toggle"
-        aria-label={`Actions for ${label}`}
+        aria-label={`「${label}」的操作`}
       >
         <span aria-hidden="true">⋯</span>
       </summary>

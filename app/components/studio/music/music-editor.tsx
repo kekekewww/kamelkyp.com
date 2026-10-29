@@ -24,7 +24,12 @@ import type {
 import { studioTime } from "../../../lib/time/studio-display";
 import { LeaveGuard } from "../media/leave-guard";
 import { StudioPage } from "../shell/studio-page";
-import { FlagBadge, SaveStateIndicator, StatusBadge } from "../ui/badges";
+import {
+  FlagBadge,
+  SaveStateIndicator,
+  StatusBadge,
+  statusLabel,
+} from "../ui/badges";
 import { EditorLayout, EditorSection } from "../ui/editor-layout";
 import { NumberInput, Select, TextInput } from "../ui/fields";
 import { ListEditor } from "../ui/list-editor";
@@ -108,10 +113,8 @@ function PlacementControls({
   const other = showreel && showreel.id !== meta.id ? showreel : null;
   return (
     <fieldset className="studio-placement">
-      <legend className="studio-field__label">Homepage</legend>
-      <p className="studio-hint">
-        These apply immediately, without saving or publishing.
-      </p>
+      <legend className="studio-field__label">主頁</legend>
+      <p className="studio-hint">這些設定會立即生效，不需要儲存或發布。</p>
       <div className="studio-placement__row">
         <button
           type="submit"
@@ -121,7 +124,7 @@ function PlacementControls({
           className="studio-btn studio-btn--secondary studio-btn--compact"
           disabled={archived && !meta.featured}
         >
-          {meta.featured ? "Remove from homepage" : "Feature on homepage"}
+          {meta.featured ? "從主頁移除" : "設為主頁精選"}
         </button>
         {meta.featured ? <FlagBadge flag="FEATURED" /> : null}
       </div>
@@ -134,23 +137,21 @@ function PlacementControls({
           className="studio-btn studio-btn--secondary studio-btn--compact"
           disabled={!meta.isShowreel && (archived || !showreelReady)}
         >
-          {meta.isShowreel
-            ? "Remove from homepage showreel"
-            : "Make homepage showreel"}
+          {meta.isShowreel ? "取消主頁 Showreel" : "設為主頁 Showreel"}
         </button>
         {meta.isShowreel ? <FlagBadge flag="SHOWREEL" /> : null}
       </div>
       <p className="studio-hint">
         {meta.isShowreel && meta.status !== "published"
-          ? "This is the homepage showreel, but it is not live until you publish. "
+          ? "這是主頁 Showreel，但要發布後才會上線。"
           : ""}
         {!meta.isShowreel && other
-          ? `Replaces the current showreel: ${other.title}. `
+          ? `會取代目前的 Showreel：${other.title}。`
           : ""}
         {!meta.isShowreel && !showreelReady
-          ? "Add preview audio, full audio or a YouTube link (and save) to use it as the showreel. "
+          ? "加入試聽音訊、完整音訊或 YouTube 連結（並儲存）後，才能設為 Showreel。"
           : ""}
-        Never autoplays: visitors press play.
+        不會自動播放：訪客需要自己按下播放。
       </p>
     </fieldset>
   );
@@ -169,7 +170,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
   const toast = useToast();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
-  const title = studioLabel(content.title);
+  const title = studioLabel(content.title, "未命名曲目");
 
   // Remount the form with server values when the copy changed elsewhere
   // (revert, reload after a conflict) but not after this form's own save.
@@ -203,20 +204,20 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
       if (intent === "publish") {
         toast.show(
           result.published
-            ? { message: "Published" }
+            ? { message: "已發布" }
             : {
                 tone: "info",
-                message: "Saved as a draft. Fix the checklist, then publish.",
+                message: "已儲存為草稿。請先修正檢查清單中的問題，再發布。",
               },
         );
       } else if (intent === "unpublish") {
-        toast.show({ message: "Unpublished" });
+        toast.show({ message: "已取消發布" });
       } else if (intent === "archive") {
-        toast.show({ message: "Archived" });
+        toast.show({ message: "已封存" });
       } else if (intent === "restore") {
-        toast.show({ message: "Restored to draft" });
+        toast.show({ message: "已還原為草稿" });
       } else if (intent === "revert") {
-        toast.show({ message: "Reverted to the published version" });
+        toast.show({ message: "已還原為已發布版本" });
       }
     },
   });
@@ -236,7 +237,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
       if (result && !result.ok) {
         toast.show({ tone: "error", message: result.message });
       } else if (result?.ok) {
-        toast.show({ message: "Homepage updated" });
+        toast.show({ message: "主頁已更新" });
       }
     },
   });
@@ -255,12 +256,12 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
         (issue) => issue.severity === "error" && sectionOf(issue.field) === id,
       ).length;
     return [
-      { id: "basic", label: "BASIC" },
-      { id: "audio", label: "AUDIO" },
-      { id: "links", label: "LINKS" },
-      { id: "credits", label: "CREDITS" },
-      { id: "relations", label: "RELATIONS" },
-      { id: "publication", label: "PUBLICATION" },
+      { id: "basic", label: "基本資料" },
+      { id: "audio", label: "音訊" },
+      { id: "links", label: "連結" },
+      { id: "credits", label: "參與人員" },
+      { id: "relations", label: "關聯" },
+      { id: "publication", label: "發布" },
     ].map((section) => ({ ...section, issues: count(section.id) }));
   })();
 
@@ -289,7 +290,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
   return (
     <StudioPage
       title={title}
-      breadcrumb={<Link to="/studio/music">Music</Link>}
+      breadcrumb={<Link to="/studio/music">音樂</Link>}
       status={
         <>
           <SaveStateIndicator state={editor.state} />
@@ -307,9 +308,9 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             pending={
               editor.state.kind === "saving" && pendingIntent.current === "save"
             }
-            pendingLabel="Saving…"
+            pendingLabel="儲存中…"
           >
-            Save
+            儲存
           </IntentButton>
           {meta.status !== "archived" &&
           (meta.status === "draft" || meta.hasUnpublishedChanges) ? (
@@ -323,9 +324,9 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                 editor.state.kind === "saving" &&
                 pendingIntent.current === "publish"
               }
-              pendingLabel="Publishing…"
+              pendingLabel="發布中…"
             >
-              Publish
+              發布
             </IntentButton>
           ) : null}
         </>
@@ -340,27 +341,27 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
               className="studio-btn studio-btn--secondary studio-btn--compact"
               onClick={() => revalidator.revalidate()}
             >
-              Reload latest
+              載入最新版本
             </button>
           ) : null}
         </div>
       ) : null}
       {editor.backup ? (
         <div className="studio-backup" role="status">
-          <p>Unsaved changes from {studioTime(editor.backup.savedAt)} found.</p>
+          <p>找到 {studioTime(editor.backup.savedAt)} 尚未儲存的變更。</p>
           <button
             type="button"
             className="studio-btn studio-btn--secondary studio-btn--compact"
             onClick={editor.restoreBackup}
           >
-            Restore
+            還原
           </button>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={editor.discardBackup}
           >
-            Discard
+            捨棄變更
           </button>
         </div>
       ) : null}
@@ -396,13 +397,13 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
 
           <EditorSection
             id="basic"
-            label="BASIC"
+            label="基本資料"
             storageKey={STORAGE_KEY}
             defaultOpen
           >
             <LocalizedTextField
               name="title"
-              label="Title"
+              label="標題"
               required
               sameInBoth
               maxLength={200}
@@ -411,18 +412,18 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
             <LocalizedTextField
               name="artist"
-              label="Artist"
+              label="藝人"
               required
               sameInBoth
               maxLength={200}
-              hint="Your own work is credited to Kamel."
+              hint="你自己的作品以 Kamel 署名。"
               defaultValue={content.artist}
               errors={localeErrors(allIssues, "artist")}
             />
             <div className="studio-music-form__pair">
               <NumberInput
                 name="year"
-                label="Year"
+                label="年份"
                 min={1990}
                 max={2100}
                 defaultValue={content.year}
@@ -431,38 +432,38 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             </div>
             <LocalizedTextField
               name="role"
-              label="Role"
+              label="角色"
               maxLength={200}
-              hint="For example: Mixing, Production."
+              hint="例如：混音、製作。"
               defaultValue={content.role}
             />
             <LocalizedTextField
               name="genre"
-              label="Genre"
+              label="曲風"
               maxLength={100}
               defaultValue={content.genre}
             />
             <LocalizedTextArea
               name="description"
-              label="Description"
+              label="說明"
               rows={4}
               maxLength={4000}
-              hint="Plain text. A blank line starts a new paragraph; lines that start with a hyphen and a space form a list."
+              hint="純文字。空一行開始新段落；以連字號加空格開頭的行會成為清單。"
               defaultValue={content.description}
             />
           </EditorSection>
 
           <EditorSection
             id="audio"
-            label="AUDIO"
+            label="音訊"
             storageKey={STORAGE_KEY}
             defaultOpen
           >
             <MediaField
               name="audioPreviewId"
-              label="Preview audio"
+              label="試聽音訊"
               kind="audio"
-              hint="A short excerpt for the player. Upload a file or register a link."
+              hint="播放器使用的短片段。可以上傳檔案或加入連結。"
               value={audio.preview}
               error={issueText(allIssues, "audioPreviewId")}
               onChange={(asset) => {
@@ -472,7 +473,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
             <MediaField
               name="fullAudioId"
-              label="Full audio"
+              label="完整音訊"
               kind="audio"
               value={audio.full}
               error={issueText(allIssues, "fullAudioId")}
@@ -484,10 +485,10 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             <div className="studio-music-form__duration">
               <TextInput
                 name="duration"
-                label="Duration"
+                label="長度"
                 inputMode="numeric"
                 placeholder="3:15"
-                hint="Minutes:seconds. Shown next to the player."
+                hint="分:秒。顯示在播放器旁邊。"
                 defaultValue={formatDuration(content.durationMs) ?? ""}
                 error={
                   issueText(allIssues, "duration") ??
@@ -510,20 +511,20 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                     );
                   }}
                 >
-                  Use audio length ({formatDuration(assetDuration)})
+                  {`使用音訊長度（${formatDuration(assetDuration)}）`}
                 </button>
               ) : null}
             </div>
             <div className="studio-music-form__pair">
               <NumberInput
                 name="previewStartSeconds"
-                label="Preview starts (seconds)"
+                label="試聽開始（秒）"
                 min={0}
                 defaultValue={content.previewStartSeconds}
               />
               <NumberInput
                 name="previewEndSeconds"
-                label="Preview ends (seconds)"
+                label="試聽結束（秒）"
                 min={1}
                 defaultValue={content.previewEndSeconds}
                 error={issueText(allIssues, "previewEndSeconds")}
@@ -531,7 +532,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             </div>
             <MediaField
               name="artworkId"
-              label="Artwork"
+              label="封面圖片"
               kind="image"
               value={
                 content.artworkId
@@ -543,7 +544,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
           </EditorSection>
 
-          <EditorSection id="links" label="LINKS" storageKey={STORAGE_KEY}>
+          <EditorSection id="links" label="連結" storageKey={STORAGE_KEY}>
             <TextInput
               name="spotifyUrl"
               label="Spotify"
@@ -570,11 +571,11 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
             <ListEditor<LinkItem>
               name="otherLinks"
-              label="Other links"
+              label="其他連結"
               items={content.otherLinks}
               max={10}
-              addLabel="Add link"
-              itemLabel={(index) => `link ${index + 1}`}
+              addLabel="新增連結"
+              itemLabel={(index) => `第 ${index + 1} 個連結`}
               create={() => ({ label: { zh: "", en: "" }, url: "" })}
               renderItem={(item, index, field) => (
                 <>
@@ -583,16 +584,16 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                       className="studio-input"
                       name={field("label.zh")}
                       lang="zh-Hant"
-                      aria-label={`Link ${index + 1} label ZH`}
-                      placeholder="Label ZH"
+                      aria-label={`第 ${index + 1} 個連結的中文連結文字`}
+                      placeholder="中文連結文字"
                       defaultValue={item.label.zh}
                     />
                     <input
                       className="studio-input"
                       name={field("label.en")}
                       lang="en"
-                      aria-label={`Link ${index + 1} label EN`}
-                      placeholder="Label EN"
+                      aria-label={`第 ${index + 1} 個連結的英文連結文字`}
+                      placeholder="英文連結文字"
                       defaultValue={item.label.en}
                     />
                   </div>
@@ -600,7 +601,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                     className="studio-input"
                     name={field("url")}
                     inputMode="url"
-                    aria-label={`Link ${index + 1} address`}
+                    aria-label={`第 ${index + 1} 個連結的網址`}
                     placeholder="https://"
                     defaultValue={item.url}
                   />
@@ -609,14 +610,14 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
           </EditorSection>
 
-          <EditorSection id="credits" label="CREDITS" storageKey={STORAGE_KEY}>
+          <EditorSection id="credits" label="參與人員" storageKey={STORAGE_KEY}>
             <ListEditor<CreditItem>
               name="credits"
-              label="Credits"
+              label="參與人員"
               items={content.credits}
               max={40}
-              addLabel="Add credit"
-              itemLabel={(index) => `credit ${index + 1}`}
+              addLabel="新增參與人員"
+              itemLabel={(index) => `第 ${index + 1} 位參與人員`}
               create={() => ({ role: { zh: "", en: "" }, name: "" })}
               renderItem={(item, index, field) => (
                 <>
@@ -625,24 +626,24 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                       className="studio-input"
                       name={field("role.zh")}
                       lang="zh-Hant"
-                      aria-label={`Credit ${index + 1} role ZH`}
-                      placeholder="Role ZH"
+                      aria-label={`第 ${index + 1} 位參與人員的中文角色`}
+                      placeholder="中文角色"
                       defaultValue={item.role.zh}
                     />
                     <input
                       className="studio-input"
                       name={field("role.en")}
                       lang="en"
-                      aria-label={`Credit ${index + 1} role EN`}
-                      placeholder="Role EN"
+                      aria-label={`第 ${index + 1} 位參與人員的英文角色`}
+                      placeholder="英文角色"
                       defaultValue={item.role.en}
                     />
                   </div>
                   <input
                     className="studio-input"
                     name={field("name")}
-                    aria-label={`Credit ${index + 1} name`}
-                    placeholder="Name"
+                    aria-label={`第 ${index + 1} 位參與人員的姓名`}
+                    placeholder="姓名"
                     defaultValue={item.name}
                   />
                 </>
@@ -650,30 +651,26 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
             />
           </EditorSection>
 
-          <EditorSection
-            id="relations"
-            label="RELATIONS"
-            storageKey={STORAGE_KEY}
-          >
+          <EditorSection id="relations" label="關聯" storageKey={STORAGE_KEY}>
             <Select
               name="projectId"
-              label="Related project"
-              hint="Published tracks are listed on the project's page."
-              placeholder="No related project"
+              label="相關作品"
+              hint="已發布的曲目會列在該作品頁面上。"
+              placeholder="沒有相關作品"
               defaultValue={content.projectId ?? ""}
               options={data.projectOptions.map((option) => ({
                 value: option.id,
                 label:
                   option.status === "published"
                     ? option.label
-                    : `${option.label} (${option.status})`,
+                    : `${option.label}（${statusLabel(option.status)}）`,
               }))}
             />
           </EditorSection>
 
           <EditorSection
             id="publication"
-            label="PUBLICATION"
+            label="發布"
             storageKey={STORAGE_KEY}
             defaultOpen
           >

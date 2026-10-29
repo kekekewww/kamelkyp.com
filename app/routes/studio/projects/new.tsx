@@ -23,10 +23,10 @@ export default function NewProjectRoute() {
   const result = useActionData() as ProjectActionData | undefined;
   return (
     <StudioPage
-      title="New project"
+      title="新增作品"
       breadcrumb={
         <Link className="studio-link" to="/studio/projects">
-          Projects
+          作品
         </Link>
       }
       width="narrow"

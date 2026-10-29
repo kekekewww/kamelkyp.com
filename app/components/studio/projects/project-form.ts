@@ -190,13 +190,13 @@ export function blockFieldErrors(
 }
 
 export const PROJECT_SECTIONS = [
-  { id: "basic", label: "Basic" },
-  { id: "media", label: "Media" },
-  { id: "classification", label: "Classification" },
-  { id: "case-study", label: "Case study" },
-  { id: "links", label: "Links" },
-  { id: "credits", label: "Credits" },
-  { id: "publication", label: "Publication" },
+  { id: "basic", label: "基本資料" },
+  { id: "media", label: "媒體" },
+  { id: "classification", label: "分類" },
+  { id: "case-study", label: "案例研究" },
+  { id: "links", label: "連結" },
+  { id: "credits", label: "參與人員" },
+  { id: "publication", label: "發布" },
 ] as const;
 
 export type ProjectSectionId = (typeof PROJECT_SECTIONS)[number]["id"];
