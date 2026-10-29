@@ -70,9 +70,9 @@ test("legacy form posts are gone, not replayed", async ({ request }) => {
 
 const SCREENS: Array<[string, RegExp, string]> = [
   ["/admin/works", /\/studio\/projects$/, "作品"],
-  ["/admin/cases", /\/studio\/commissions$/, "Commissions"],
-  ["/admin/services", /\/studio\/services\/pricing$/, "Pricing"],
-  ["/admin/terms", /\/studio\/services\/terms$/, "Terms"],
+  ["/admin/cases", /\/studio\/commissions$/, "委託"],
+  ["/admin/services", /\/studio\/services\/pricing$/, "價格"],
+  ["/admin/terms", /\/studio\/services\/terms$/, "條款"],
   ["/admin/links", /\/studio\/settings\/footer$/, "頁尾"],
 ];
 

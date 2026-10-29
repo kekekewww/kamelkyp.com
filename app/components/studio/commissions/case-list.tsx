@@ -13,7 +13,7 @@ import {
   commissionQueryHref,
 } from "../../../lib/cms/schemas/commission";
 import { EmptyState, RowList, Select } from "../ui";
-import { CaseRow } from "./case-row";
+import { CASE_COLUMNS, CaseRow } from "./case-row";
 import { serviceOptionLabel } from "./format";
 
 const CASES_HEADING_ID = "commission-cases-heading";
@@ -58,20 +58,20 @@ function Filters({ data }: { data: CommissionsModel }) {
   return (
     <details className="commissions-filters" ref={ref} open>
       <summary className="commissions-filters__toggle">
-        {active ? `Filters · ${active}` : "Filters"}
+        {active ? `篩選 · ${active}` : "篩選"}
       </summary>
       <Form
         method="get"
         action="/studio/commissions"
         role="search"
-        aria-label="Filter cases"
+        aria-label="篩選案件"
         className="commissions-filters__form"
         preventScrollReset
       >
         <Select
           name="status"
-          label="Status"
-          placeholder="All"
+          label="狀態"
+          placeholder="全部"
           value={status}
           options={CASE_STATUSES.map((option) => ({
             value: option,
@@ -81,8 +81,8 @@ function Filters({ data }: { data: CommissionsModel }) {
         />
         <Select
           name="service"
-          label="Service"
-          placeholder="All"
+          label="服務"
+          placeholder="全部"
           value={service}
           options={data.services.map((option) => ({
             value: option.id,
@@ -94,11 +94,11 @@ function Filters({ data }: { data: CommissionsModel }) {
           type="submit"
           className="studio-btn studio-btn--ghost studio-btn--compact"
         >
-          Apply
+          套用
         </button>
         {active ? (
           <Link className="studio-link" to="/studio/commissions">
-            Clear filters
+            清除篩選
           </Link>
         ) : null}
       </Form>
@@ -125,26 +125,26 @@ export function CaseList({
   // newer cases exist, so neither "no commissions" nor "no matches".
   const empty = query.cursor ? (
     <EmptyState
-      title="No older cases"
-      body="Nothing is older than the previous page. Go back to the newest cases."
+      title="沒有更早的案件"
+      body="前一頁之後已沒有更早的案件。請回到最新的案件。"
     />
   ) : filtered ? (
     <EmptyState
-      title="No cases match these filters"
-      body="Try another status or service, or show every case."
+      title="沒有符合篩選條件的案件"
+      body="請換個狀態或服務，或顯示所有案件。"
       action={
         <Link
           className="studio-btn studio-btn--secondary"
           to="/studio/commissions"
         >
-          Clear filters
+          清除篩選
         </Link>
       }
     />
   ) : (
     <EmptyState
-      title="No commissions yet"
-      body="Cases appear here when someone submits the commission form."
+      title="還沒有委託"
+      body="有人送出委託表單後，案件會顯示在這裡。"
     />
   );
 
@@ -156,25 +156,25 @@ export function CaseList({
         tabIndex={-1}
         ref={headingRef}
       >
-        Cases
+        案件
       </h2>
       <Filters data={data} />
       {data.cursorRejected ? (
         <p className="commissions-notice" role="status">
-          That page link is no longer valid. Showing the newest cases.
+          這個分頁連結已失效。目前顯示最新的案件。
         </p>
       ) : null}
       <RowList
-        label="Cases"
+        label="案件"
         rows={data.cases}
         empty={empty}
         head={
           <>
-            <span>Case ID</span>
-            <span>Submitted (UTC)</span>
-            <span>Service</span>
-            <span>Locked price</span>
-            <span>Status</span>
+            <span>{CASE_COLUMNS.id}</span>
+            <span>{CASE_COLUMNS.submitted}</span>
+            <span>{CASE_COLUMNS.service}</span>
+            <span>{CASE_COLUMNS.price}</span>
+            <span>{CASE_COLUMNS.status}</span>
           </>
         }
         renderRow={(row) => (
@@ -189,7 +189,7 @@ export function CaseList({
         )}
       />
       {query.cursor || data.nextCursor ? (
-        <nav className="commissions-pages" aria-label="Case pages">
+        <nav className="commissions-pages" aria-label="案件分頁">
           {query.cursor ? (
             <Link
               className="studio-btn studio-btn--secondary studio-btn--compact"
@@ -198,7 +198,7 @@ export function CaseList({
                 service: query.service,
               })}
             >
-              Newest cases
+              最新的案件
             </Link>
           ) : null}
           {data.nextCursor ? (
@@ -206,7 +206,7 @@ export function CaseList({
               className="studio-btn studio-btn--secondary studio-btn--compact"
               to={commissionQueryHref({ ...query, cursor: data.nextCursor })}
             >
-              Older cases
+              更早的案件
             </Link>
           ) : null}
         </nav>

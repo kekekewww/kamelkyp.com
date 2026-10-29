@@ -28,20 +28,33 @@ import {
 } from "./use-commission-action";
 import { useFocusFallback } from "./use-focus-fallback";
 
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 function Summary({ data }: { data: CommissionsModel }) {
   const root = useRouteLoaderData("routes/studio/root") as
     | { pendingCommissions?: number }
     | undefined;
   const parts = [
-    `${root?.pendingCommissions ?? 0} pending review`,
-    plural(data.studentReviews.length, "student price", "student prices"),
-    plural(data.cleanupDue.length, "cleanup due", "cleanups due"),
+    `${root?.pendingCommissions ?? 0} 件待審閱`,
+    `${data.studentReviews.length} 筆學生價待確認`,
+    `${data.cleanupDue.length} 件待清理`,
   ];
   return <span className="commissions-summary">{parts.join(" · ")}</span>;
+}
+
+/**
+ * Toast text for a finished status change. Entering a terminal status adds
+ * the cleanup day (UTC, as on the cleanup badges).
+ */
+export function statusChangeMessage(
+  kind: "unchanged" | "undone" | "changed",
+  caseId: string,
+  status: CaseStatus,
+  cleanupDueAt: string | null,
+): string {
+  const label = CASE_STATUS_LABELS[status];
+  if (kind === "unchanged") return `${caseId} 已經是「${label}」。`;
+  const verb = kind === "undone" ? "已改回" : "已改為";
+  const due = cleanupDueAt ? `清理日：${formatShortDate(cleanupDueAt)}。` : "";
+  return `${caseId} ${verb}「${label}」。${due}`;
 }
 
 /** Toasts for a finished status change (and its Undo). */
@@ -66,30 +79,25 @@ function useStatusFeedback(
       const status = String(result.status);
       const previous = String(result.previousStatus);
       if (!isCaseStatus(status) || !isCaseStatus(previous)) return;
-      const label = CASE_STATUS_LABELS[status];
       const due =
         TERMINAL_CASE_STATUSES.has(status) &&
         typeof result.cleanupDueAt === "string"
-          ? ` Cleanup due ${formatShortDate(result.cleanupDueAt)}.`
-          : "";
+          ? result.cleanupDueAt
+          : null;
       if (result.unchanged) {
         toast.show({
           tone: "info",
-          message: `${caseId} is already “${label}”`,
+          message: statusChangeMessage("unchanged", caseId, status, null),
         });
       } else if (wasUndo) {
         toast.show({
-          message: due
-            ? `${caseId} is back to “${label}”.${due}`
-            : `${caseId} is back to “${label}”`,
+          message: statusChangeMessage("undone", caseId, status, due),
         });
       } else {
         toast.show({
-          message: due
-            ? `${caseId} is now “${label}”.${due}`
-            : `${caseId} is now “${label}”`,
+          message: statusChangeMessage("changed", caseId, status, due),
           action: {
-            label: "Undo",
+            label: "復原",
             onAction: () => {
               const undo = { intent: "set-status", caseId, status: previous };
               undoing.current.add(undo);
@@ -118,12 +126,11 @@ export function CommissionsInbox({ data }: { data: CommissionsModel }) {
   };
 
   return (
-    <StudioPage title="Commissions" status={<Summary data={data} />}>
+    <StudioPage title="委託" status={<Summary data={data} />}>
       <p className="commissions-privacy">
-        The site keeps only the case ID, service, locked price, date and status.
-        Read the full request in the Google Form, its Sheet or Gmail. Seven days
-        after a case is delivered, cancelled or paused, delete those records and
-        confirm the cleanup here.
+        網站只保存案件編號、服務、鎖定價格、日期與狀態。完整需求請到 Google
+        Form、對應的 Sheet 或 Gmail
+        查看。案件交付、取消或暫停七天後，請刪除那些紀錄，再到這裡確認清理。
       </p>
       <NeedsAction data={data} />
       <CaseList

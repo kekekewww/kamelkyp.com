@@ -48,7 +48,8 @@ import {
   SERVICE_IDS,
   type ServiceId,
 } from "../../services/service-id";
-import { formatTaipei, taipeiLocalToIso } from "../../time/taipei";
+import { studioDateTime } from "../../time/studio-display";
+import { taipeiLocalToIso } from "../../time/taipei";
 import { formDataToObject, readString } from "../forms";
 import { parseLocalizedText } from "../localized";
 import { actionError, actionOk, unknownIntent } from "../studio/responses";
@@ -397,7 +398,7 @@ function parsePriceVersionForm(
       const value = object[field];
       const min = field === "baseTwd" ? 1 : 0;
       if (value === null || value === undefined || value === "") {
-        issues.push(error(field, "required", "Enter an amount in NT$."));
+        issues.push(error(field, "required", "請輸入 NT$ 金額。"));
       } else if (
         typeof value !== "number" ||
         !Number.isSafeInteger(value) ||
@@ -408,8 +409,8 @@ function parsePriceVersionForm(
             field,
             "invalid_value",
             min === 1
-              ? "Enter a whole NT$ amount of at least 1."
-              : "Enter a whole NT$ amount (0 or more).",
+              ? "請輸入 1 以上的整數 NT$ 金額。"
+              : "請輸入 0 以上的整數 NT$ 金額。",
           ),
         );
       } else {
@@ -420,7 +421,7 @@ function parsePriceVersionForm(
     const name = priceInputName(field);
     const raw = (readString(formData, name) ?? "").trim();
     if (!raw) {
-      issues.push(error(name, "required", "Enter a percentage."));
+      issues.push(error(name, "required", "請輸入百分比。"));
       continue;
     }
     const bps = percentInputToBps(raw);
@@ -429,7 +430,7 @@ function parsePriceVersionForm(
         error(
           name,
           "invalid_value",
-          "Enter a percentage from 0 to 100 with at most two decimals.",
+          "請輸入 0 到 100 的百分比，最多兩位小數。",
         ),
       );
     } else {
@@ -447,7 +448,7 @@ function parsePriceVersionForm(
         error(
           "effectiveAt",
           "invalid_value",
-          "Enter a date and time (Taipei, UTC+8).",
+          "請輸入日期與時間（台北時間，UTC+8）。",
         ),
       );
     } else if (Date.parse(iso) < ctx.now.getTime() + MIN_SCHEDULE_LEAD_MS) {
@@ -455,7 +456,7 @@ function parsePriceVersionForm(
         error(
           "effectiveAt",
           "effective_in_past",
-          "Choose a time at least 5 minutes from now. Prices are never backdated.",
+          "請選擇至少 5 分鐘之後的時間。價格不會回溯生效。",
         ),
       );
     } else {
@@ -497,11 +498,7 @@ function parsePriceVersionForm(
     return {
       ok: false,
       issues: [
-        error(
-          "values",
-          "unchanged",
-          "Nothing changed: these values match the active price.",
-        ),
+        error("values", "unchanged", "沒有變更：這些數值與生效中的價格相同。"),
       ],
     };
   }
@@ -510,7 +507,7 @@ function parsePriceVersionForm(
       field: "values",
       code: "unchanged",
       severity: "warning",
-      message: "These values match the price that will be active then.",
+      message: "這些數值與屆時生效的價格相同。",
     });
   }
   for (const warning of priceChangeWarnings(
@@ -544,21 +541,20 @@ function parsePriceVersionForm(
 const staleHistory = () =>
   actionError("stale_revision", {
     status: 409,
-    message:
-      "The price history changed since this page was opened. Reload to review it.",
+    message: "開啟這個頁面後，價格紀錄已有變動。請重新載入後再檢查。",
   });
 
 const staleActive = () =>
   actionError("stale_revision", {
     status: 409,
     message:
-      "The active price changed since this page was opened (a scheduled change may have taken effect). Reload to review it.",
+      "開啟這個頁面後，生效中的價格已有變動（可能是已排程的變更已經生效）。請重新載入後再檢查。",
   });
 
 const noBaseline = () =>
   actionError("invalid_state", {
     status: 409,
-    message: "There is no price to base this version on.",
+    message: "沒有可作為這個版本基準的價格。",
   });
 
 /**
@@ -609,7 +605,7 @@ export async function handlePriceEditorAction({
     if (target?.state !== "scheduled") {
       return actionError("invalid_state", {
         status: 409,
-        message: "Only a scheduled change can be cancelled.",
+        message: "只有已排程的變更可以取消。",
       });
     }
     // The cancellation row records the baseline values; the active rule
@@ -631,7 +627,7 @@ export async function handlePriceEditorAction({
     if (!version) return staleHistory();
     return actionOk({
       versionId: version.id,
-      message: `Cancelled the change of ${formatTaipei(target.effectiveFrom)}.`,
+      message: `已取消 ${studioDateTime(target.effectiveFrom)} 的變更。`,
     });
   }
 
@@ -646,7 +642,7 @@ export async function handlePriceEditorAction({
     if (parsed.noBaseline) return noBaseline();
     return actionError("invalid_content", {
       status: 422,
-      message: parsed.issues[0]?.message ?? "Check the highlighted fields.",
+      message: parsed.issues[0]?.message ?? "請檢查標示的欄位。",
       issues: parsed.issues,
     });
   }
@@ -663,10 +659,10 @@ export async function handlePriceEditorAction({
   if (!version) return staleHistory();
   const immediate = parsed.effectiveFrom === now.toISOString();
   const message = immediate
-    ? "Published. The new price is active now."
-    : `Scheduled for ${formatTaipei(parsed.effectiveFrom)}${
-        parsed.action === "replace" ? " (replaces the earlier change)" : ""
-      }`;
+    ? "已發布。新價格現在生效。"
+    : `已排程於 ${studioDateTime(parsed.effectiveFrom)} 生效${
+        parsed.action === "replace" ? "（替換先前的變更）" : ""
+      }。`;
   return actionOk({
     versionId: version.id,
     effectiveFrom: parsed.effectiveFrom,
@@ -703,14 +699,15 @@ export async function handlePricingIndexAction({
       now.toISOString(),
     );
     return actionOk({
-      message: `Exchange rate updated: 1 TWD = ${formatFxRate(snapshot.rateScaled)} USD (rate date ${snapshot.rateDate}).`,
+      // The ISO rate date stays: it names the stored snapshot.
+      message: `匯率已更新：1 TWD = ${formatFxRate(snapshot.rateScaled)} USD（匯率日期 ${snapshot.rateDate}）。`,
     });
   } catch (caught) {
     const code = caught instanceof Error ? caught.message : "";
     if (!FX_REFRESH_CODES.has(code)) throw caught;
     return actionError("fx_refresh_failed", {
       status: 503,
-      message: "The exchange-rate service did not answer. Try again later.",
+      message: "匯率服務沒有回應，請稍後再試。",
     });
   }
 }

@@ -23,7 +23,7 @@ import type {
   PriceEditorData,
   StudioPriceVersion,
 } from "../../../lib/cms/repositories/pricing.server";
-import type { ValidationIssue } from "../../../lib/cms/types";
+import type { Locale, ValidationIssue } from "../../../lib/cms/types";
 import {
   bpsToPercentLabel,
   percentInputToBps,
@@ -63,11 +63,20 @@ import {
   useStudioSession,
 } from "../ui";
 import { PriceHistoryTable } from "./price-history";
-import { priceFigure, rateLine } from "./pricing-index";
+import { priceFigure, rateLine, serviceDisplayName } from "./pricing-index";
 import { QuoteCheck } from "./quote-check";
 
 const FORM_ID = "price-version-editor";
 const SECTION_KEY = "studio:sections:price-version";
+
+const SECTION_LABEL = {
+  current: "目前價格",
+  new: "新版本",
+  check: "檢查",
+  history: "歷史紀錄",
+} as const;
+
+const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 type Prefill = { values: PriceValues; effectiveAt: string };
 
@@ -157,7 +166,7 @@ function CurrentPrice({ data }: { data: PriceEditorData }) {
   const active = service.active;
   return (
     <div className="studio-price-plate">
-      <p className="studio-price-plate__label">Active price</p>
+      <p className="studio-price-plate__label">生效中的價格</p>
       {active ? (
         <>
           <p className="studio-price-plate__figure">
@@ -167,19 +176,18 @@ function CurrentPrice({ data }: { data: PriceEditorData }) {
             {rateLine(service, active)}
           </p>
           <p className="studio-hint">
-            Active since {studioDateTime(active.effectiveFrom)} (Taipei) ·
-            version <code>{active.id}</code>
+            {`${studioDateTime(active.effectiveFrom)}（台北時間）起生效 · 版本 `}
+            <code>{active.id}</code>
           </p>
         </>
       ) : (
         <p className="studio-price-plate__figure studio-price-plate__figure--missing">
-          No active price
+          沒有生效中的價格
         </p>
       )}
       {service.next ? (
         <p className="studio-hint">
-          Scheduled: {priceFigure(service, service.next)} from{" "}
-          {studioDateTime(service.next.effectiveFrom)} (Taipei).
+          {`已排程：${priceFigure(service, service.next)}，${studioDateTime(service.next.effectiveFrom)}（台北時間）起生效。`}
         </p>
       ) : null}
     </div>
@@ -208,7 +216,7 @@ function PriceForm({
   onPrefill: (prefill: Prefill) => void;
 }) {
   const { service, history, editable } = data;
-  const name = service.name.en;
+  const name = serviceDisplayName(service);
   const [mode, setMode] = useState(initialMode);
   const [effectiveAt, setEffectiveAt] = useState(initialEffectiveAt);
   const [posted, setPosted] = useState(() => pickEditable(defaults, editable));
@@ -258,8 +266,8 @@ function PriceForm({
     if (same(next, baseline)) {
       warnings.push(
         mode === "now"
-          ? "Nothing changed: these values match the active price."
-          : "These values match the price that will be active then.",
+          ? "沒有變更：這些數值與生效中的價格相同。"
+          : "這些數值與屆時生效的價格相同。",
       );
     }
     for (const warning of priceChangeWarnings(baseline, next, editable)) {
@@ -271,14 +279,14 @@ function PriceForm({
       for (const mention of data.termMentions) {
         if (!mention.amounts.includes(baseline[field])) continue;
         warnings.push(
-          `The live ${mention.locale.toUpperCase()} terms for ${name} (v${mention.versionNumber}) mention ${formatTwd(baseline[field])}. Update them in Terms.`,
+          `「${name}」已發布的${LOCALE_NAME[mention.locale]}條款（v${mention.versionNumber}）提到 ${formatTwd(baseline[field])}。請到「條款」更新。`,
         );
       }
     }
   }
   if (mode === "now" && service.next) {
     warnings.push(
-      `A scheduled change (${priceFigure(service, service.next)} from ${studioDateTime(service.next.effectiveFrom)}) will still take effect after this publish.`,
+      `已排程的變更（${priceFigure(service, service.next)}，${studioDateTime(service.next.effectiveFrom)} 起）在這次發布後仍會生效。`,
     );
   }
   if (mode === "scheduled" && instant) {
@@ -292,7 +300,7 @@ function PriceForm({
       .at(-1);
     if (later) {
       warnings.push(
-        `A scheduled change (${priceFigure(service, later)} from ${studioDateTime(later.effectiveFrom)}) will still take effect after this one.`,
+        `已排程的變更（${priceFigure(service, later)}，${studioDateTime(later.effectiveFrom)} 起）在這次變更之後仍會生效。`,
       );
     }
   }
@@ -308,15 +316,12 @@ function PriceForm({
     <>
       {group ? (
         <p className="studio-hint">
-          This replaces the change scheduled for{" "}
-          {studioDateTime(group.effectiveFrom)}.
+          {`這會替換排程於 ${studioDateTime(group.effectiveFrom)} 的變更。`}
         </p>
       ) : null}
       {laterBaseline ? (
         <p className="studio-hint">
-          A scheduled change takes effect before this time; the check compares
-          with the values scheduled for{" "}
-          {studioDateTime(laterBaseline.effectiveFrom)}.{" "}
+          {`在這個時間之前還有一項已排程的變更；檢查會與排程於 ${studioDateTime(laterBaseline.effectiveFrom)} 的數值比較。`}{" "}
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
@@ -324,8 +329,7 @@ function PriceForm({
               onPrefill({ values: valuesOf(laterBaseline), effectiveAt })
             }
           >
-            Use the values scheduled for{" "}
-            {studioDateTime(laterBaseline.effectiveFrom)}
+            {`使用排程於 ${studioDateTime(laterBaseline.effectiveFrom)} 的數值`}
           </button>
         </p>
       ) : null}
@@ -341,22 +345,22 @@ function PriceForm({
     if (!baseline || !next) return null;
     const base =
       baseline.baseTwd === next.baseTwd
-        ? `Base ${formatTwd(next.baseTwd)} (unchanged)`
-        : `Base ${formatTwd(baseline.baseTwd)} → ${formatTwd(next.baseTwd)}`;
+        ? `${PRICE_FIELD_LABELS.baseTwd} ${formatTwd(next.baseTwd)}（不變）`
+        : `${PRICE_FIELD_LABELS.baseTwd} ${formatTwd(baseline.baseTwd)} → ${formatTwd(next.baseTwd)}`;
     const when =
       mode === "now"
-        ? "effective immediately"
+        ? "立即生效"
         : instant
-          ? `effective ${studioDateTime(instant)} (Taipei)`
-          : "choose a time";
+          ? `${studioDateTime(instant)}（台北時間）生效`
+          : "請選擇時間";
     return `${base} · ${when}`;
   })();
   const submitLabel =
     mode === "now"
-      ? "Publish now"
+      ? "立即發布"
       : instant
-        ? `Schedule for ${studioDateTime(instant)}`
-        : "Schedule";
+        ? `排程於 ${studioDateTime(instant)}`
+        : "排程";
 
   return (
     <StudioForm
@@ -367,7 +371,7 @@ function PriceForm({
       onChange={onChange}
       onKeyDown={blockImplicitSubmit}
       className="studio-price-form"
-      aria-label={`New price version for ${name}`}
+      aria-label={`新價格版本：${name}`}
     >
       <input
         type="hidden"
@@ -381,7 +385,7 @@ function PriceForm({
       />
       <EditorSection
         id="current"
-        label="Current price"
+        label={SECTION_LABEL.current}
         defaultOpen
         storageKey={SECTION_KEY}
       >
@@ -390,7 +394,7 @@ function PriceForm({
 
       <EditorSection
         id="new"
-        label="New version"
+        label={SECTION_LABEL.new}
         defaultOpen
         storageKey={SECTION_KEY}
       >
@@ -405,7 +409,7 @@ function PriceForm({
               <NumberInput
                 key={field}
                 name={field}
-                label={`${PRICE_FIELD_LABELS[field]} (NT$)`}
+                label={`${PRICE_FIELD_LABELS[field]}（NT$）`}
                 min={field === "baseTwd" ? 1 : 0}
                 step={1}
                 defaultValue={defaults ? defaults[field] : null}
@@ -415,7 +419,7 @@ function PriceForm({
               <TextInput
                 key={field}
                 name={priceInputName(field)}
-                label={`${PRICE_FIELD_LABELS[field]} (%)`}
+                label={`${PRICE_FIELD_LABELS[field]}（%）`}
                 type="number"
                 step="0.01"
                 min="0"
@@ -431,7 +435,7 @@ function PriceForm({
         </div>
         {carried.length > 0 && carriedFrom ? (
           <dl className="studio-price-form__carried">
-            <dt>Not used by this service, carried over unchanged:</dt>
+            <dt>這項服務不使用，沿用原值：</dt>
             {carried.map((field) => (
               <dd key={field}>
                 {PRICE_FIELD_LABELS[field]}{" "}
@@ -441,7 +445,7 @@ function PriceForm({
           </dl>
         ) : null}
         <fieldset className="studio-price-form__effective">
-          <legend className="studio-field__label">Takes effect</legend>
+          <legend className="studio-field__label">生效時間</legend>
           <label className="studio-price-form__mode">
             <input
               type="radio"
@@ -449,7 +453,7 @@ function PriceForm({
               value="now"
               defaultChecked={initialMode === "now"}
             />
-            Immediately
+            立即
           </label>
           <label className="studio-price-form__mode">
             <input
@@ -458,15 +462,15 @@ function PriceForm({
               value="scheduled"
               defaultChecked={initialMode === "scheduled"}
             />
-            At a scheduled time
+            指定時間
           </label>
           <div hidden={mode !== "scheduled"}>
             <TextInput
               name="effectiveAt"
-              label="Date and time (Taipei, UTC+8)"
+              label="日期與時間（台北時間，UTC+8）"
               type="datetime-local"
               defaultValue={initialEffectiveAt}
-              hint="At least 5 minutes from now. Prices are never backdated."
+              hint="至少要在 5 分鐘之後。價格不會回溯生效。"
               error={errorFor(errors, "effectiveAt")}
             />
           </div>
@@ -475,7 +479,7 @@ function PriceForm({
 
       <EditorSection
         id="check"
-        label="Check"
+        label={SECTION_LABEL.check}
         defaultOpen
         storageKey={SECTION_KEY}
       >
@@ -497,25 +501,21 @@ function PriceForm({
           variant="primary"
           compact
           pending={pending}
-          pendingLabel="Publishing…"
+          pendingLabel="發布中…"
         >
           {submitLabel}
         </IntentButton>
       </div>
       <div className="studio-price-form__notes">
         <p className="studio-hint">
-          New commissions are quoted with this version from its effective time.
-          Submitted cases keep their locked price. A visitor who already has the
-          form open keeps seeing the old figures until the page reloads, and is
-          charged the price active when they submit. Scheduling the change for a
-          quiet hour avoids that.
+          新的委託從生效時間起使用這個版本報價。已送出的案件會保留鎖定的價格。已經開啟表單的訪客，在重新載入頁面前仍會看到舊的金額，並以送出當下生效的價格計費。把變更排在離峰時段可以避免這種情況。
         </p>
         <p className="studio-hint">
-          Review the price wording in{" "}
+          請到「
           <Link className="studio-link" to="/studio/services/terms">
-            Terms
+            條款
           </Link>
-          .
+          」檢查與價格相關的文字。
         </p>
       </div>
     </StudioForm>
@@ -524,7 +524,7 @@ function PriceForm({
 
 export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
   const { service, history, versionCount } = data;
-  const name = service.name.en;
+  const name = serviceDisplayName(service);
   const fetcher = useFetcher<PriceActionData>();
   const cancelFetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
@@ -606,8 +606,8 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
 
   return (
     <StudioPage
-      title={`${name} pricing`}
-      breadcrumb={<Link to="/studio/services/pricing">Pricing</Link>}
+      title={`${name} · 價格`}
+      breadcrumb={<Link to="/studio/services/pricing">價格</Link>}
       actions={
         <a
           className="studio-btn studio-btn--ghost studio-btn--compact"
@@ -615,7 +615,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
           target="_blank"
           rel="noopener"
         >
-          View live
+          查看正式網站
         </a>
       }
     >
@@ -627,7 +627,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
             className="studio-btn studio-btn--secondary studio-btn--compact"
             onClick={reload}
           >
-            Reload
+            重新載入
           </button>
         </div>
       ) : null}
@@ -642,14 +642,14 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
       ) : null}
       <EditorLayout
         sections={[
-          { id: "current", label: "Current price" },
+          { id: "current", label: SECTION_LABEL.current },
           {
             id: "new",
-            label: "New version",
+            label: SECTION_LABEL.new,
             issues: errors.size || undefined,
           },
-          { id: "check", label: "Check" },
-          { id: "history", label: "History" },
+          { id: "check", label: SECTION_LABEL.check },
+          { id: "history", label: SECTION_LABEL.history },
         ]}
       >
         <PriceForm
@@ -666,7 +666,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
         />
         <EditorSection
           id="history"
-          label="History"
+          label={SECTION_LABEL.history}
           defaultOpen
           storageKey={SECTION_KEY}
         >
@@ -692,7 +692,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
       </EditorLayout>
       <ConfirmDialog
         open={confirmPrefill !== null}
-        title="Replace the editor content?"
+        title="要替換編輯器的內容嗎？"
         onClose={() => setConfirmPrefill(null)}
         actions={
           <>
@@ -701,7 +701,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => setConfirmPrefill(null)}
             >
-              Keep editing
+              繼續編輯
             </button>
             <button
               type="button"
@@ -711,16 +711,16 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
                 setConfirmPrefill(null);
               }}
             >
-              Replace
+              替換
             </button>
           </>
         }
       >
-        <p>Unsaved edits are lost.</p>
+        <p>尚未儲存的編輯會遺失。</p>
       </ConfirmDialog>
       <ConfirmDialog
         open={confirmCancel !== null}
-        title="Cancel the scheduled change?"
+        title="要取消已排程的變更嗎？"
         tone="danger"
         onClose={() => setConfirmCancel(null)}
         actions={
@@ -730,7 +730,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => setConfirmCancel(null)}
             >
-              Keep editing
+              繼續編輯
             </button>
             <button
               type="button"
@@ -740,16 +740,16 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
                 setConfirmCancel(null);
               }}
             >
-              Cancel the change
+              取消這項變更
             </button>
           </>
         }
       >
         <p>
           {confirmCancel
-            ? `The change of ${studioDateTime(confirmCancel.effectiveFrom)} will not take effect. `
+            ? `${studioDateTime(confirmCancel.effectiveFrom)} 的變更將不會生效。`
             : null}
-          Unsaved values in New version are lost.
+          {`「${SECTION_LABEL.new}」中尚未儲存的數值會遺失。`}
         </p>
       </ConfirmDialog>
       <LeaveGuard blocker={editor.blocker} />

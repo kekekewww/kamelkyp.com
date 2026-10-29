@@ -11,6 +11,7 @@ import {
   formatCaseMoney,
   formatShortDate,
   serviceName,
+  serviceOptionLabel,
 } from "../../app/components/studio/commissions/format";
 import { createCaseId } from "../../app/lib/cases/case-id";
 import {
@@ -18,6 +19,7 @@ import {
   CASE_STATUSES,
   CaseIdSchema,
   CleanupInputSchema,
+  type CommissionService,
   commissionQueryHref,
   parseCommissionQuery,
   TERMINAL_CASE_STATUSES,
@@ -65,8 +67,16 @@ describe("case statuses", () => {
     for (const status of CASE_STATUSES) {
       expect(CASE_STATUS_LABELS[status]).toMatch(/\S/);
     }
-    expect(CASE_STATUS_LABELS.pending_deposit).toBe("Awaiting deposit");
-    expect(CASE_STATUS_LABELS.pending_balance).toBe("Awaiting balance");
+    expect(CASE_STATUS_LABELS).toEqual({
+      pending_review: "待審閱",
+      pending_deposit: "待付訂金",
+      in_production: "製作中",
+      preview_approval: "待確認預覽",
+      pending_balance: "待付尾款",
+      paused: "已暫停",
+      delivered: "已交付",
+      cancelled: "已取消",
+    });
   });
 
   it("treats paused, delivered and cancelled as terminal", () => {
@@ -187,17 +197,24 @@ describe("CleanupInputSchema", () => {
 describe("dates and markers", () => {
   const now = "2026-10-13T10:00:00.000Z";
 
-  it("prints the UTC submission date and a short day-month", () => {
-    expect(formatCaseDate("2026-10-01T23:30:00.000Z")).toBe("2026-10-01");
-    expect(formatShortDate("2026-10-20T10:00:00.000Z")).toBe("20 Oct");
-    expect(formatShortDate("2026-09-08T00:00:00.000Z")).toBe("8 Sep");
+  it("prints the UTC submission date and a short month-day", () => {
+    expect(formatCaseDate("2026-10-20T18:00:00Z")).toBe("2026/10/20");
+    expect(formatCaseDate("2026-10-01T23:30:00.000Z")).toBe("2026/10/01");
+    expect(formatShortDate("2026-10-20T18:00:00Z")).toBe("10月20日");
+    expect(formatShortDate("2026-09-08T00:00:00.000Z")).toBe("9月8日");
+  });
+
+  it("keeps the UTC date of the case ID near Taipei midnight", () => {
+    // 2026-10-28 17:30 UTC is 10/29 01:30 in Taipei; the case ID says 20261028.
+    expect(formatCaseDate("2026-10-28T17:30:00Z")).toBe("2026/10/28");
+    expect(formatShortDate("2026-10-28T17:30:00Z")).toBe("10月28日");
   });
 
   it("labels cleanups as due or scheduled", () => {
-    expect(cleanupLabel("2026-10-08T00:00:00.000Z", now)).toBe("CLEANUP DUE");
-    expect(cleanupLabel(now, now)).toBe("CLEANUP DUE");
+    expect(cleanupLabel("2026-10-08T00:00:00.000Z", now)).toBe("待清理");
+    expect(cleanupLabel(now, now)).toBe("待清理");
     expect(cleanupLabel("2026-10-20T10:00:00.000Z", now)).toBe(
-      "CLEANUP 20 Oct",
+      "清理日 10月20日",
     );
   });
 
@@ -209,16 +226,16 @@ describe("dates and markers", () => {
     };
     expect(caseMarkers(row, now)).toEqual([]);
     expect(caseMarkers({ ...row, studentReviewPending: true }, now)).toEqual([
-      { kind: "student", label: "STUDENT PRICE" },
+      { kind: "student", label: "學生價待確認" },
     ]);
     expect(
       caseMarkers({ ...row, cleanupDueAt: "2026-10-08T00:00:00.000Z" }, now),
-    ).toEqual([{ kind: "cleanup-due", label: "CLEANUP DUE" }]);
+    ).toEqual([{ kind: "cleanup-due", label: "待清理" }]);
     expect(
       caseMarkers({ ...row, cleanupDueAt: "2026-10-20T10:00:00.000Z" }, now),
-    ).toEqual([{ kind: "cleanup-scheduled", label: "CLEANUP 20 Oct" }]);
+    ).toEqual([{ kind: "cleanup-scheduled", label: "清理日 10月20日" }]);
     expect(caseMarkers({ ...row, temporaryRecords: "removed" }, now)).toEqual([
-      { kind: "cleaned", label: "CLEANED" },
+      { kind: "cleaned", label: "已清理" },
     ]);
   });
 });
@@ -254,6 +271,18 @@ describe("serviceName", () => {
     });
     expect(serviceName(services, "edit_transition").primary).toBe(
       "edit_transition",
+    );
+  });
+
+  it("names a filter option in zh, then EN, then the id", () => {
+    expect(serviceOptionLabel(services[0] as CommissionService)).toBe(
+      "完整歌曲混音",
+    );
+    expect(
+      serviceOptionLabel({ id: "vocal_mix", name: { zh: "", en: "Vocal" } }),
+    ).toBe("Vocal");
+    expect(serviceOptionLabel(services[1] as CommissionService)).toBe(
+      "vocal_mix",
     );
   });
 });

@@ -2,7 +2,8 @@
  * Studio pricing helpers (client-safe): which fields a service's quote uses,
  * sample quotes computed with the wizard's own `calculateQuote`, change
  * warnings and NT$ amounts mentioned in legal text. No number here is a
- * price: every figure comes from a stored price version.
+ * price: every figure comes from a stored price version. The labels are
+ * Studio copy in the public wizard's words (`quote-summary.tsx`).
  */
 import type { ServiceId } from "../services/service-id";
 import { calculateQuote } from "./calculate-quote";
@@ -49,12 +50,12 @@ export const EDITABLE_PRICE_FIELDS: Record<
 };
 
 export const PRICE_FIELD_LABELS: Record<keyof PriceValues, string> = {
-  baseTwd: "Base price",
-  perSongAfterFiveTwd: "Price per song after the 5th",
-  studentDiscountBps: "Student discount",
-  rushBps: "Rush",
-  consultationBps: "Consultation",
-  sourcePrepBps: "Source prep",
+  baseTwd: "服務基價",
+  perSongAfterFiveTwd: "第 6 首起每首價格",
+  studentDiscountBps: "學生優惠",
+  rushBps: "急件",
+  consultationBps: "諮詢",
+  sourcePrepBps: "素材整理",
 };
 
 export function isAmountField(field: keyof PriceValues): boolean {
@@ -137,11 +138,11 @@ type Sample = {
 };
 
 const MIX_SAMPLES: Sample[] = [
-  { key: "base", label: "Base" },
-  { key: "rush", label: "Base + rush", rush: true },
+  { key: "base", label: "服務基價" },
+  { key: "rush", label: "服務基價 + 急件", rush: true },
   {
     key: "all",
-    label: "Base + rush + source prep + student",
+    label: "服務基價 + 急件 + 素材整理 + 學生優惠",
     rush: true,
     sourcePrep: true,
     student: true,
@@ -149,24 +150,24 @@ const MIX_SAMPLES: Sample[] = [
 ];
 
 const SIMPLE_SAMPLES: Sample[] = [
-  { key: "five", label: "5 songs", songs: 5 },
-  { key: "eight", label: "8 songs", songs: 8 },
+  { key: "five", label: "5 首", songs: 5 },
+  { key: "eight", label: "8 首", songs: 8 },
   {
     key: "eight-consultation-rush",
-    label: "8 songs + consultation + rush",
+    label: "8 首 + 諮詢 + 急件",
     songs: 8,
     consultation: true,
     rush: true,
   },
-  { key: "five-student", label: "5 songs + student", songs: 5, student: true },
+  { key: "five-student", label: "5 首 + 學生優惠", songs: 5, student: true },
 ];
 
 const EDIT_SAMPLES: Sample[] = [
-  { key: "five", label: "5 songs", songs: 5 },
-  { key: "eight", label: "8 songs", songs: 8 },
+  { key: "five", label: "5 首", songs: 5 },
+  { key: "eight", label: "8 首", songs: 8 },
   {
     key: "eight-all",
-    label: "8 songs + rush + source prep + student",
+    label: "8 首 + 急件 + 素材整理 + 學生優惠",
     songs: 8,
     rush: true,
     sourcePrep: true,
@@ -227,7 +228,7 @@ export function priceChangeWarnings(
     if (before === 0) {
       warnings.push({
         field,
-        message: `${label} changes from ${from} to ${to}. Check the number.`,
+        message: `${label}從 ${from} 改為 ${to}。請確認數字。`,
       });
       continue;
     }
@@ -236,7 +237,7 @@ export function priceChangeWarnings(
     const rounded = Math.round(change);
     warnings.push({
       field,
-      message: `${label} changes by ${rounded > 0 ? "+" : ""}${rounded} %: ${from} → ${to}. Check the number.`,
+      message: `${label}變動 ${rounded > 0 ? "+" : ""}${rounded}%：${from} → ${to}。請確認數字。`,
     });
   }
   return warnings;
@@ -245,7 +246,10 @@ export function priceChangeWarnings(
 export type ActiveAmounts = {
   /** The NT$ amounts this service's quote uses (base, per song for transitions). */
   amounts: number[];
-  /** "the active Full Song Mixing base price is NT$8,000" (figures from D1). */
+  /**
+   * "目前生效的「完整歌曲混音」服務基價為 NT$8,000" (figures from D1). The
+   * quotes keep a Latin service name apart from the Chinese around it.
+   */
   text: string;
 };
 
@@ -258,12 +262,12 @@ export function describeActiveAmounts(
   if (EDITABLE_PRICE_FIELDS[serviceId].includes("perSongAfterFiveTwd")) {
     return {
       amounts: [values.baseTwd, values.perSongAfterFiveTwd],
-      text: `the active ${serviceName} price is base ${formatTwd(values.baseTwd)}, ${formatTwd(values.perSongAfterFiveTwd)} per song after the 5th`,
+      text: `目前生效的「${serviceName}」價格為服務基價 ${formatTwd(values.baseTwd)}，第 6 首起每首 ${formatTwd(values.perSongAfterFiveTwd)}`,
     };
   }
   return {
     amounts: [values.baseTwd],
-    text: `the active ${serviceName} base price is ${formatTwd(values.baseTwd)}`,
+    text: `目前生效的「${serviceName}」服務基價為 ${formatTwd(values.baseTwd)}`,
   };
 }
 

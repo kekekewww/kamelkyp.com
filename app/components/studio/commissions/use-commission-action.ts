@@ -44,7 +44,7 @@ export const STALE_PAGE_CODES: ReadonlySet<string> = new Set([
 const NO_ANSWER: CommissionResult = {
   ok: false,
   code: "no_answer",
-  message: "The Studio did not answer. Check the connection and retry.",
+  message: "Studio 沒有回應。請檢查網路連線後再試一次。",
 };
 
 /** One fetcher's submissions: the one in flight, then the waiting ones. */

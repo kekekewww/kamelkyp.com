@@ -6,10 +6,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { getStudioHome } from "../../app/lib/cms/repositories/studio-home.server";
-import {
-  serviceNamesOf,
-  termDocumentInfo,
-} from "../../app/lib/cms/repositories/terms.server";
 import { getStudioCounts } from "../../app/lib/cms/studio/attention.server";
 import {
   TERM_DOCUMENT_IDS,
@@ -23,17 +19,23 @@ const EFFECTIVE = "2026-08-10T00:00:00Z";
 const BOTH = "中文、英文";
 
 /**
- * "缺少條款：…" with each document named the way the Terms page names it
- * (`termDocumentInfo`), followed by the locales it lacks.
+ * The Terms page's document names, pinned literally (the public site's zh
+ * titles; service terms by the seeded zh service name), so a wrong name in
+ * `termDocumentInfo` cannot pass here.
  */
-async function termsMissing(
-  ...documents: Array<[TermDocumentId, string]>
-): Promise<string> {
-  const names = await serviceNamesOf(env.DB);
+const DOCUMENT_NAMES: Record<TermDocumentId, string> = {
+  common: "通用委託條款",
+  privacy: "隱私說明",
+  "full-mix": "服務條款 · 完整歌曲混音",
+  "vocal-mix": "服務條款 · Vocal 混音",
+  "simple-transition": "服務條款 · 單純歌曲銜接",
+  "edit-transition": "服務條款 · 編輯／剪輯歌曲銜接",
+};
+
+/** "缺少條款：…" with each document named, then the locales it lacks. */
+function termsMissing(...documents: Array<[TermDocumentId, string]>): string {
   return `缺少條款：${documents
-    .map(
-      ([id, locales]) => `${termDocumentInfo(id, names).label}（${locales}）`,
-    )
+    .map(([id, locales]) => `${DOCUMENT_NAMES[id]}（${locales}）`)
     .join("、")}`;
 }
 
@@ -68,7 +70,7 @@ describe("needs attention: commission form closed", () => {
       severity: "high",
       title: "委託表單已關閉：4 項服務",
       // The Terms page's document names, each with the locales it lacks.
-      detail: await termsMissing(
+      detail: termsMissing(
         ...TERM_DOCUMENT_IDS.map((id): [TermDocumentId, string] => [id, BOTH]),
       ),
       href: "/studio/services/terms",
@@ -102,7 +104,7 @@ describe("needs attention: commission form closed", () => {
     expect(row?.title).toBe("委託表單已關閉：3 項服務");
     // Each service document is named: which one to publish, in which locale.
     expect(row?.detail).toBe(
-      await termsMissing(
+      termsMissing(
         ["vocal-mix", "英文"],
         ["simple-transition", BOTH],
         ["edit-transition", BOTH],
@@ -118,7 +120,7 @@ describe("needs attention: commission form closed", () => {
     try {
       const { row } = await closedRow();
       expect(row?.title).toBe("委託表單已關閉：1 項服務");
-      expect(row?.detail).toBe(await termsMissing(["vocal-mix", "英文"]));
+      expect(row?.detail).toBe(termsMissing(["vocal-mix", "英文"]));
     } finally {
       await env.DB.prepare(
         "UPDATE services SET status = 'published' WHERE commission_service_id IN ('simple_transition', 'edit_transition')",

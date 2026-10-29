@@ -12,11 +12,10 @@ import { type ActionData, useActionToasts } from "../settings/form-kit";
 import { IntentButton, StudioForm } from "../ui";
 
 const STATE_TEXT: Record<FxStatus["state"], string> = {
-  ok: "Current",
+  ok: "已是最新",
   stale:
-    "Stale (older than 3 business days): English prices show as unavailable and English commissions cannot be submitted",
-  missing:
-    "Missing: English prices show as unavailable and English commissions cannot be submitted",
+    "已過期（超過 3 個工作天沒有更新）：英文價格會顯示為無法使用，也無法送出英文委託",
+  missing: "沒有匯率資料：英文價格會顯示為無法使用，也無法送出英文委託",
 };
 
 export function FxStatusPanel({ fx }: { fx: FxStatus }) {
@@ -26,17 +25,16 @@ export function FxStatusPanel({ fx }: { fx: FxStatus }) {
   return (
     <section className="studio-fx" aria-labelledby="fx-status-title">
       <h2 className="studio-section-label" id="fx-status-title">
-        Exchange rate
+        匯率
       </h2>
       <p className={`studio-fx__state studio-fx__state--${fx.state}`}>
         {STATE_TEXT[fx.state]}
       </p>
       {fx.rateScaled !== null && fx.rateDate ? (
         <p className="studio-fx__rate">
-          1 TWD = {formatFxRate(fx.rateScaled)} USD · rate date{" "}
-          {studioDate(fx.rateDate)}
+          {`1 TWD = ${formatFxRate(fx.rateScaled)} USD · 匯率日期 ${studioDate(fx.rateDate)}`}
           {fx.fetchedAt
-            ? ` · fetched ${studioDateTime(fx.fetchedAt)} Taipei`
+            ? ` · 取得時間 ${studioDateTime(fx.fetchedAt)}（台北時間）`
             : null}
         </p>
       ) : null}
@@ -45,9 +43,9 @@ export function FxStatusPanel({ fx }: { fx: FxStatus }) {
           intent="refresh-fx"
           compact
           pending={pending}
-          pendingLabel="Refreshing…"
+          pendingLabel="更新中…"
         >
-          Refresh now
+          立即更新
         </IntentButton>
       </StudioForm>
     </section>

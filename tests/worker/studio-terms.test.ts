@@ -140,13 +140,14 @@ describe("terms index", () => {
       "simple-transition",
       "edit-transition",
     ]);
+    // The public site's zh document titles; service terms by zh name.
     expect(data.documents.map((document) => document.label)).toEqual([
-      "General terms",
-      "Privacy notice",
-      "Service terms · Full Song Mixing",
-      "Service terms · Vocal Mixing",
-      "Service terms · Simple Song Transition",
-      "Service terms · Edited Song Transition",
+      "通用委託條款",
+      "隱私說明",
+      "服務條款 · 完整歌曲混音",
+      "服務條款 · Vocal 混音",
+      "服務條款 · 單純歌曲銜接",
+      "服務條款 · 編輯／剪輯歌曲銜接",
     ]);
     for (const document of data.documents) {
       for (const locale of ["zh", "en"] as const) {
@@ -181,7 +182,7 @@ describe("term drafts", () => {
       now,
     );
     expect(status(first)).toBe(200);
-    expect(body(first).message).toBe("Saved");
+    expect(body(first).message).toBe("已儲存");
     expect(await draftRow("privacy", "en")).toEqual({
       body_json: JSON.stringify([CLAUSE]),
       base_version_id: null,
@@ -197,6 +198,9 @@ describe("term drafts", () => {
     );
     expect(status(stale)).toBe(409);
     expect(body(stale).code).toBe("stale_revision");
+    expect(body(stale).message).toBe(
+      "這份草稿已在其他地方被修改。請重新載入以查看最新版本。",
+    );
 
     const same = await act(
       "privacy",
@@ -206,7 +210,7 @@ describe("term drafts", () => {
       now,
     );
     expect(status(same)).toBe(200);
-    expect(body(same).message).toBe("No changes");
+    expect(body(same).message).toBe("沒有變更");
     expect((await draftRow("privacy", "en"))?.revision).toBe(1);
 
     const changed = await act(
@@ -234,6 +238,9 @@ describe("term drafts", () => {
     );
     expect(status(malformed)).toBe(422);
     expect(body(malformed).code).toBe("invalid_content");
+    expect(body(malformed).message).toBe(
+      "請使用小寫英文字母與數字，中間可用單一的 - 或 _ 連接（例如 deposit_terms）。",
+    );
   });
 
   it("refuses to publish without the legal review and saves nothing", async () => {
@@ -247,6 +254,9 @@ describe("term drafts", () => {
     );
     expect(status(result)).toBe(422);
     expect(body(result).code).toBe("legal_review_required");
+    expect(body(result).message).toBe(
+      "請確認此版本已由合格的法律專業人士審閱。",
+    );
     expect((body(result).issues as Array<{ field: string }>)[0]?.field).toBe(
       "legalReviewConfirmed",
     );
@@ -299,9 +309,7 @@ describe("term drafts", () => {
     );
     expect(status(result)).toBe(200);
     expect(body(result).published).toBe(false);
-    expect(String(body(result).message)).toMatch(
-      /^Saved\. Publishing is blocked by 1 issue/,
-    );
+    expect(String(body(result).message)).toBe("已儲存。有 1 個問題阻擋發布。");
     expect((await draftRow("common", "en"))?.revision).toBe(1);
     expect(await versionCount("common", "en")).toBe(0);
   });
@@ -316,7 +324,11 @@ describe("term drafts", () => {
       now,
     );
     expect(status(first)).toBe(200);
-    expect(body(first)).toMatchObject({ published: true, versionNumber: 1 });
+    expect(body(first)).toMatchObject({
+      published: true,
+      versionNumber: 1,
+      message: "已發布中文版 v1",
+    });
     expect(await draftRow("full-mix", "zh")).toBeNull();
     const pointer = await env.DB.prepare(
       "SELECT version_id, effective_from FROM term_publications WHERE document_id = 'full-mix' AND locale = 'zh'",
@@ -497,9 +509,21 @@ describe("term drafts", () => {
       termForm([CLAUSE], { expectedRevision: "1", legalReviewConfirmed: "on" }),
       now,
     );
-    expect(body(result)).toMatchObject({ published: true, versionNumber: 2 });
-    const issues = (body(result).issues ?? []) as Array<{ code: string }>;
+    expect(body(result)).toMatchObject({
+      published: true,
+      versionNumber: 2,
+      message: "已發布英文版 v2",
+    });
+    const issues = (body(result).issues ?? []) as Array<{
+      code: string;
+      message: string;
+    }>;
     expect(issues.map((issue) => issue.code)).toContain("base_outdated");
+    expect(
+      issues.find((issue) => issue.code === "base_outdated")?.message,
+    ).toBe(
+      "這份草稿是在任何版本發布之前建立的；之後已發布 v1。發布前請先比較。",
+    );
   });
 
   it("answers `unchanged` when there is no draft and the form equals the live version", async () => {
@@ -521,6 +545,9 @@ describe("term drafts", () => {
     );
     expect(status(again)).toBe(200);
     expect(body(again).published).toBe(false);
+    expect(body(again).message).toBe(
+      "沒有可發布的內容：這與已上線的版本相同。",
+    );
     const issues = body(again).issues as Array<{ code: string }>;
     expect(issues.map((issue) => issue.code)).toEqual(["unchanged"]);
     expect(await versionCount("full-mix", "en")).toBe(1);
@@ -553,6 +580,7 @@ describe("term drafts", () => {
       now,
     );
     expect(status(discarded)).toBe(200);
+    expect(body(discarded).message).toBe("已捨棄草稿");
     expect(await draftRow("simple-transition", "zh")).toBeNull();
   });
 
@@ -571,9 +599,17 @@ describe("term drafts", () => {
     );
     expect(status(first)).toBe(200);
     expect(body(first).published).toBe(false);
-    expect(String(body(first).message)).toContain("personal-name");
+    expect(body(first).message).toBe(
+      "已儲存，但尚未發布：文字含有個人姓名的寫法。請先檢查警告，再發布一次。",
+    );
     expect(body(first).issues).toContainEqual(
-      expect.objectContaining({ code: "brand_name", severity: "warning" }),
+      expect.objectContaining({
+        code: "brand_name",
+        severity: "warning",
+        message: expect.stringMatching(
+          /^內含個人姓名的寫法「[^」]+」。法律文件不受品牌檢查限制；只有在你的法律審閱者要求標示經營者身分時才保留。$/,
+        ),
+      }),
     );
     expect(await versionCount("simple-transition", "en")).toBe(0);
     expect((await draftRow("simple-transition", "en"))?.revision).toBe(1);
@@ -619,7 +655,7 @@ describe("term drafts", () => {
     }>;
     const mention = issues.find((issue) => issue.code === "price_mention");
     expect(mention?.message).toBe(
-      "Mentions NT$9,000; the active Edited Song Transition price is base NT$4,000, NT$800 per song after the 5th.",
+      "提到 NT$9,000；目前生效的「編輯／剪輯歌曲銜接」價格為服務基價 NT$4,000，第 6 首起每首 NT$800。",
     );
   });
 

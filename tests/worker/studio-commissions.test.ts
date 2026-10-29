@@ -482,12 +482,15 @@ describe("handleCommissionStatus", () => {
     });
     expect(badId.status).toBe(422);
     expect(badId.body.code).toBe("invalid_request");
+    expect(badId.body.message).toBe(
+      "無法讀取這個請求。請重新載入頁面後再試一次。",
+    );
     const issues = badId.body.issues as Array<Record<string, unknown>>;
     expect(issues).toContainEqual({
       field: "caseId",
       code: "invalid_value",
       severity: "error",
-      message: expect.any(String),
+      message: "案件編號缺少或無效。",
     });
 
     const badStatus = await setStatus({
@@ -497,7 +500,11 @@ describe("handleCommissionStatus", () => {
     });
     expect(badStatus.status).toBe(422);
     expect(badStatus.body.issues).toContainEqual(
-      expect.objectContaining({ field: "status", code: "invalid_value" }),
+      expect.objectContaining({
+        field: "status",
+        code: "invalid_value",
+        message: "請從八種案件狀態中選擇一種。",
+      }),
     );
 
     const missing = await setStatus({ intent: "set-status" });
@@ -518,7 +525,7 @@ describe("handleCommissionStatus", () => {
     });
     expect(result.status).toBe(404);
     expect(result.body.code).toBe("case_not_found");
-    expect(result.body.message).toMatch(/refreshed/);
+    expect(result.body.message).toBe("這個案件已不存在。列表已重新整理。");
   });
 
   it("schedules the cleanup on a terminal status and clears it otherwise", async () => {
@@ -801,7 +808,11 @@ describe("handleCommissionCleanup", () => {
     );
     expect(result.status).toBe(503);
     expect(result.body.code).toBe("cleanup_unverified");
-    expect(String(result.body.message)).not.toMatch(/nothing was/i);
+    expect(String(result.body.message)).toBe(
+      "Studio 無法確認清理是否完成。請重新載入頁面：如果案件仍在「待清理」中，請再確認一次。",
+    );
+    // Neither "nothing was deleted" nor "nothing was marked as done".
+    expect(String(result.body.message)).not.toMatch(/沒有刪除|沒有標記/);
     // The delete did commit.
     expect(await runtimeOf(caseId)).toBeNull();
     expect(await attemptOf(caseId)).toBeNull();

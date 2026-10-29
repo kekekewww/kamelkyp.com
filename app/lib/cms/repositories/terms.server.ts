@@ -36,10 +36,11 @@ import type { ServiceId } from "../../services/service-id";
 import { findBrandViolations } from "../brand-guard.server";
 import { CmsError, isCmsError } from "../db/errors";
 import { readExpectedRevision, readString } from "../forms";
-import { parseLocalizedText } from "../localized";
+import { parseLocalizedText, studioLabel } from "../localized";
 import {
   type ClauseDiff,
   diffClauses,
+  NOTHING_TO_PUBLISH,
   parseDraftClauses,
   readDraftClauseRows,
   sameClauses,
@@ -61,7 +62,10 @@ type TermDocumentInfo = {
   id: TermDocumentId;
   kind: TermDocumentKind;
   serviceId: ServiceId | null;
-  /** English Studio label: "General terms", "Service terms · Full Song Mixing". */
+  /**
+   * Studio label, in the public site's zh document titles: "通用委託條款",
+   * "隱私說明", "服務條款 · 完整歌曲混音" (the service's zh name, then EN).
+   */
   label: string;
   publicPath: "/terms" | "/privacy";
 };
@@ -161,7 +165,7 @@ export function termDocumentInfo(
       id,
       kind: "common",
       serviceId: null,
-      label: "General terms",
+      label: "通用委託條款",
       publicPath: "/terms",
     };
   }
@@ -170,18 +174,17 @@ export function termDocumentInfo(
       id,
       kind: "privacy",
       serviceId: null,
-      label: "Privacy notice",
+      label: "隱私說明",
       publicPath: "/privacy",
     };
   }
   const serviceId = TERM_DOCUMENT_SERVICE[id] ?? null;
-  const name =
-    (serviceId && serviceNames[serviceId]?.en.trim()) || serviceId || id;
+  const name = serviceId ? studioLabel(serviceNames[serviceId], serviceId) : id;
   return {
     id,
     kind: "service",
     serviceId,
-    label: `Service terms · ${name}`,
+    label: `服務條款 · ${name}`,
     publicPath: "/terms",
   };
 }
@@ -333,7 +336,7 @@ async function activeAmountsFor(
       now.toISOString(),
     );
     return describeActiveAmounts(
-      names[document.serviceId]?.en.trim() || document.serviceId,
+      studioLabel(names[document.serviceId], document.serviceId),
       document.serviceId,
       {
         baseTwd: rule.baseTwd,
@@ -360,7 +363,7 @@ function brandWarnings(clauses: readonly TermDraftClause[]): ValidationIssue[] {
     field: `clauses.${hit.field}`,
     code: "brand_name" as const,
     severity: "warning" as const,
-    message: `Contains a personal-name variant ("${hit.term}"). Legal texts are exempt from the brand guard; keep it only if your legal reviewer requires an operator identity.`,
+    message: `內含個人姓名的寫法「${hit.term}」。法律文件不受品牌檢查限制；只有在你的法律審閱者要求標示經營者身分時才保留。`,
   }));
 }
 
@@ -692,15 +695,19 @@ const TERM_INTENTS = new Set(["save", "publish-term-version", "discard-draft"]);
 const staleDraft = () =>
   actionError("stale_revision", {
     status: 409,
-    message: "This draft changed elsewhere. Reload to see the latest version.",
+    message: "這份草稿已在其他地方被修改。請重新載入以查看最新版本。",
   });
 
 function blockedMessage(count: number): string {
-  return `Saved. Publishing is blocked by ${count} ${count === 1 ? "issue" : "issues"}.`;
+  return `已儲存。有 ${count} 個問題阻擋發布。`;
 }
 
 const BRAND_REVIEW_MESSAGE =
-  "Saved, not published: the text contains a personal-name variant. Review the warning, then publish again.";
+  "已儲存，但尚未發布：文字含有個人姓名的寫法。請先檢查警告，再發布一次。";
+
+const LEGAL_REVIEW_MESSAGE = "請確認此版本已由合格的法律專業人士審閱。";
+
+const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 export async function handleTermEditorAction({
   db,
@@ -725,22 +732,20 @@ export async function handleTermEditorAction({
     if (intent === "discard-draft") {
       if (!form.expectedRevision) return staleDraft();
       await discardTermDraft(db, { ...key, revision: form.expectedRevision });
-      return actionOk({ discarded: true, message: "Draft discarded" });
+      return actionOk({ discarded: true, message: "已捨棄草稿" });
     }
 
     // 1. The legal gate comes first: without it nothing is saved.
     if (intent === "publish-term-version" && !form.legalReviewConfirmed) {
-      const message =
-        "Confirm that a qualified legal professional has reviewed this version.";
       return actionError("legal_review_required", {
         status: 422,
-        message,
+        message: LEGAL_REVIEW_MESSAGE,
         issues: [
           {
             field: "legalReviewConfirmed",
             code: "legal_review_required",
             severity: "error",
-            message,
+            message: LEGAL_REVIEW_MESSAGE,
           },
         ],
       });
@@ -748,7 +753,7 @@ export async function handleTermEditorAction({
     if (!form.parsed.ok) {
       return actionError("invalid_content", {
         status: 422,
-        message: form.parsed.issues[0]?.message ?? "Check the clauses.",
+        message: form.parsed.issues[0]?.message ?? "請檢查條文。",
         issues: form.parsed.issues,
       });
     }
@@ -764,7 +769,7 @@ export async function handleTermEditorAction({
     if (intent === "save") {
       return actionOk({
         revision: saved.revision,
-        message: saved.changed ? "Saved" : "No changes",
+        message: saved.changed ? "已儲存" : "沒有變更",
       });
     }
 
@@ -776,7 +781,6 @@ export async function handleTermEditorAction({
     ]);
     if ((draft?.revision ?? 0) !== saved.revision) return staleDraft();
     if (!draft) {
-      const message = "Nothing to publish: this matches the live version.";
       return actionOk({
         published: false,
         issues: [
@@ -784,10 +788,10 @@ export async function handleTermEditorAction({
             field: "clauses",
             code: "unchanged",
             severity: "error",
-            message,
+            message: NOTHING_TO_PUBLISH,
           } satisfies ValidationIssue,
         ],
-        message,
+        message: NOTHING_TO_PUBLISH,
       });
     }
     const issues = publishIssues(draft.clauses, check, draft.baseVersionId);
@@ -824,7 +828,7 @@ export async function handleTermEditorAction({
       versionId: published.versionId,
       versionNumber: published.versionNumber,
       issues,
-      message: `Published ${locale.toUpperCase()} v${published.versionNumber}`,
+      message: `已發布${LOCALE_NAME[locale]}版 v${published.versionNumber}`,
     });
   } catch (error) {
     if (isCmsError(error) && error.code === "stale_revision") {

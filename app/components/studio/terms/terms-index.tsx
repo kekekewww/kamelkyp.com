@@ -3,6 +3,7 @@
  * live version, a draft marker and commission form availability.
  */
 import { Link } from "react-router";
+import { studioLabel } from "../../../lib/cms/localized";
 import type {
   TermLocaleState,
   TermsIndexData,
@@ -14,6 +15,8 @@ import { ScrollRegion } from "../pricing/scroll-region";
 import { StudioPage } from "../shell/studio-page";
 
 const LOCALES: readonly Locale[] = ["zh", "en"];
+
+const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 function LocaleCell({
   state,
@@ -27,24 +30,24 @@ function LocaleCell({
   const { live, draft } = state;
   return (
     <Link className="studio-terms-cell" to={href}>
-      <span className="visually-hidden">{`${label}: `}</span>
+      <span className="visually-hidden">{`${label}：`}</span>
       {live ? (
         <span className="studio-terms-cell__live">
           {`v${live.versionNumber} · `}
           {state.liveEffective ? (
-            `live since ${studioDateTime(live.effectiveFrom ?? live.createdAt)}`
+            `${studioDateTime(live.effectiveFrom ?? live.createdAt)} 起生效`
           ) : (
             <span className="studio-terms-cell__future">
-              {`Not yet effective (${studioDateTime(live.effectiveFrom ?? live.createdAt)})`}
+              {`尚未生效（${studioDateTime(live.effectiveFrom ?? live.createdAt)}）`}
             </span>
           )}
         </span>
       ) : (
-        <span className="studio-terms-cell__none">Not published</span>
+        <span className="studio-terms-cell__none">尚未發布</span>
       )}
       {draft ? (
         <span className="studio-terms-cell__draft">
-          {`Draft · edited ${studioDateTime(draft.updatedAt)}`}
+          {`草稿 · 編輯於 ${studioDateTime(draft.updatedAt)}`}
         </span>
       ) : null}
     </Link>
@@ -55,24 +58,22 @@ export function TermsIndex({ data }: { data: TermsIndexData }) {
   const names = Object.fromEntries(
     Object.entries(data.serviceNames).map(([id, name]) => [
       id,
-      name?.en.trim() || id,
+      studioLabel(name, id),
     ]),
   );
   return (
-    <StudioPage title="Terms" width="narrow">
+    <StudioPage title="條款" width="narrow">
       <p className="studio-hint">
-        Legal texts per language. Published versions never change: editing
-        creates a draft, and each publish adds a new version that applies to new
-        commissions only.
+        各語言的法律文件。已發布的版本不會再變更：編輯會建立草稿，每次發布都會新增一個版本，且只適用於新的委託。
       </p>
-      <ScrollRegion label="Legal documents">
+      <ScrollRegion label="法律文件">
         <table className="studio-table studio-terms-table">
-          <caption className="studio-table__caption">Legal documents</caption>
+          <caption className="studio-table__caption">法律文件</caption>
           <thead>
             <tr>
-              <th scope="col">Document</th>
-              <th scope="col">ZH</th>
-              <th scope="col">EN</th>
+              <th scope="col">文件</th>
+              <th scope="col">中文</th>
+              <th scope="col">英文</th>
             </tr>
           </thead>
           <tbody>
@@ -89,7 +90,7 @@ export function TermsIndex({ data }: { data: TermsIndexData }) {
                     <LocaleCell
                       state={document.locales[locale]}
                       href={`/studio/services/terms/${document.id}/${locale}`}
-                      label={`${document.label} ${locale.toUpperCase()}`}
+                      label={`${document.label}（${LOCALE_NAME[locale]}）`}
                     />
                   </td>
                 ))}

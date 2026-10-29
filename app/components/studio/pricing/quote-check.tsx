@@ -53,17 +53,17 @@ export function QuoteCheck({
   return (
     <div className="studio-quote-check">
       {notes}
-      <ScrollRegion label="Sample quotes">
+      <ScrollRegion label="範例報價">
         <table className="studio-table studio-quote-check__table">
           <caption className="studio-table__caption">
-            Sample quotes (what the commission form would lock)
+            範例報價（委託表單會鎖定的金額）
           </caption>
           <thead>
             <tr>
-              <th scope="col">Sample</th>
-              <th scope="col">Current</th>
-              <th scope="col">New</th>
-              <th scope="col">Difference</th>
+              <th scope="col">範例</th>
+              <th scope="col">目前</th>
+              <th scope="col">新版本</th>
+              <th scope="col">差額</th>
             </tr>
           </thead>
           <tbody>
@@ -83,15 +83,13 @@ export function QuoteCheck({
         </table>
       </ScrollRegion>
       {next === null ? (
-        <p className="studio-hint">
-          Fix the highlighted values to see the new quotes.
-        </p>
+        <p className="studio-hint">請修正標示的數值，才能看到新的報價。</p>
       ) : null}
       {warnings.length > 0 ? (
-        <ul className="studio-quote-check__warnings" aria-label="Warnings">
+        <ul className="studio-quote-check__warnings" aria-label="警告">
           {warnings.map((warning) => (
             <li className="studio-quote-check__warning" key={warning}>
-              <span className="studio-quote-check__tag">Warning</span> {warning}
+              <span className="studio-quote-check__tag">警告</span> {warning}
             </li>
           ))}
         </ul>

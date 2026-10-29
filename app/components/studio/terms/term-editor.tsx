@@ -28,13 +28,14 @@ import type {
   TermVersionSummary,
 } from "../../../lib/cms/repositories/terms.server";
 import {
+  baseOutdatedMessage,
   parseDraftClauses,
   readDraftClauseRows,
   TERM_LIMITS,
   type TermDraftClause,
   validateTermClausesForPublish,
 } from "../../../lib/cms/schemas/term-draft";
-import type { ValidationIssue } from "../../../lib/cms/types";
+import type { Locale, ValidationIssue } from "../../../lib/cms/types";
 import { studioDateTime } from "../../../lib/time/studio-display";
 import {
   type ActionData,
@@ -68,6 +69,14 @@ import { TermHistory } from "./term-history";
 
 const FORM_ID = "term-editor";
 const SECTION_KEY = "studio:sections:term";
+
+const SECTION_LABEL = {
+  clauses: "條文",
+  publication: "發布",
+  history: "歷史紀錄",
+} as const;
+
+const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 type TermActionData = ActionData & {
   revision?: number;
@@ -178,7 +187,7 @@ function PublishButton({
       variant="primary"
       compact
       pending={pending}
-      pendingLabel="Publishing…"
+      pendingLabel="發布中…"
       onClick={onClick}
     >
       {label}
@@ -190,8 +199,8 @@ type Pending = { kind: "start"; clauses: TermDraftClause[] } | null;
 
 export function TermEditor({ data }: { data: TermEditorData }) {
   const { document, locale, otherLocale, live, draft, history } = data;
-  const tag = locale.toUpperCase();
-  const otherTag = otherLocale.toUpperCase();
+  const tag = LOCALE_NAME[locale];
+  const otherTag = LOCALE_NAME[otherLocale];
   const fetcher = useFetcher<TermActionData>();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
@@ -396,9 +405,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
       event.preventDefault();
       const section = window.document.getElementById("section-publication");
       if (section instanceof HTMLDetailsElement) section.open = true;
-      setLegalError(
-        "Confirm that a qualified legal professional has reviewed this version.",
-      );
+      setLegalError("請確認此版本已由合格的法律專業人士審閱。");
       legalRef.current?.focus();
     }
   };
@@ -434,9 +441,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
   };
 
   const publishLabel =
-    blocking.length > 0
-      ? `Publish · ${blocking.length} ${blocking.length === 1 ? "issue" : "issues"}`
-      : `Publish ${tag} version`;
+    blocking.length > 0 ? `發布 · ${blocking.length} 個問題` : `發布${tag}版`;
   const stale =
     result?.ok === false &&
     result.code === "stale_revision" &&
@@ -452,15 +457,15 @@ export function TermEditor({ data }: { data: TermEditorData }) {
   return (
     <StudioPage
       title={`${document.label} · ${tag}`}
-      breadcrumb={<Link to="/studio/services/terms">Terms</Link>}
+      breadcrumb={<Link to="/studio/services/terms">條款</Link>}
       status={
         <>
           <span className="studio-badge studio-term-status">
-            {live ? `LIVE v${live.versionNumber}` : "NOT PUBLISHED"}
+            {live ? `已上線 v${live.versionNumber}` : "尚未發布"}
           </span>
           {draft ? (
             <span className="studio-badge studio-flag studio-flag--changes">
-              DRAFT
+              草稿
             </span>
           ) : null}
           <SaveStateIndicator state={editor.state} />
@@ -472,23 +477,23 @@ export function TermEditor({ data }: { data: TermEditorData }) {
             className="studio-btn studio-btn--ghost studio-btn--compact"
             to={`/studio/services/terms/${document.id}/${otherLocale}`}
           >
-            Switch to {otherTag}
+            {`切換到${otherTag}版`}
           </Link>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={previewChanges}
           >
-            Preview changes
+            預覽變更
           </button>
           <IntentButton
             intent="save"
             form={FORM_ID}
             compact
             pending={pendingIntent === "save"}
-            pendingLabel="Saving…"
+            pendingLabel="儲存中…"
           >
-            Save
+            儲存
           </IntentButton>
           <PublishButton
             label={publishLabel}
@@ -504,7 +509,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
       {stale ? (
         <p className="studio-kit-banner">
           <span className="studio-kit-banner__text">
-            Your edits are not saved. Reload to see the latest saved version.
+            你的編輯尚未儲存。請重新載入以查看最新儲存的版本。
           </span>
           <button
             type="button"
@@ -515,16 +520,14 @@ export function TermEditor({ data }: { data: TermEditorData }) {
               revalidator.revalidate();
             }}
           >
-            Reload latest
+            重新載入最新版本
           </button>
         </p>
       ) : null}
       {baseOutdated ? (
         <p className="studio-kit-banner">
           <span className="studio-kit-banner__text">
-            {baseOutdated.baseVersionNumber === null
-              ? `This draft started before any version was published; v${baseOutdated.liveVersionNumber} has been published since. Compare before publishing.`
-              : `This draft started from v${baseOutdated.baseVersionNumber}; v${baseOutdated.liveVersionNumber} has been published since. Compare before publishing.`}
+            {baseOutdatedMessage(baseOutdated)}
           </span>
         </p>
       ) : null}
@@ -542,13 +545,13 @@ export function TermEditor({ data }: { data: TermEditorData }) {
       ) : null}
       <EditorLayout
         sections={[
-          { id: "clauses", label: "Clauses", issues: clauseIssues },
+          { id: "clauses", label: SECTION_LABEL.clauses, issues: clauseIssues },
           {
             id: "publication",
-            label: "Publication",
+            label: SECTION_LABEL.publication,
             issues: blocking.length - clauseIssues,
           },
-          { id: "history", label: "History" },
+          { id: "history", label: SECTION_LABEL.history },
         ]}
         preview={
           <PreviewPane
@@ -567,7 +570,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
           onInput={onChange}
           onChange={onChange}
           className="studio-term-form"
-          aria-label={`${document.label} (${tag})`}
+          aria-label={`${document.label}（${tag}）`}
         >
           <input
             type="hidden"
@@ -577,19 +580,19 @@ export function TermEditor({ data }: { data: TermEditorData }) {
           <input type="hidden" name="locale" value={locale} />
           <EditorSection
             id="clauses"
-            label="Clauses"
+            label={SECTION_LABEL.clauses}
             defaultOpen
             storageKey={SECTION_KEY}
           >
             <div ref={listRef}>
               <ListEditor
                 name="clauses"
-                label={`Clauses (${tag})`}
+                label={`條文（${tag}）`}
                 items={startClauses}
                 create={blankClause}
-                addLabel="Add clause"
+                addLabel="新增條文"
                 max={TERM_LIMITS.clauses}
-                itemLabel={(index) => `clause ${index + 1}`}
+                itemLabel={(index) => `第 ${index + 1} 條條文`}
                 renderItem={(clause, index, field) => (
                   <ClauseFields
                     clause={clause}
@@ -602,16 +605,14 @@ export function TermEditor({ data }: { data: TermEditorData }) {
               />
             </div>
             <details className="studio-term-start">
-              <summary className="studio-term-start__summary">
-                Start over
-              </summary>
+              <summary className="studio-term-start__summary">重新開始</summary>
               <div className="studio-term-start__options">
                 <button
                   type="button"
                   className="studio-btn studio-btn--ghost studio-btn--compact"
                   onClick={() => requestStart([])}
                 >
-                  Start blank
+                  從空白開始
                 </button>
                 <button
                   type="button"
@@ -627,7 +628,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
                     )
                   }
                 >
-                  Copy clause keys from {otherTag} (titles and text empty)
+                  {`從${otherTag}版複製條文代號（標題與內文留空）`}
                 </button>
                 <button
                   type="button"
@@ -643,7 +644,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
                     )
                   }
                 >
-                  Start from the expected outline (keys only)
+                  從應有的條文大綱開始（只有代號）
                 </button>
               </div>
             </details>
@@ -651,19 +652,21 @@ export function TermEditor({ data }: { data: TermEditorData }) {
 
           <EditorSection
             id="publication"
-            label="Publication"
+            label={SECTION_LABEL.publication}
             defaultOpen
             storageKey={SECTION_KEY}
           >
             <p className="studio-term-live">
               {live
-                ? `Live: v${live.versionNumber} since ${studioDateTime(live.effectiveFrom ?? live.createdAt)} (Taipei)${data.liveEffective ? "" : ", not yet effective"}.`
-                : "Not published yet. Publishing creates v1."}
+                ? data.liveEffective
+                  ? `已上線：v${live.versionNumber}，${studioDateTime(live.effectiveFrom ?? live.createdAt)}（台北時間）起生效。`
+                  : `已上線：v${live.versionNumber}，將於 ${studioDateTime(live.effectiveFrom ?? live.createdAt)}（台北時間）生效，目前尚未生效。`
+                : "尚未發布。發布後會建立 v1。"}
             </p>
             <p className="studio-term-diff">
               {diff
-                ? `${diff.changed.length} changed · ${diff.added.length} new · ${diff.removed.length} removed`
-                : "No draft: the editor shows the live version."}
+                ? `修改 ${diff.changed.length} 條 · 新增 ${diff.added.length} 條 · 移除 ${diff.removed.length} 條`
+                : "沒有草稿：編輯器顯示的是已上線的版本。"}
             </p>
             <div
               className="studio-term-checklist"
@@ -674,7 +677,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
             </div>
             {data.expected.length > 0 ? (
               <div className="studio-term-outline">
-                <p className="studio-section-label">Expected clauses</p>
+                <p className="studio-section-label">應有的條文</p>
                 <ul className="studio-term-outline__list">
                   {data.expected.map((item) => (
                     <li
@@ -684,14 +687,13 @@ export function TermEditor({ data }: { data: TermEditorData }) {
                     >
                       <code>{item.key}</code> {item.topic}
                       <span className="studio-term-outline__mark">
-                        {presentKeys.has(item.key) ? "present" : "missing"}
+                        {presentKeys.has(item.key) ? "已有" : "缺少"}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <p className="studio-hint">
-                  Missing clauses are warnings: your legal reviewer has the last
-                  word.
+                  缺少的條文只會列為警告：最後由你的法律審閱者決定。
                 </p>
               </div>
             ) : null}
@@ -702,20 +704,16 @@ export function TermEditor({ data }: { data: TermEditorData }) {
               onChange={() => setLegalError(null)}
             />
             <p className="studio-hint">
-              Publishing takes effect immediately for new commissions. Submitted
-              cases keep the version their client accepted. A visitor who
-              already has the form open cannot submit with the old version; they
-              see an error and must reload the page to read and accept the new
-              one.
+              發布後立即適用於新的委託。已送出的案件會保留客戶當時同意的版本。已經開啟表單的訪客無法以舊版本送出；他們會看到錯誤訊息，必須重新載入頁面，閱讀並同意新版本。
             </p>
             <div className="studio-kit-footer studio-term-form__footer">
               <IntentButton
                 intent="save"
                 compact
                 pending={pendingIntent === "save"}
-                pendingLabel="Saving…"
+                pendingLabel="儲存中…"
               >
-                Save
+                儲存
               </IntentButton>
               <PublishButton
                 label={publishLabel}
@@ -725,18 +723,16 @@ export function TermEditor({ data }: { data: TermEditorData }) {
             </div>
             {draft ? (
               <details className="studio-danger">
-                <summary className="studio-danger__summary">
-                  Danger zone
-                </summary>
+                <summary className="studio-danger__summary">危險操作</summary>
                 <p className="studio-hint">
-                  Discarding deletes the draft. The live version stays as it is.
+                  捨棄會刪除這份草稿。已上線的版本維持不變。
                 </p>
                 <button
                   type="button"
                   className="studio-btn studio-btn--danger studio-btn--compact"
                   onClick={() => setConfirmDiscard(true)}
                 >
-                  Discard draft
+                  捨棄草稿
                 </button>
               </details>
             ) : null}
@@ -744,7 +740,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
         </StudioForm>
         <EditorSection
           id="history"
-          label="History"
+          label={SECTION_LABEL.history}
           defaultOpen
           storageKey={SECTION_KEY}
         >
@@ -775,7 +771,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
 
       <ConfirmDialog
         open={pending !== null}
-        title="Replace the editor content?"
+        title="要替換編輯器的內容嗎？"
         onClose={() => setPending(null)}
         actions={
           <>
@@ -784,7 +780,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => setPending(null)}
             >
-              Keep editing
+              繼續編輯
             </button>
             <button
               type="button"
@@ -794,16 +790,16 @@ export function TermEditor({ data }: { data: TermEditorData }) {
                 setPending(null);
               }}
             >
-              Replace
+              替換
             </button>
           </>
         }
       >
-        <p>Unsaved edits are lost.</p>
+        <p>尚未儲存的編輯會遺失。</p>
       </ConfirmDialog>
       <ConfirmDialog
         open={confirmDiscard}
-        title="Discard this draft?"
+        title="要捨棄這份草稿嗎？"
         tone="danger"
         onClose={() => setConfirmDiscard(false)}
         actions={
@@ -813,7 +809,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => setConfirmDiscard(false)}
             >
-              Keep the draft
+              保留草稿
             </button>
             <button
               type="button"
@@ -823,12 +819,12 @@ export function TermEditor({ data }: { data: TermEditorData }) {
                 discard();
               }}
             >
-              Discard draft
+              捨棄草稿
             </button>
           </>
         }
       >
-        <p>The live version stays as it is.</p>
+        <p>已上線的版本維持不變。</p>
       </ConfirmDialog>
       <LeaveGuard
         blocker={editor.blocker}

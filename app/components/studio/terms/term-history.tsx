@@ -17,7 +17,7 @@ export function TermHistory({
   onUseAsStart: (version: TermVersionSummary) => void;
 }) {
   if (history.length === 0) {
-    return <p className="studio-hint">No version has been published yet.</p>;
+    return <p className="studio-hint">還沒有發布任何版本。</p>;
   }
   const lang = locale === "zh" ? "zh-Hant" : "en";
   return (
@@ -31,11 +31,11 @@ export function TermHistory({
               </span>
               {version.live ? (
                 <span className="studio-badge studio-badge--published">
-                  LIVE
+                  已上線
                 </span>
               ) : null}
               <span className="studio-term-history__meta">
-                {`published ${studioDateTime(version.effectiveFrom ?? version.createdAt)} · ${version.clauseCount} ${version.clauseCount === 1 ? "clause" : "clauses"}`}
+                {`發布於 ${studioDateTime(version.effectiveFrom ?? version.createdAt)} · ${version.clauseCount} 條條文`}
               </span>
             </summary>
             <dl className="studio-term-history__clauses" lang={lang}>
@@ -53,8 +53,8 @@ export function TermHistory({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => onUseAsStart(version)}
             >
-              Use as starting point
-              <span className="visually-hidden">{` (v${version.versionNumber})`}</span>
+              以此版本為起點
+              <span className="visually-hidden">{`（v${version.versionNumber}）`}</span>
             </button>
           </details>
         </li>

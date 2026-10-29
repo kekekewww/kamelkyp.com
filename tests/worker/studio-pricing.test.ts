@@ -204,7 +204,12 @@ describe("pricing index", () => {
       ) as unknown as typeof fetch,
     });
     expect(status(ok)).toBe(200);
-    expect(String(body(ok).message)).toContain("2026-10-14");
+    // The rate date stays ISO: it names the stored snapshot.
+    expect(String(body(ok).message)).toContain("匯率已更新：1 TWD = ");
+    expect(String(body(ok).message)).toContain("（匯率日期 2026-10-14）");
+    expect(String(body(ok).message)).toBe(
+      "匯率已更新：1 TWD = 0.0326 USD（匯率日期 2026-10-14）。",
+    );
     expect(
       await env.DB.prepare(
         "SELECT rate_scaled FROM fx_rates WHERE rate_date = '2026-10-14'",
@@ -224,6 +229,7 @@ describe("pricing index", () => {
       });
       expect(status(failed)).toBe(503);
       expect(body(failed).code).toBe("fx_refresh_failed");
+      expect(body(failed).message).toBe("匯率服務沒有回應，請稍後再試。");
     }
 
     const unknown = await handlePricingIndexAction({
@@ -274,6 +280,7 @@ describe("price editor", () => {
     });
     expect(status(result)).toBe(200);
     expect(body(result).ok).toBe(true);
+    expect(body(result).message).toBe("已發布。新價格現在生效。");
     const rule = await getActivePriceRule(
       env.DB,
       "vocal_mix",
@@ -301,6 +308,7 @@ describe("price editor", () => {
     expect(status(result)).toBe(422);
     expect(body(result).code).toBe("invalid_content");
     expect(issueCodes(result)).toContain("unchanged");
+    expect(body(result).message).toBe("沒有變更：這些數值與生效中的價格相同。");
     expect(await versionCount("vocal_mix")).toBe(before);
   });
 
@@ -315,6 +323,9 @@ describe("price editor", () => {
       });
       expect(status(result)).toBe(422);
       expect(issueCodes(result)).toContain("effective_in_past");
+      expect(body(result).message).toBe(
+        "請選擇至少 5 分鐘之後的時間。價格不會回溯生效。",
+      );
     }
     const malformed = await publish("vocal_mix", now, {
       "baseTwd:number": "4700",
@@ -376,8 +387,9 @@ describe("price editor", () => {
       effectiveAt: "2027-01-01T00:00",
     });
     expect(status(scheduled)).toBe(200);
-    expect(String(body(scheduled).message)).toMatch(
-      /^Scheduled for 2027-01-01 00:00/,
+    // Toast dates are Studio display dates (Taipei, 12-hour).
+    expect(String(body(scheduled).message)).toBe(
+      "已排程於 2027/01/01 上午 12:00 生效。",
     );
     let data = await loadPriceEditor(env.DB, "edit_transition", day1);
     expect(data.service.active?.id).toBe("edit-2026-08-10");
@@ -394,8 +406,8 @@ describe("price editor", () => {
       effectiveAt: "2027-01-01T00:00",
     });
     expect(status(replaced)).toBe(200);
-    expect(String(body(replaced).message)).toContain(
-      "replaces the earlier change",
+    expect(String(body(replaced).message)).toBe(
+      "已排程於 2027/01/01 上午 12:00 生效（替換先前的變更）。",
     );
     data = await loadPriceEditor(env.DB, "edit_transition", day2);
     const second = data.service.next?.id as string;
@@ -425,6 +437,9 @@ describe("price editor", () => {
       now: day3,
     });
     expect(status(cancelled)).toBe(200);
+    expect(body(cancelled).message).toBe(
+      "已取消 2027/01/01 上午 12:00 的變更。",
+    );
     expect(await versionCount("edit_transition")).toBe(before + 1);
     const cancelId = body(cancelled).versionId as string;
     expect(await metadata(cancelId)).toMatchObject({
@@ -471,6 +486,7 @@ describe("price editor", () => {
     });
     expect(status(refused)).toBe(409);
     expect(body(refused).code).toBe("invalid_state");
+    expect(body(refused).message).toBe("只有已排程的變更可以取消。");
   });
 
   it("keeps cancelled changes cancelled, whatever the cancel order and later publishes", async () => {
@@ -609,6 +625,9 @@ describe("price editor", () => {
     });
     expect(status(staleBase)).toBe(409);
     expect(body(staleBase).code).toBe("stale_revision");
+    expect(body(staleBase).message).toBe(
+      "開啟這個頁面後，生效中的價格已有變動（可能是已排程的變更已經生效）。請重新載入後再檢查。",
+    );
 
     const staleCount = await publish("simple_transition", now, {
       "baseTwd:number": "1100",
@@ -616,6 +635,9 @@ describe("price editor", () => {
     });
     expect(status(staleCount)).toBe(409);
     expect(body(staleCount).code).toBe("stale_revision");
+    expect(body(staleCount).message).toBe(
+      "開啟這個頁面後，價格紀錄已有變動。請重新載入後再檢查。",
+    );
 
     const cancelForm = new FormData();
     cancelForm.append("versionId", "simple-2026-08-10");
@@ -644,7 +666,11 @@ describe("price editor", () => {
       severity: string;
     }>;
     expect(warnings).toContainEqual(
-      expect.objectContaining({ code: "unchanged", severity: "warning" }),
+      expect.objectContaining({
+        code: "unchanged",
+        severity: "warning",
+        message: "這些數值與屆時生效的價格相同。",
+      }),
     );
     const data = await loadPriceEditor(env.DB, "simple_transition", now);
     expect(data.service.next?.baseTwd).toBe(1000);
@@ -676,9 +702,7 @@ describe("price editor", () => {
     });
     expect(status(result)).toBe(409);
     expect(body(result).code).toBe("invalid_state");
-    expect(String(body(result).message)).toBe(
-      "There is no price to base this version on.",
-    );
+    expect(String(body(result).message)).toBe("沒有可作為這個版本基準的價格。");
     expect(await versionCount("simple_transition")).toBe(before);
   });
 
