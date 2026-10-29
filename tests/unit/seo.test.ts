@@ -55,24 +55,24 @@ describe("seo url helpers", () => {
 
   it("matches <html lang> and the negotiation fallback", () => {
     expect(HREFLANG).toEqual({ zh: "zh-Hant", en: "en" });
-    expect(X_DEFAULT_LOCALE).toBe("en");
+    expect(X_DEFAULT_LOCALE).toBe("zh");
   });
 
-  it("lists zh-Hant, en and x-default (→ en) for a two-locale page", () => {
+  it("lists zh-Hant, en and x-default (→ zh) for a two-locale page", () => {
     expect(localeAlternates(PROD, "/zh/works/a", ["zh", "en"])).toEqual([
       { hrefLang: "zh-Hant", href: `${PROD}/zh/works/a` },
       { hrefLang: "en", href: `${PROD}/en/works/a` },
-      { hrefLang: "x-default", href: `${PROD}/en/works/a` },
+      { hrefLang: "x-default", href: `${PROD}/zh/works/a` },
     ]);
     expect(localeAlternates(PROD, "/en/works/a/", ["en", "zh"])).toEqual([
       { hrefLang: "zh-Hant", href: `${PROD}/zh/works/a` },
       { hrefLang: "en", href: `${PROD}/en/works/a` },
-      { hrefLang: "x-default", href: `${PROD}/en/works/a` },
+      { hrefLang: "x-default", href: `${PROD}/zh/works/a` },
     ]);
     expect(localeAlternates(PROD, "/en", ["zh", "en"])).toEqual([
       { hrefLang: "zh-Hant", href: `${PROD}/zh` },
       { hrefLang: "en", href: `${PROD}/en` },
-      { hrefLang: "x-default", href: `${PROD}/en` },
+      { hrefLang: "x-default", href: `${PROD}/zh` },
     ]);
   });
 
@@ -80,7 +80,7 @@ describe("seo url helpers", () => {
     expect(localeAlternates(PROD, "/en/Works/%61", ["zh", "en"])).toEqual([
       { hrefLang: "zh-Hant", href: `${PROD}/zh/works/a` },
       { hrefLang: "en", href: `${PROD}/en/works/a` },
-      { hrefLang: "x-default", href: `${PROD}/en/works/a` },
+      { hrefLang: "x-default", href: `${PROD}/zh/works/a` },
     ]);
   });
 
@@ -137,13 +137,13 @@ describe("sitemap.xml", () => {
         "    <loc>https://kamelkyp.com/zh</loc>",
         '    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://kamelkyp.com/zh"/>',
         '    <xhtml:link rel="alternate" hreflang="en" href="https://kamelkyp.com/en"/>',
-        '    <xhtml:link rel="alternate" hreflang="x-default" href="https://kamelkyp.com/en"/>',
+        '    <xhtml:link rel="alternate" hreflang="x-default" href="https://kamelkyp.com/zh"/>',
         "  </url>",
         "  <url>",
         "    <loc>https://kamelkyp.com/en</loc>",
         '    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://kamelkyp.com/zh"/>',
         '    <xhtml:link rel="alternate" hreflang="en" href="https://kamelkyp.com/en"/>',
-        '    <xhtml:link rel="alternate" hreflang="x-default" href="https://kamelkyp.com/en"/>',
+        '    <xhtml:link rel="alternate" hreflang="x-default" href="https://kamelkyp.com/zh"/>',
         "  </url>",
         "  <url>",
         "    <loc>https://kamelkyp.com/zh/works/a</loc>",

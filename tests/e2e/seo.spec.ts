@@ -108,7 +108,7 @@ test("sitemap.xml lists published, listed public pages in their locales", async 
     `<xhtml:link rel="alternate" hreflang="en" href="${origin}/en/works/fixture-signal-map"/>`,
   );
   expect(zhEntry).toContain(
-    `<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/en/works/fixture-signal-map"/>`,
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/zh/works/fixture-signal-map"/>`,
   );
 });
 
@@ -118,6 +118,7 @@ test("a bilingual project carries canonical, hreflang, og:url and its own image"
 }) => {
   const origin = await siteOrigin(request);
   const url = `${origin}/en/works/fixture-signal-map`;
+  const zhUrl = `${origin}/zh/works/fixture-signal-map`;
   await page.goto("/en/works/fixture-signal-map");
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -126,13 +127,13 @@ test("a bilingual project carries canonical, hreflang, og:url and its own image"
   );
   await expect(
     page.locator('link[rel="alternate"][hreflang="zh-Hant"]'),
-  ).toHaveAttribute("href", `${origin}/zh/works/fixture-signal-map`);
+  ).toHaveAttribute("href", zhUrl);
   await expect(
     page.locator('link[rel="alternate"][hreflang="en"]'),
   ).toHaveAttribute("href", url);
   await expect(
     page.locator('link[rel="alternate"][hreflang="x-default"]'),
-  ).toHaveAttribute("href", url);
+  ).toHaveAttribute("href", zhUrl);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     "content",
     url,

@@ -189,7 +189,7 @@ describe("public meta: canonical, hreflang, sharing and icons (WP4)", () => {
         tagName: "link",
         rel: "alternate",
         hrefLang: "x-default",
-        href: `${ORIGIN}/en/works/a`,
+        href: `${ORIGIN}/zh/works/a`,
       },
     ]);
     expect(
@@ -414,10 +414,11 @@ describe("public meta: canonical, hreflang, sharing and icons (WP4)", () => {
     const url = `${ORIGIN}/en/works/fixture-signal-map`;
     expect(links(tags, "canonical")[0]?.href).toBe(url);
     expect(find(tags, "property", "og:url")?.content).toBe(url);
+    const zhUrl = `${ORIGIN}/zh/works/fixture-signal-map`;
     expect(links(tags, "alternate").map((link) => link.href)).toEqual([
-      `${ORIGIN}/zh/works/fixture-signal-map`,
+      zhUrl,
       url,
-      url,
+      zhUrl,
     ]);
   });
 

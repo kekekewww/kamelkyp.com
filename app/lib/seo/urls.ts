@@ -16,7 +16,7 @@ export interface PublicSeoContext {
 export const HREFLANG: Record<Locale, string> = { zh: "zh-Hant", en: "en" };
 
 /** Equal to the `/` negotiation fallback (locale-cookie.server.ts). */
-export const X_DEFAULT_LOCALE: Locale = "en";
+export const X_DEFAULT_LOCALE: Locale = "zh";
 
 /**
  * The one spelling of a public path. React Router matches segments

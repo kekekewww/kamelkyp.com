@@ -149,7 +149,7 @@ test("publish, unlist and unpublish drive the sitemap and the page head", async 
   );
   await expect(
     page.locator('link[rel="alternate"][hreflang="x-default"]'),
-  ).toHaveAttribute("href", enUrl);
+  ).toHaveAttribute("href", zhUrl);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
   // 2. Unlist and publish: out of the sitemap, noindex, no canonical.
