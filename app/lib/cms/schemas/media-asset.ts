@@ -14,6 +14,16 @@ export const MEDIA_KINDS = [
 ] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
+/** Studio names of the kinds (badges, filters, messages), in MEDIA_KINDS order. */
+export const MEDIA_KIND_LABELS: Readonly<Record<MediaKind, string>> = {
+  image: "圖片",
+  audio: "音訊",
+  video: "影片",
+  document: "文件",
+  embed: "嵌入內容",
+  link: "連結",
+};
+
 const MEDIA_PROVIDERS = [
   "r2",
   "youtube",

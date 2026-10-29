@@ -199,12 +199,12 @@ export function RowMenu({
                 href={item.href}
                 target={item.newTab ? "_blank" : undefined}
                 rel={item.newTab ? "noopener" : undefined}
+                aria-label={
+                  item.newTab ? `${item.label}（在新分頁開啟）` : undefined
+                }
                 onClick={() => close(false)}
               >
                 {item.label}
-                {item.newTab ? (
-                  <span className="visually-hidden">（在新分頁開啟）</span>
-                ) : null}
               </a>
             ) : (
               <button

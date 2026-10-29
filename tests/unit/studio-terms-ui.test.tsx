@@ -132,7 +132,7 @@ describe("TermsIndex", () => {
     expect(html).toContain('href="/studio/services/terms/common/zh"');
     expect(html).toContain('href="/studio/services/terms/privacy/en"');
     expect(html).toContain(
-      '<span class="visually-hidden">通用委託條款（中文）：</span>',
+      'aria-label="通用委託條款（中文）：v1 · 2026/10/13 下午 6:02 起生效，草稿 · 編輯於 2026/10/13 下午 2:02"',
     );
     expect(html).toContain("法律文件");
     expect(html).toContain('<th scope="col">文件</th>');
@@ -222,7 +222,8 @@ describe("TermEditor", () => {
     expect(html).toContain("已上線 v1");
     expect(html).toContain("切換到英文版");
     expect(html).toContain('href="/studio/services/terms/common/en"');
-    expect(html).toContain("第 1 條");
+    expect(html).toContain("將第 1 條上移");
+    expect(html).not.toMatch(/第 \d+ 條條文/);
     expect(html).toContain("新增條文");
     // Expected outline with topics.
     expect(html).toContain("應有的條文");
@@ -232,8 +233,9 @@ describe("TermEditor", () => {
     // History with the LIVE marker.
     expect(html).toContain("歷史紀錄");
     expect(html).toMatch(/v1[\s\S]*已上線/);
-    expect(html).toContain(
-      '以此版本為起點<span class="visually-hidden">（v1）</span>',
+    expect(html).toMatch(/發布於 [^<]+ · 共 1 條</);
+    expect(html).toMatch(
+      /aria-label="以此版本為起點（v1）"[^>]*>以此版本為起點<\/button>/,
     );
   });
 

@@ -534,7 +534,7 @@ describe("asset detail view", () => {
     expect(html).toContain(`value="${coverUrl}"`);
     expect(html).toContain("替代文字");
     expect(html).toContain("圖說");
-    expect(html).toContain("出處");
+    expect(html).toContain("署名");
     expect(html).toContain("例如：攝影：Kamel。");
     expect(html).toContain("用於在媒體庫中搜尋，不會公開顯示。");
     for (const name of [
@@ -547,6 +547,23 @@ describe("asset detail view", () => {
       "credit",
     ]) {
       expect(html).toContain(`name="${name}"`);
+    }
+  });
+
+  it("names the provider of a registered URL in Chinese, not by its code", () => {
+    for (const [provider, label] of [
+      ["direct", "外部 · 檔案 URL"],
+      ["google_drive", "外部 · Google Drive"],
+      ["external_link", "外部 · 連結"],
+    ] as const) {
+      const html = renderRoute(
+        <MediaDetailView
+          data={detailData({
+            asset: asset({ source: "external", provider }),
+          })}
+        />,
+      );
+      expect(html).toContain(`<dt>來源</dt><dd>${label}</dd>`);
     }
   });
 
@@ -672,7 +689,7 @@ describe("music list view", () => {
     expect(html).toContain("Signal Garden");
     expect(html).toContain(">Showreel<");
     expect(html).toContain(">精選<");
-    expect(html).toContain("Kamel · Mixing · 2025 · 03:15");
+    expect(html).toContain("Kamel · 混音 · 2025 · 03:15");
     expect(html).toContain("調整順序：訊號花園，第 1 個，共 2 個");
   });
 

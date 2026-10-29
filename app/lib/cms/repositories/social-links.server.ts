@@ -10,7 +10,7 @@
  */
 import { CmsError } from "../db/errors";
 import { formDataToObject, readString } from "../forms";
-import { parseLocalizedText } from "../localized";
+import { LOCALE_NAME, parseLocalizedText } from "../localized";
 import { FOOTER_SYSTEM_GROUPS } from "../public/footer";
 import {
   SOCIAL_PLATFORMS,
@@ -114,8 +114,6 @@ function urlProblem(platform: string, url: string): string | null {
   }
   return null;
 }
-
-const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
 
 /** Save rules as Studio issues (every one blocks the save). */
 export function socialLinkIssues(input: SocialLinkDraft): ValidationIssue[] {

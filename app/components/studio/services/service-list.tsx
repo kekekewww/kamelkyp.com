@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useMemo } from "react";
 import { Link, useFetcher, useNavigate } from "react-router";
+import { studioLabel } from "../../../lib/cms/localized";
 import type {
   ServiceStatusFilter,
   StudioServiceRow,
@@ -36,8 +37,8 @@ type Filters = {
 
 function termLabel(term: Term) {
   return term.label.zh === term.label.en
-    ? term.label.en
-    : `${term.label.en} · ${term.label.zh}`;
+    ? term.label.zh
+    : `${term.label.zh} · ${term.label.en}`;
 }
 
 function flagsOf(row: StudioServiceRow): Flag[] {
@@ -60,7 +61,7 @@ type Submit = (fields: Record<string, string>) => void;
 
 function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
   const linked = Boolean(row.commissionServiceId);
-  const name = row.name.en || row.name.zh || "服務";
+  const name = studioLabel(row.name, "服務");
   const act = (intent: string) => () => submit({ intent, id: row.id });
   return (
     <details
@@ -100,7 +101,7 @@ function RowMenu({ row, submit }: { row: StudioServiceRow; submit: Submit }) {
               className="studio-rowmenu__item"
               onClick={act("duplicate")}
             >
-              複製
+              建立副本
             </button>
             <button
               type="button"
@@ -197,7 +198,7 @@ function GroupBlock({
   const labelOf = useCallback(
     (id: string) => {
       const row = byId.get(id);
-      return row?.name.en || row?.name.zh || "服務";
+      return studioLabel(row?.name, "服務");
     },
     [byId],
   );

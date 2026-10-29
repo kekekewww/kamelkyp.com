@@ -92,7 +92,7 @@ export function PriceHistoryTable({
             <th scope="col">狀態</th>
             <th scope="col">生效時間（台北時間）</th>
             <th scope="col">{PRICE_FIELD_LABELS.baseTwd}</th>
-            <th scope="col">第 6 首起每首</th>
+            <th scope="col">{PRICE_FIELD_LABELS.perSongAfterFiveTwd}</th>
             <th scope="col">{PRICE_FIELD_LABELS.studentDiscountBps}</th>
             <th scope="col">{PRICE_FIELD_LABELS.rushBps}</th>
             <th scope="col">{PRICE_FIELD_LABELS.consultationBps}</th>
@@ -143,10 +143,14 @@ export function PriceHistoryTable({
                           compact
                           pending={pendingCancel === version.id}
                           pendingLabel="取消中…"
+                          aria-label={
+                            pendingCancel === version.id
+                              ? undefined
+                              : `取消排程（${when}）`
+                          }
                           onClick={(event) => onCancelClick?.(event, version)}
                         >
                           取消排程
-                          <span className="visually-hidden">{`（${when}）`}</span>
                         </IntentButton>
                       </StudioForm>
                     </div>

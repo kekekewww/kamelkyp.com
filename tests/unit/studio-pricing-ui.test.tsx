@@ -143,8 +143,8 @@ describe("PricingIndex", () => {
     expect(html).toContain("<title>價格 — KAMEL STUDIO</title>");
     expect(html).toContain("NT$8,000");
     expect(html).toContain("NT$4,000");
-    expect(html).toContain("NT$1,000，第 6 首起每首 NT$200");
-    expect(html).toContain("NT$4,000，第 6 首起每首 NT$800");
+    expect(html).toContain("NT$1,000，第 6 首起每首價格 NT$200");
+    expect(html).toContain("NT$4,000，第 6 首起每首價格 NT$800");
     expect(html).toContain("學生優惠 30% · 急件 50% · 素材整理 5%");
     expect(html).toContain("諮詢 50%");
     expect(html).toContain("2026/08/10 上午 8:00（台北時間）起生效");
@@ -278,8 +278,8 @@ describe("PriceVersionEditor", () => {
     expect(html).toContain(
       '替換…<span class="visually-hidden"> 2099/01/01 上午 12:00 的變更</span>',
     );
-    expect(html).toContain(
-      '取消排程<span class="visually-hidden">（2099/01/01 上午 12:00）</span>',
+    expect(html).toMatch(
+      /aria-label="取消排程（2099\/01\/01 上午 12:00）"[^>]*>取消排程<\/button>/,
     );
     expect(html).toContain('value="cancel-scheduled"');
     expect(html).toMatch(/name="versionId"[^>]*value="v-scheduled"/);

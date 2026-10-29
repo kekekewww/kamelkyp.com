@@ -117,7 +117,7 @@ export function TermMultiSelect({
         adding ? (
           <fieldset className="studio-terms__add" aria-labelledby={`${id}-add`}>
             <span className="studio-section-label" id={`${id}-add`}>
-              {addLabel ?? "新增項目"}
+              {addLabel ?? "新增分類或標籤"}
             </span>
             {/* No `name`: these never submit with the surrounding editor form. */}
             <input
@@ -176,7 +176,7 @@ export function TermMultiSelect({
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => setAdding(true)}
           >
-            {addLabel ?? "新增項目"}
+            {addLabel ?? "新增分類或標籤"}
           </button>
         )
       ) : null}

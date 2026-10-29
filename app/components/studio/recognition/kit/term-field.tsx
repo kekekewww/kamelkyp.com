@@ -5,6 +5,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { useFetcher } from "react-router";
+import { studioLabel } from "../../../../lib/cms/localized";
 import type { Term } from "../../../../lib/cms/schemas/taxonomy";
 import { Select, useStudioSession, useToast } from "../../ui";
 
@@ -68,7 +69,7 @@ export function TermField({
     setValue(result.term.id);
     setAdding(false);
     setDraft({ zh: "", en: "" });
-    toast.show({ message: `已新增「${result.term.label.en}」` });
+    toast.show({ message: `已新增「${studioLabel(result.term.label, "")}」` });
     window.setTimeout(() => onChange?.(), 0);
   }, [fetcher.state, fetcher.data, toast, onChange]);
 

@@ -12,6 +12,7 @@ import {
   useRevalidator,
   useSearchParams,
 } from "react-router";
+import { studioLabel } from "../../../lib/cms/localized";
 import {
   formatBytes,
   formatDuration,
@@ -22,6 +23,7 @@ import type {
   MediaLibraryData,
 } from "../../../lib/cms/repositories/media-library.server";
 import type { MediaKind } from "../../../lib/cms/schemas/media-asset";
+import { MEDIA_KIND_LABELS } from "../../../lib/cms/schemas/media-asset";
 import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { EmptyState } from "../ui/list";
@@ -32,20 +34,11 @@ import { useFetcherSettled } from "../ui/use-fetcher-settled";
 import { CopyUrlButton } from "./copy-url";
 import { MediaUploader } from "./uploader";
 
-const KIND_LABEL: Record<MediaKind, string> = {
-  image: "圖片",
-  audio: "音訊",
-  video: "影片",
-  document: "文件",
-  embed: "嵌入內容",
-  link: "連結",
-};
-
 const KIND_OPTIONS: Array<{ value: MediaKind | ""; label: string }> = [
   { value: "", label: "所有類型" },
-  ...(Object.keys(KIND_LABEL) as MediaKind[]).map((kind) => ({
+  ...(Object.keys(MEDIA_KIND_LABELS) as MediaKind[]).map((kind) => ({
     value: kind,
-    label: KIND_LABEL[kind],
+    label: MEDIA_KIND_LABELS[kind],
   })),
 ];
 
@@ -66,7 +59,7 @@ function isTyping(target: EventTarget | null) {
 }
 
 function assetMeta(summary: MediaSummary): string {
-  const parts: string[] = [KIND_LABEL[summary.kind]];
+  const parts: string[] = [MEDIA_KIND_LABELS[summary.kind]];
   const size = formatBytes(summary.sizeBytes);
   if (size) parts.push(size);
   const duration = formatDuration(summary.durationMs);
@@ -367,7 +360,7 @@ function usageLabel(item: LibraryItemView): string {
 
 function Row({ item }: { item: LibraryItemView }) {
   const { summary } = item;
-  const title = summary.title?.en.trim() || summary.title?.zh.trim() || "";
+  const title = studioLabel(summary.title, "");
   const playable =
     Boolean(summary.url) &&
     (summary.kind === "audio" || summary.kind === "video") &&

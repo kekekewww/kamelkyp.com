@@ -5,25 +5,14 @@
  * terms are in effect in that locale. Status is always a word.
  */
 
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { FxStatus } from "../../../lib/cms/repositories/pricing.server";
 import type { Locale } from "../../../lib/cms/types";
 import type { CommissionReadiness } from "../../../lib/commission/availability.server";
-import type { TermDocumentId } from "../../../lib/commission/term-outline";
+import { TERM_DOCUMENT_LABELS } from "../../../lib/commission/term-outline";
 import { ScrollRegion } from "./scroll-region";
 
-/** The public site's zh document titles (`legal-pages.tsx`, `terms.tsx`). */
-const DOCUMENT_LABELS: Record<TermDocumentId, string> = {
-  common: "通用委託條款",
-  privacy: "隱私說明",
-  "full-mix": "服務條款",
-  "vocal-mix": "服務條款",
-  "simple-transition": "服務條款",
-  "edit-transition": "服務條款",
-};
-
 const LOCALES: readonly Locale[] = ["zh", "en"];
-
-const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 const FX_PROBLEM: Record<Exclude<FxStatus["state"], "ok">, string> = {
   stale: "匯率已過期",
@@ -37,7 +26,7 @@ function closedReason(item: CommissionReadiness, locale: Locale): string {
   if (missing.length > 0) {
     reasons.push(
       `缺少條款：${missing
-        .map((id) => `${DOCUMENT_LABELS[id]}（${LOCALE_NAME[locale]}）`)
+        .map((id) => `${TERM_DOCUMENT_LABELS[id]}（${LOCALE_NAME[locale]}）`)
         .join("、")}`,
     );
   }

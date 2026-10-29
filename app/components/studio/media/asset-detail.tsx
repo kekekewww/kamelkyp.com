@@ -15,6 +15,10 @@ import {
 } from "../../../lib/cms/media/summary";
 import { focalClasses } from "../../../lib/cms/media/urls";
 import type { MediaDetailData } from "../../../lib/cms/repositories/media-library.server";
+import {
+  MEDIA_KIND_LABELS,
+  type MediaProvider,
+} from "../../../lib/cms/schemas/media-asset";
 import type { ActionResult } from "../../../lib/cms/studio/responses";
 import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
@@ -33,16 +37,17 @@ import { LeaveGuard } from "./leave-guard";
 import { groupUsages, usageHref, usageTypeLabel } from "./usage";
 
 const FOCAL_STEPS = [0, 0.25, 0.5, 0.75, 1] as const;
-const FORM_ID = "asset-form";
 
-const KIND_LABEL = {
-  image: "圖片",
-  audio: "音訊",
-  video: "影片",
-  document: "文件",
-  embed: "嵌入內容",
-  link: "連結",
-} as const;
+/** Where a registered URL points; the provider codes stay as stored. */
+const PROVIDER_LABEL: Record<MediaProvider, string> = {
+  r2: "已上傳",
+  youtube: "YouTube",
+  google_drive: "Google Drive",
+  github_raw: "GitHub",
+  direct: "檔案 URL",
+  external_link: "連結",
+};
+const FORM_ID = "asset-form";
 
 function quantize(value: number | null): number | null {
   if (value === null) return null;
@@ -220,7 +225,7 @@ function Facts({ data }: { data: MediaDetailData }) {
       <div>
         <dt>類型</dt>
         <dd>
-          {`${KIND_LABEL[asset.kind]}${asset.mimeType ? ` · ${asset.mimeType}` : ""}`}
+          {`${MEDIA_KIND_LABELS[asset.kind]}${asset.mimeType ? ` · ${asset.mimeType}` : ""}`}
         </dd>
       </div>
       {asset.sizeBytes ? (
@@ -248,7 +253,7 @@ function Facts({ data }: { data: MediaDetailData }) {
         <dd>
           {asset.source === "r2"
             ? "已上傳"
-            : `外部 · ${asset.provider.replace("_", " ")}`}
+            : `外部 · ${PROVIDER_LABEL[asset.provider]}`}
         </dd>
       </div>
       <div>
@@ -370,7 +375,7 @@ function DangerZone({ data }: { data: MediaDetailData }) {
           <ConfirmDialog
             open={confirming}
             tone="danger"
-            title={`要刪除 ${asset.filename} 嗎？`}
+            title={`要刪除「${asset.filename}」嗎？`}
             onClose={() => setConfirming(false)}
             actions={
               <>
@@ -584,7 +589,7 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           />
           <TextInput
             name="credit"
-            label="出處"
+            label="署名"
             hint="例如：攝影：Kamel。"
             defaultValue={asset.credit ?? ""}
             maxLength={200}

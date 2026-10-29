@@ -4,6 +4,7 @@
  * fields named per `app/lib/cms/forms.ts`; the editor owns state and submit.
  */
 import { Link } from "react-router";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { MediaSummary } from "../../../lib/cms/media/summary";
 import {
   type ProjectContent,
@@ -73,8 +74,6 @@ const STORY: Record<StoryKey, { label: string; hint: string }> = {
     hint: "下次會保留或改變的地方。",
   },
 };
-
-const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
 
 /** Inline structural errors from the last failed save. */
 type FieldErrors = (field: string, locale?: "zh" | "en") => string | undefined;

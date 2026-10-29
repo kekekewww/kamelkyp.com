@@ -6,8 +6,9 @@ Status: design, 2026-09-24. Companions: `docs/content-architecture.md` (system, 
 `app/styles/tokens.css`, `docs/design-system.md`, `docs/motion-system.md`.
 
 "The public site is expressive; the Studio is precise." The Studio is a custom React Router surface: same
-tokens, higher density, visible controls, almost no motion, keyboard first. Studio chrome is English; content
-fields are zh + en.
+tokens, higher density, visible controls, almost no motion, keyboard first. The Studio interface is Traditional
+Chinese in Taiwan usage; the glossary and wording rules are in `docs/superpowers/specs/2026-10-29-chinese-first-design.md`.
+the owner's content keeps its zh and en fields.
 
 ---
 

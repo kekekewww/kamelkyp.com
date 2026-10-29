@@ -17,6 +17,20 @@ export const TERM_DOCUMENT_IDS = [
 
 export type TermDocumentId = (typeof TERM_DOCUMENT_IDS)[number];
 
+/**
+ * Studio names of the documents: the public site's zh titles
+ * (`legal-pages.tsx`, `terms.tsx`). A service document is "服務條款"; screens
+ * that list several add the service name.
+ */
+export const TERM_DOCUMENT_LABELS: Record<TermDocumentId, string> = {
+  common: "通用委託條款",
+  privacy: "隱私說明",
+  "full-mix": "服務條款",
+  "vocal-mix": "服務條款",
+  "simple-transition": "服務條款",
+  "edit-transition": "服務條款",
+};
+
 export function isTermDocumentId(value: string): value is TermDocumentId {
   return (TERM_DOCUMENT_IDS as readonly string[]).includes(value);
 }

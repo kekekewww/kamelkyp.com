@@ -90,7 +90,7 @@ function routeLabel(row: WritingListRow): string {
 export function WritingList({ rows, facets, filters, now }: WritingListProps) {
   const actions = useListActions({ editorBase: BASE });
   const categoryLabel = new Map(
-    facets.categories.map((term) => [term.id, term.label.en || term.label.zh]),
+    facets.categories.map((term) => [term.id, studioLabel(term.label, "")]),
   );
   const filtered =
     Boolean(filters.q) ||
@@ -137,7 +137,7 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
                 newTab: true,
               },
               {
-                label: "複製",
+                label: "建立副本",
                 onSelect: () => actions.submit("duplicate", { id: row.id }),
               },
               ...(row.status === "archived"
@@ -204,7 +204,7 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
           defaultValue={filters.categoryTermId ?? ""}
           options={facets.categories.map((term) => ({
             value: term.id,
-            label: term.label.en || term.label.zh,
+            label: studioLabel(term.label, ""),
           }))}
           onChange={submitFilters}
         />

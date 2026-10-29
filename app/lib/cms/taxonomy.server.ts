@@ -13,6 +13,7 @@ import {
 } from "./schemas/taxonomy";
 import { fallbackSlug, isValidSlug, slugify, uniqueSlug } from "./slug";
 import type { LocalizedText } from "./types";
+import { SLUG_INVALID_MESSAGE } from "./validation";
 
 type TermRow = {
   id: string;
@@ -69,8 +70,6 @@ function parseData(vocabulary: Vocabulary, data: object | undefined) {
   return parsed.data;
 }
 
-const SLUG_INVALID = "網址代稱只能使用小寫英文字母、數字和連字號。";
-
 export async function listTerms(
   db: D1Database,
   vocabulary: Vocabulary,
@@ -122,7 +121,7 @@ export async function createTerm(
   const data = parseData(vocabulary, input.data);
   const requested = input.slug?.trim().toLowerCase();
   if (requested && !isValidSlug(requested)) {
-    throw invalid("slug", SLUG_INVALID);
+    throw invalid("slug", SLUG_INVALID_MESSAGE);
   }
   const base = requested || slugify(label.en) || fallbackSlug("term");
   const slug = uniqueSlug(base, await takenSlugs(db, vocabulary, base));
@@ -165,7 +164,7 @@ export async function updateTerm(
   if (input.slug !== undefined && input.slug.trim() !== current.slug) {
     const requested = input.slug.trim().toLowerCase();
     if (!isValidSlug(requested)) {
-      throw invalid("slug", SLUG_INVALID);
+      throw invalid("slug", SLUG_INVALID_MESSAGE);
     }
     const taken = await takenSlugs(db, current.vocabulary, requested);
     if (taken.has(requested)) throw new CmsError("slug_taken");

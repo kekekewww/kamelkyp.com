@@ -655,7 +655,7 @@ describe("term drafts", () => {
     }>;
     const mention = issues.find((issue) => issue.code === "price_mention");
     expect(mention?.message).toBe(
-      "提到 NT$9,000；目前生效的「編輯／剪輯歌曲銜接」價格為服務基價 NT$4,000，第 6 首起每首 NT$800。",
+      "提到 NT$9,000；目前生效的「編輯／剪輯歌曲銜接」價格為服務基價 NT$4,000，第 6 首起每首價格 NT$800。",
     );
   });
 

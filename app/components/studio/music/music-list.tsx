@@ -30,7 +30,7 @@ import { useToast } from "../ui/toast";
 import { useFailureCount, useFetcherSettled } from "../ui/use-fetcher-settled";
 
 function label(text: LocalizedText): string {
-  return text.en.trim() || text.zh.trim();
+  return studioLabel(text, "");
 }
 
 function musicMeta(row: StudioMusicRow): string {
@@ -187,7 +187,7 @@ function RowMenu({ row, submit }: { row: StudioMusicRow; submit: Submit }) {
           ? item("set-showreel", "設為 Showreel")
           : null}
         {row.isShowreel ? item("clear-showreel", "取消 Showreel") : null}
-        {item("duplicate", "複製")}
+        {item("duplicate", "建立副本")}
         {row.status === "archived"
           ? item("restore", "還原為草稿")
           : item("archive", "封存")}

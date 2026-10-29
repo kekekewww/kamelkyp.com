@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import { type FetcherWithComponents, Link, useRevalidator } from "react-router";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import {
   type FooterSystemKey,
   isFooterSystemKey,
@@ -46,11 +47,6 @@ let newLinkCount = 0;
 const newLinkKey = () => {
   newLinkCount += 1;
   return `new:${newLinkCount}`;
-};
-
-const LOCALE_NAME: Readonly<Record<Locale, string>> = {
-  zh: "中文",
-  en: "英文",
 };
 
 export type FooterFailure = {
@@ -224,9 +220,9 @@ function LinkFields({
           name={field("enabled:bool")}
           value="true"
           defaultChecked={link.enabled}
+          aria-label={`顯示（第 ${number} 個連結）`}
         />
         顯示
-        <span className="visually-hidden">{`（第 ${number} 個連結）`}</span>
       </label>
       {link.notes.map((note) => (
         <p className="studio-hint studio-footer__note" key={note}>

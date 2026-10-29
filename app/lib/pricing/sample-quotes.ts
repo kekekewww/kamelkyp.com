@@ -58,6 +58,12 @@ export const PRICE_FIELD_LABELS: Record<keyof PriceValues, string> = {
   sourcePrepBps: "素材整理",
 };
 
+/** A new price equal to the one in effect now (publishing it is refused). */
+export const PRICE_UNCHANGED_NOW = "沒有變更：這些數值與生效中的價格相同。";
+
+/** A scheduled price equal to the one in effect at its start (a warning). */
+export const PRICE_UNCHANGED_SCHEDULED = "這些數值與屆時生效的價格相同。";
+
 export function isAmountField(field: keyof PriceValues): boolean {
   return field === "baseTwd" || field === "perSongAfterFiveTwd";
 }
@@ -262,12 +268,12 @@ export function describeActiveAmounts(
   if (EDITABLE_PRICE_FIELDS[serviceId].includes("perSongAfterFiveTwd")) {
     return {
       amounts: [values.baseTwd, values.perSongAfterFiveTwd],
-      text: `目前生效的「${serviceName}」價格為服務基價 ${formatTwd(values.baseTwd)}，第 6 首起每首 ${formatTwd(values.perSongAfterFiveTwd)}`,
+      text: `目前生效的「${serviceName}」價格為${PRICE_FIELD_LABELS.baseTwd} ${formatTwd(values.baseTwd)}，${PRICE_FIELD_LABELS.perSongAfterFiveTwd} ${formatTwd(values.perSongAfterFiveTwd)}`,
     };
   }
   return {
     amounts: [values.baseTwd],
-    text: `目前生效的「${serviceName}」服務基價為 ${formatTwd(values.baseTwd)}`,
+    text: `目前生效的「${serviceName}」${PRICE_FIELD_LABELS.baseTwd}為 ${formatTwd(values.baseTwd)}`,
   };
 }
 

@@ -12,7 +12,8 @@ export const STUDIO_TIME_ZONE = "Asia/Taipei";
 const OFFSET_MS = 8 * 60 * 60 * 1000;
 const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 
-const pad = (value: number) => String(value).padStart(2, "0");
+/** Two-digit zero padding for date and time parts (also studio-display). */
+export const pad2 = (value: number) => String(value).padStart(2, "0");
 
 /** The Taipei wall-clock parts of an instant; null for an unparsable value. */
 export function taipeiParts(iso: string) {
@@ -60,7 +61,7 @@ export function taipeiLocalToIso(value: string): string | null {
 export function isoToTaipeiLocal(iso: string): string {
   const parts = taipeiParts(iso);
   if (!parts) return "";
-  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`;
+  return `${parts.year}-${pad2(parts.month)}-${pad2(parts.day)}T${pad2(parts.hour)}:${pad2(parts.minute)}`;
 }
 
 /** UTC ISO → `YYYY-MM-DD HH:mm` (Taipei); the input itself when unparsable. */
@@ -73,5 +74,5 @@ export function formatTaipei(iso: string): string {
 export function taipeiDate(iso: string): string {
   const parts = taipeiParts(iso);
   if (!parts) return iso.slice(0, 10);
-  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`;
+  return `${parts.year}-${pad2(parts.month)}-${pad2(parts.day)}`;
 }

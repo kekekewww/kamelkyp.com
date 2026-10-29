@@ -406,7 +406,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <ListEditor
               name="requirements"
-              label="客戶需提供的資料"
+              label="需要準備"
               items={content.requirements}
               create={() => ({ zh: "", en: "" })}
               addLabel="新增資料"

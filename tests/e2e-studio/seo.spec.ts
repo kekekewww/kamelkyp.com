@@ -12,7 +12,7 @@ import { expect, openStudio, STUDIO_E2E_ORIGIN, test } from "./harness";
 
 const token = `${Date.now().toString(36)}`;
 const LISTED_HINT =
-  "Unlisted projects stay reachable by their URL but are left out of /works, the homepage and the sitemap, and ask search engines not to index them. Takes effect when you publish.";
+  "不公開列出的作品仍可透過 URL 開啟，但不會出現在 /works、主頁與網站地圖，並要求搜尋引擎不要收錄。發布後生效。";
 
 /** The project this run created, removed by `afterEach`. */
 let created: { id: string; slug: string } | null = null;
@@ -30,14 +30,14 @@ async function createProject(page: Page, en: string, zh: string) {
       timeout: 500,
     });
   }).toPass();
-  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.getByRole("button", { name: "建立草稿" }).click();
   await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
   created = {
     id: new URL(page.url()).pathname.split("/").pop() ?? "",
     slug: await page.locator('input[name="slug"]').inputValue(),
   };
   await expect(page.locator(".studio-topbar .studio-save-state")).toHaveText(
-    /SAVED|NO CHANGES/,
+    /已儲存|沒有變更/,
   );
 }
 
@@ -93,20 +93,20 @@ async function openSection(page: Page, id: string) {
   await expect(section).toHaveAttribute("open", "");
 }
 
-/** Sets "Show in lists", saves and publishes from the editor (desktop). */
+/** Sets "顯示在清單中", saves and publishes from the editor (desktop). */
 async function publishListed(page: Page, editor: string, listed: boolean) {
   await openStudio(page, editor);
   await openSection(page, "publication");
-  const checkbox = page.getByLabel("Show in lists");
+  const checkbox = page.getByLabel("顯示在清單中");
   await expect(checkbox).toBeChecked({ checked: !listed });
   await expect(
     page.locator(".studio-check", { has: checkbox }).locator(".studio-hint"),
   ).toHaveText(LISTED_HINT);
   await checkbox.setChecked(listed);
   await page.keyboard.press("ControlOrMeta+s");
-  await expect(saveState(page)).toHaveText(/SAVED [上下]午 \d{1,2}:\d\d/);
+  await expect(saveState(page)).toHaveText(/已儲存 [上下]午 \d{1,2}:\d\d/);
   await page.locator('header button[value="publish"]').click();
-  await expect(saveState(page)).toHaveText(/SAVED|NO CHANGES/);
+  await expect(saveState(page)).toHaveText(/已儲存|沒有變更/);
 }
 
 test("publish, unlist and unpublish drive the sitemap and the page head", async ({
@@ -133,9 +133,9 @@ test("publish, unlist and unpublish drive the sitemap and the page head", async 
     .locator('textarea[name="shortDescription.en"]')
     .fill("Search summary");
   await page.keyboard.press("ControlOrMeta+s");
-  await expect(saveState(page)).toHaveText(/SAVED [上下]午 \d{1,2}:\d\d/);
+  await expect(saveState(page)).toHaveText(/已儲存 [上下]午 \d{1,2}:\d\d/);
   await page.locator('header button[value="publish"]').click();
-  await expect(badge(page)).toHaveText("Published");
+  await expect(badge(page)).toHaveText("已發布");
 
   const listed = await sitemap(request);
   expect(listed).toContain(`<loc>${enUrl}</loc>`);
@@ -165,7 +165,7 @@ test("publish, unlist and unpublish drive the sitemap and the page head", async 
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 
   // 3. List it again (so unpublishing has an entry to remove), then
-  // unpublish from the editor's "More" panel (phone layout): gone and 404.
+  // unpublish from the editor's 更多 panel (phone layout): gone and 404.
   await publishListed(page, editor, true);
   await expect(async () => {
     expect(await sitemap(request)).toContain(`<loc>${enUrl}</loc>`);
@@ -174,11 +174,11 @@ test("publish, unlist and unpublish drive the sitemap and the page head", async 
 
   await page.setViewportSize({ width: 390, height: 844 });
   await openStudio(page, editor);
-  await expect(badge(page)).toHaveText("Published");
+  await expect(badge(page)).toHaveText("已發布");
   const bar = page.locator(".projects-editor__mobilebar");
-  await bar.locator("summary", { hasText: "More" }).click();
+  await bar.locator("summary", { hasText: "更多" }).click();
   await bar.locator('button[value="unpublish"]').click();
-  await expect(badge(page)).toHaveText("Draft");
+  await expect(badge(page)).toHaveText("草稿");
   expect(await sitemap(request)).not.toContain(slug);
   expect((await request.get(`/en/works/${slug}`)).status()).toBe(404);
 

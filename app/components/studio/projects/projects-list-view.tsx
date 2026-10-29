@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { studioLabel } from "../../../lib/cms/localized";
 import { studioRelative } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import {
@@ -52,7 +53,7 @@ function rowMeta(
   const parts: string[] = [];
   if (row.year) parts.push(String(row.year));
   const primary = row.primaryCategoryId
-    ? labels[row.primaryCategoryId]?.en
+    ? studioLabel(labels[row.primaryCategoryId], "")
     : null;
   if (primary) {
     const others = row.categoryIds.filter(
@@ -408,7 +409,7 @@ function ProjectRows({
                     onRowAction({ intent: "duplicate", id: row.id })
                   }
                 >
-                  複製
+                  建立副本
                 </button>
                 {row.status !== "archived" ? (
                   <button
@@ -512,7 +513,7 @@ function TypeFilters({ data }: { data: ProjectsListData }) {
           defaultValue={query.categoryId ?? ""}
           options={data.facets.categories.map((term) => ({
             value: term.id,
-            label: term.label.en,
+            label: studioLabel(term.label, ""),
           }))}
           onChange={submitOnChange}
         />

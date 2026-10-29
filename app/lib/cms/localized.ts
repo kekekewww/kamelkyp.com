@@ -7,6 +7,12 @@ import type { Locale, LocalizedText } from "./types";
 
 export const LOCALES: readonly Locale[] = ["zh", "en"];
 
+/** The Studio's names for the two locales (field markers, tabs, messages). */
+export const LOCALE_NAME: Readonly<Record<Locale, string>> = {
+  zh: "中文",
+  en: "英文",
+};
+
 export function emptyText(): LocalizedText {
   return { zh: "", en: "" };
 }

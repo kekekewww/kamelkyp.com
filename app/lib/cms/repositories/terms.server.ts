@@ -19,6 +19,7 @@ import {
   isTermDocumentId,
   type OutlineItem,
   TERM_DOCUMENT_IDS,
+  TERM_DOCUMENT_LABELS,
   TERM_DOCUMENT_SERVICE,
   TERM_OUTLINE,
   type TermDocumentId,
@@ -36,10 +37,11 @@ import type { ServiceId } from "../../services/service-id";
 import { findBrandViolations } from "../brand-guard.server";
 import { CmsError, isCmsError } from "../db/errors";
 import { readExpectedRevision, readString } from "../forms";
-import { parseLocalizedText, studioLabel } from "../localized";
+import { LOCALE_NAME, parseLocalizedText, studioLabel } from "../localized";
 import {
   type ClauseDiff,
   diffClauses,
+  LEGAL_REVIEW_MESSAGE,
   NOTHING_TO_PUBLISH,
   parseDraftClauses,
   readDraftClauseRows,
@@ -165,7 +167,7 @@ export function termDocumentInfo(
       id,
       kind: "common",
       serviceId: null,
-      label: "通用委託條款",
+      label: TERM_DOCUMENT_LABELS.common,
       publicPath: "/terms",
     };
   }
@@ -174,7 +176,7 @@ export function termDocumentInfo(
       id,
       kind: "privacy",
       serviceId: null,
-      label: "隱私說明",
+      label: TERM_DOCUMENT_LABELS.privacy,
       publicPath: "/privacy",
     };
   }
@@ -184,7 +186,7 @@ export function termDocumentInfo(
     id,
     kind: "service",
     serviceId,
-    label: `服務條款 · ${name}`,
+    label: `${TERM_DOCUMENT_LABELS[id]} · ${name}`,
     publicPath: "/terms",
   };
 }
@@ -704,10 +706,6 @@ function blockedMessage(count: number): string {
 
 const BRAND_REVIEW_MESSAGE =
   "已儲存，但尚未發布：文字含有個人姓名的寫法。請先檢查警告，再發布一次。";
-
-const LEGAL_REVIEW_MESSAGE = "請確認此版本已由合格的法律專業人士審閱。";
-
-const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 export async function handleTermEditorAction({
   db,

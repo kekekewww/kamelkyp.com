@@ -130,10 +130,10 @@ function OrderedItems({
               <button
                 type="button"
                 className="studio-btn studio-btn--ghost studio-btn--compact"
+                aria-label={`移除「${item.label}」`}
                 onClick={() => submit({ intent: "unfeature", type, id })}
               >
                 移除
-                <span className="visually-hidden">{`「${item.label}」`}</span>
               </button>
             </li>
           );

@@ -2,6 +2,7 @@
  * Usage references in Studio words (client-safe): where an asset is used,
  * which field, and the link to fix it (content-architecture §4.7).
  */
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { MediaUsage } from "../../../lib/cms/schemas/media-asset";
 
 const TYPE_LABEL: Record<MediaUsage["entityType"], string> = {
@@ -32,8 +33,6 @@ const FIELD_LABEL: Record<string, string> = {
   defaultSocialImageId: "預設社群分享圖片",
 };
 
-const LOCALE_NAME: Record<string, string> = { zh: "中文", en: "英文" };
-
 export function usageTypeLabel(usage: Pick<MediaUsage, "entityType">): string {
   return TYPE_LABEL[usage.entityType] ?? "項目";
 }
@@ -42,8 +41,10 @@ export function usageTypeLabel(usage: Pick<MediaUsage, "entityType">): string {
 export function usageFieldLabel(field: string): string {
   const known = FIELD_LABEL[field];
   if (known) return known;
-  const block = /^(body|content)\.(zh|en)$/.exec(field);
-  if (block) return `內容區塊（${LOCALE_NAME[block[2] ?? ""] ?? block[2]}）`;
+  const locale = /^(?:body|content)\.(zh|en)$/.exec(field)?.[1];
+  if (locale === "zh" || locale === "en") {
+    return `內容區塊（${LOCALE_NAME[locale]}）`;
+  }
   return field;
 }
 

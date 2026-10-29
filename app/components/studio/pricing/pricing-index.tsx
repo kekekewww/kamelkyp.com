@@ -44,7 +44,7 @@ export function priceFigure(
     "perSongAfterFiveTwd",
   );
   return perSong
-    ? `${formatTwd(values.baseTwd)}，第 6 首起每首 ${formatTwd(values.perSongAfterFiveTwd)}`
+    ? `${formatTwd(values.baseTwd)}，${PRICE_FIELD_LABELS.perSongAfterFiveTwd} ${formatTwd(values.perSongAfterFiveTwd)}`
     : formatTwd(values.baseTwd);
 }
 

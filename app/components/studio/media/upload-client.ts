@@ -31,7 +31,7 @@ const KIND_NOUN: Record<UploadKind, string> = {
   image: "圖片",
   audio: "音訊",
   video: "影片",
-  document: "PDF 文件",
+  document: "文件（PDF）",
 };
 
 const ALLOWED_SUMMARY =

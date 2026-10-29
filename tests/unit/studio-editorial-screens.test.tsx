@@ -136,7 +136,8 @@ describe("recognition list", () => {
     expect(html).toContain('href="/studio/recognition/new"');
     expect(html).toContain('name="year"');
     expect(html).toContain('name="type"');
-    expect(html).toContain("Award");
+    // Taxonomy terms read zh first, en as the fallback (studioLabel).
+    expect(html).toMatch(/<option value="[^"]*">獎項<\/option>/);
     expect(html).toContain("3 小時前");
     expect(html).toContain('aria-label="「活動 a」的操作"');
     expect(html).toContain("獲獎與肯定 — KAMEL STUDIO");
@@ -480,8 +481,8 @@ describe("social links", () => {
     );
     expect(html).toContain('role="switch" aria-checked="true"');
     expect(html).toContain('role="switch" aria-checked="false"');
-    expect(html).toContain(
-      '<span class="p3-switch__label">隱藏<span class="visually-hidden">（網站上的「Website repository」）</span>',
+    expect(html).toMatch(
+      /aria-label="隱藏（網站上的「Website repository」）"[^>]*>.*?<span class="p3-switch__label">隱藏<\/span>/,
     );
     for (const head of [
       "平台",

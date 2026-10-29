@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useFetcher } from "react-router";
+import { studioLabel } from "../../../lib/cms/localized";
 import type { TaxonomyTermRow } from "../../../lib/cms/repositories/taxonomies.server";
 import type { Vocabulary } from "../../../lib/cms/schemas/taxonomy";
 import { StudioPage } from "../shell/studio-page";
@@ -264,7 +265,7 @@ export function TaxonomyManager({
   );
   const ids = useMemo(() => active.map((term) => term.id), [active]);
   const labelOf = useCallback(
-    (id: string) => byId.get(id)?.label.en ?? "分類或標籤",
+    (id: string) => studioLabel(byId.get(id)?.label, "分類或標籤"),
     [byId],
   );
   const onCommit = useCallback(
@@ -368,7 +369,7 @@ export function TaxonomyManager({
         <ConfirmDialog
           open
           tone="danger"
-          title={`要刪除「${deleting.label.en || deleting.label.zh}」嗎？`}
+          title={`要刪除「${studioLabel(deleting.label, "")}」嗎？`}
           onClose={() => setDeleting(null)}
           actions={
             <>

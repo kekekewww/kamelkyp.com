@@ -6,10 +6,9 @@
  * unsaved form into this frame by name (`studio-preview`).
  */
 import { useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 
 export const PREVIEW_FRAME_NAME = "studio-preview";
-
-const LOCALE_LABEL = { zh: "中文", en: "英文" } as const;
 
 export function previewSrc(src: string, locale: "zh" | "en"): string {
   const separator = src.includes("?") ? "&" : "?";
@@ -45,7 +44,7 @@ export function PreviewPane({
               aria-pressed={locale === value}
               onClick={() => setLocale(value)}
             >
-              {LOCALE_LABEL[value]}
+              {LOCALE_NAME[value]}
             </button>
           ))}
         </fieldset>

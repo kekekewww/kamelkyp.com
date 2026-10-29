@@ -488,7 +488,7 @@ export function MusicEditorView({ data }: { data: MusicEditorData }) {
                 label="長度"
                 inputMode="numeric"
                 placeholder="3:15"
-                hint="分:秒。顯示在播放器旁邊。"
+                hint="格式為「分:秒」，例如 3:15。顯示在播放器旁邊。"
                 defaultValue={formatDuration(content.durationMs) ?? ""}
                 error={
                   issueText(allIssues, "duration") ??

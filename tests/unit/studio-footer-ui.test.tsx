@@ -160,27 +160,28 @@ describe("footer settings screen", () => {
     expect(html).toContain(
       'studio-footer__kind">自訂連結 · 顯示 1 / 2 個連結</p>',
     );
-    expect(html).toContain(
-      '<span class="p3-switch__label">顯示<span class="visually-hidden">（頁尾的「Navigate」）</span>',
+    expect(html).toMatch(
+      /role="switch"[^>]*aria-label="顯示（頁尾的「Navigate」）"[^>]*>.*?<span class="p3-switch__label">顯示<\/span>/,
     );
   });
 
   it("links each built-in group to the screen that edits its links", () => {
     const html = screen();
+    const nextToggle = 'visually-hidden">編輯「';
     const section = (name: string, next: string) =>
-      between(html, `編輯<span class="visually-hidden">「${name}」`, next);
-    expect(section("Navigate", "編輯<span")).toContain(
+      between(html, `visually-hidden">編輯「${name}」`, next);
+    expect(section("Navigate", nextToggle)).toContain(
       'href="/studio/settings/site"',
     );
-    expect(section("Navigate", "編輯<span")).toContain(
+    expect(section("Navigate", nextToggle)).toContain(
       "開啟「設定 → 網站設定」",
     );
-    expect(section("Services", "編輯<span")).toContain(
+    expect(section("Services", nextToggle)).toContain(
       'href="/studio/settings/site"',
     );
-    expect(section("Find Me", "編輯<span")).toContain('href="/studio/social"');
-    expect(section("Find Me", "編輯<span")).toContain("開啟社群連結");
-    expect(section("Contact", "編輯<span")).toContain(
+    expect(section("Find Me", nextToggle)).toContain('href="/studio/social"');
+    expect(section("Find Me", nextToggle)).toContain("開啟社群連結");
+    expect(section("Contact", nextToggle)).toContain(
       'href="/studio/settings/brand"',
     );
     expect(section("Legal", "新增群組")).toContain(

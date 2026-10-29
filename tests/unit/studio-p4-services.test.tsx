@@ -213,7 +213,7 @@ describe("ServiceEditor", () => {
       "交件時間",
       "修改次數",
       "交付內容",
-      "客戶需提供的資料",
+      "需要準備",
       "流程",
       "常見問題",
       "洽詢信件主旨",
@@ -307,8 +307,10 @@ describe("ServiceList", () => {
       />,
       "/studio/services",
     );
-    expect(html).toContain("Mixing");
-    expect(html).toContain("Software Development");
+    expect(html).toContain(
+      '<h2 class="studio-service-group__title">混音 · Mixing</h2>',
+    );
+    expect(html).toContain("軟體開發 · Software Development");
     expect(html).toContain("NT$4,321 起");
     expect(html).toContain("客製報價");
     expect(html).toContain('href="/studio/services/new"');
@@ -319,7 +321,8 @@ describe("ServiceList", () => {
     expect(html).toContain(">新增服務<");
     expect(html).toContain(">委託<");
     expect(html).toContain("列在 /mixing");
-    expect(html).toContain('aria-label="「Full Mix」的操作"');
+    // Studio lists name an entry zh first (studioLabel).
+    expect(html).toContain('aria-label="「完整混音」的操作"');
     expect(html).toContain(">所有群組<");
     expect(html).toContain(
       "委託服務的價格來自「價格」頁，這裡只能查看。用拖曳把手調整群組內的順序。",

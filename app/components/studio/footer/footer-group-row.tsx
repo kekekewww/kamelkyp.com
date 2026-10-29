@@ -46,21 +46,20 @@ function VisibilitySwitch({
   shown: boolean;
   onToggle: (enabled: boolean) => void;
 }) {
+  const state = shown ? "顯示" : "隱藏";
   return (
     <button
       type="button"
       role="switch"
       aria-checked={shown}
+      aria-label={`${state}（頁尾的「${name}」）`}
       className="p3-switch"
       onClick={() => onToggle(!shown)}
     >
       <span className="p3-switch__track" aria-hidden="true">
         <span className="p3-switch__thumb" />
       </span>
-      <span className="p3-switch__label">
-        {shown ? "顯示" : "隱藏"}
-        <span className="visually-hidden">{`（頁尾的「${name}」）`}</span>
-      </span>
+      <span className="p3-switch__label">{state}</span>
     </button>
   );
 }
@@ -216,7 +215,10 @@ export function FooterGroupRow({
           onToggle={(event) => onOpenChange(group.id, event.currentTarget.open)}
         >
           <summary className="studio-footer__toggle">
-            編輯<span className="visually-hidden">{`「${name}」`}</span>
+            {/* One hidden text node: a hidden span after the visible word
+                would read as its own chunk ("編輯 「X」"). */}
+            <span aria-hidden="true">編輯</span>
+            <span className="visually-hidden">{`編輯「${name}」`}</span>
           </summary>
           <FooterGroupEditor
             key={`${group.fingerprint}:${saves}`}
@@ -231,10 +233,10 @@ export function FooterGroupRow({
               <button
                 type="button"
                 className="studio-btn studio-btn--ghost studio-btn--compact"
+                aria-label={`刪除…「${name}」`}
                 onClick={() => setConfirming(true)}
               >
                 刪除…
-                <span className="visually-hidden">{`「${name}」`}</span>
               </button>
             </div>
           ) : null}

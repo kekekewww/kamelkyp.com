@@ -87,6 +87,9 @@ export function ListEditor<T>({
               <button
                 type="button"
                 className="studio-btn studio-btn--ghost studio-btn--compact"
+                // One string: a visually-hidden span after the visible word
+                // would read as its own chunk ("移除 第 1 項").
+                aria-label={`移除${itemLabel(index)}`}
                 onClick={() =>
                   setRows((current) =>
                     current.filter((item) => item.key !== row.key),
@@ -94,7 +97,6 @@ export function ListEditor<T>({
                 }
               >
                 移除
-                <span className="visually-hidden">{itemLabel(index)}</span>
               </button>
             </div>
           </li>

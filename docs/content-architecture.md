@@ -275,7 +275,7 @@ student, rush, consultation and source-prep fields that a single amount cannot e
     only when they describe the emitted URL (the static default, or a media image served as its original file, never
     a `/cdn-cgi/image` variant). `twitter:card` is `summary_large_image` whenever an image is emitted.
   - Every indexable page emits an absolute canonical (the router location's path, no query, no trailing slash) and a
-    matching `og:url`. Pages that render in both locales add `zh-Hant`, `en` and `x-default` (→ `en`, the
+    matching `og:url`. Pages that render in both locales add `zh-Hant`, `en` and `x-default` (→ `zh`, the
     negotiation fallback) alternates and `og:locale:alternate`; one-locale pages emit none. `/:lang/works?category=x`
     canonicalizes to `/:lang/works`. The router matches segments case-insensitively and after percent-decoding, and
     every public path is lowercase ASCII, so the canonical and the alternates decode and lowercase each segment:

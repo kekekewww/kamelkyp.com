@@ -74,7 +74,7 @@ export function RecognitionList({
 }: RecognitionListProps) {
   const actions = useListActions({ editorBase: BASE });
   const typeLabel = new Map(
-    facets.types.map((term) => [term.id, term.label.en || term.label.zh]),
+    facets.types.map((term) => [term.id, studioLabel(term.label, "")]),
   );
   const filtered =
     Boolean(filters.q) ||
@@ -118,7 +118,7 @@ export function RecognitionList({
                 newTab: true,
               },
               {
-                label: "複製",
+                label: "建立副本",
                 onSelect: () => actions.submit("duplicate", { id: row.id }),
               },
               ...(row.status === "archived"
@@ -188,7 +188,7 @@ export function RecognitionList({
           defaultValue={filters.typeTermId ?? ""}
           options={facets.types.map((term) => ({
             value: term.id,
-            label: term.label.en || term.label.zh,
+            label: studioLabel(term.label, ""),
           }))}
           onChange={submitFilters}
         />

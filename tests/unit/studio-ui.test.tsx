@@ -101,12 +101,13 @@ describe("fields", () => {
     expect(html).toContain('lang="en"');
     expect(html).toContain("發布前必填");
     expect(html).toContain('value="訊號"');
-    // The locale markers are words, with the fill state for screen readers.
+    // The locale markers are words, with the fill state for screen readers
+    // in the input's name (one string: "中文（已填寫）").
     expect(html).toMatch(
-      /class="studio-localized__tag"[^>]*>.*?中文<span class="visually-hidden">（已填寫）<\/span><\/label>/,
+      /class="studio-localized__tag"[^>]*>.*?中文<\/label><input[^>]*aria-label="中文（已填寫）"/,
     );
     expect(html).toMatch(
-      /class="studio-localized__tag"[^>]*>.*?英文<span class="visually-hidden">（未填寫）<\/span><\/label>/,
+      /class="studio-localized__tag"[^>]*>.*?英文<\/label><input[^>]*aria-label="英文（未填寫）"/,
     );
     expect(html).not.toMatch(/>(ZH|EN)</);
     const area = render(
@@ -334,7 +335,11 @@ describe("forms and dialogs", () => {
     );
     expect(html).toContain("將第 1 項上移");
     expect(html).toContain("將第 1 項下移");
-    expect(html).toContain('移除<span class="visually-hidden">第 1 項</span>');
+    // The accessible name is one string: a visually-hidden span after the
+    // visible word reads as its own chunk ("移除 第 1 項").
+    expect(html).toMatch(
+      /<button[^>]*aria-label="移除第 1 項"[^>]*>移除<\/button>/,
+    );
     expect(html).toContain(">新增<");
     const empty = render(
       <ListEditor
@@ -373,7 +378,7 @@ describe("forms and dialogs", () => {
     ]);
     const html = renderToStaticMarkup(<Stub />);
     expect(html).toMatch(/<option value=""[^>]*>無<\/option>/);
-    expect(html).toContain(">新增項目<");
+    expect(html).toContain(">新增分類或標籤<");
   });
 });
 
@@ -384,7 +389,7 @@ describe("publication", () => {
     expect(draft).toContain(">草稿<");
     expect(draft).toContain(">發布<");
     expect(draft).toContain(">封存<");
-    expect(draft).toContain(">複製<");
+    expect(draft).toContain(">建立副本<");
     expect(draft).toContain(">危險操作<");
     expect(draft).toContain("永久刪除…");
     expect(draft).toContain("要永久刪除嗎？");
@@ -628,7 +633,9 @@ describe("lists and preview", () => {
       </EditorLayout>,
     );
     expect(html).toContain('aria-label="區段"');
-    expect(html).toContain("，有尚未儲存的變更");
-    expect(html).toContain("，2 個問題阻擋發布");
+    expect(html).toContain(
+      'aria-label="基本資料，有尚未儲存的變更，2 個問題阻擋發布"',
+    );
+    expect(html).not.toContain("visually-hidden");
   });
 });

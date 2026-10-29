@@ -71,7 +71,7 @@ describe("taxonomy actions", () => {
     });
     expect(body(result)).toMatchObject({
       ok: true,
-      message: "已新增「Sound Installation」",
+      message: "已新增「聲音裝置」",
     });
     const terms = await listTerms(env.DB, "project_category");
     expect(terms.map((term) => term.slug)).toContain("sound-installation");

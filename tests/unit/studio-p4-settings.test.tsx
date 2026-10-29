@@ -61,7 +61,7 @@ describe("BrandSettingsForm", () => {
     expect(html).toContain("儲存後立即上線");
     expect(html).toContain("儲存後會套用到正式網站");
     for (const section of [
-      "識別",
+      "品牌識別",
       "主視覺",
       "關於",
       "能力範圍",

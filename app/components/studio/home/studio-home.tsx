@@ -9,6 +9,7 @@ import type {
   AttentionItem,
   StudioHomeModel,
 } from "../../../lib/cms/repositories/studio-home.server";
+import { CASE_STATUS_LABELS } from "../../../lib/cms/schemas/commission";
 import { studioRelative } from "../../../lib/time/studio-display";
 import { SECTION_INFO } from "../homepage/sections-fields";
 import { StudioPage } from "../shell/studio-page";
@@ -64,9 +65,9 @@ function QuickActions() {
                     href={action.to}
                     target="_blank"
                     rel="noopener"
+                    aria-label={`${action.label}（在新分頁開啟）`}
                   >
                     {action.label}
-                    <span className="visually-hidden">（在新分頁開啟）</span>
                   </a>
                 ) : (
                   <Link
@@ -280,7 +281,7 @@ function Homepage({ summary }: { summary: StudioHomeModel["homepage"] }) {
             <ul className="studio-home__tally">
               <li>
                 <span className="studio-home__figure">{counts.music}</span>{" "}
-                首音樂
+                首曲目
               </li>
               <li>
                 <span className="studio-home__figure">
@@ -319,9 +320,12 @@ function Homepage({ summary }: { summary: StudioHomeModel["homepage"] }) {
 
 function Commissions({ queue }: { queue: StudioHomeModel["commissions"] }) {
   const figures = [
-    { label: "待審閱", value: queue.pendingReview },
-    { label: "待付訂金", value: queue.awaitingDeposit },
-    { label: "製作中", value: queue.inProduction },
+    { label: CASE_STATUS_LABELS.pending_review, value: queue.pendingReview },
+    {
+      label: CASE_STATUS_LABELS.pending_deposit,
+      value: queue.awaitingDeposit,
+    },
+    { label: CASE_STATUS_LABELS.in_production, value: queue.inProduction },
   ];
   return (
     <section className="studio-home__block" aria-labelledby="home-commissions">

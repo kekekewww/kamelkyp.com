@@ -35,7 +35,7 @@ export function TermHistory({
                 </span>
               ) : null}
               <span className="studio-term-history__meta">
-                {`發布於 ${studioDateTime(version.effectiveFrom ?? version.createdAt)} · ${version.clauseCount} 條條文`}
+                {`發布於 ${studioDateTime(version.effectiveFrom ?? version.createdAt)} · 共 ${version.clauseCount} 條`}
               </span>
             </summary>
             <dl className="studio-term-history__clauses" lang={lang}>
@@ -51,10 +51,10 @@ export function TermHistory({
             <button
               type="button"
               className="studio-btn studio-btn--ghost studio-btn--compact"
+              aria-label={`以此版本為起點（v${version.versionNumber}）`}
               onClick={() => onUseAsStart(version)}
             >
               以此版本為起點
-              <span className="visually-hidden">{`（v${version.versionNumber}）`}</span>
             </button>
           </details>
         </li>

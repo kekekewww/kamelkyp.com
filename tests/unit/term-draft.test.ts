@@ -274,7 +274,7 @@ describe("term publish validation", () => {
     );
     // An EN-only service name: the quotes keep it apart from the Chinese.
     expect(transition[0]?.message).toBe(
-      "提到 NT$300、NT$400；目前生效的「Simple Song Transition」價格為服務基價 NT$1,000，第 6 首起每首 NT$200。",
+      "提到 NT$300、NT$400；目前生效的「Simple Song Transition」價格為服務基價 NT$1,000，第 6 首起每首價格 NT$200。",
     );
   });
 

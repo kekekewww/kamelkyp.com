@@ -7,10 +7,15 @@
  * (the deny list lives in `brand-guard.server.ts` and never reaches a client
  * bundle) and the serialized snapshot size. Draft saves never run this.
  */
-import { filledLocales, isFilled, LOCALES } from "./localized";
+import { filledLocales, isFilled, LOCALE_NAME, LOCALES } from "./localized";
 import { isHttpsUrl } from "./schemas/common";
 import type { MediaKind } from "./schemas/media-asset";
-import { AUDIO_KINDS, IMAGE_KINDS, VIDEO_KINDS } from "./schemas/media-asset";
+import {
+  AUDIO_KINDS,
+  IMAGE_KINDS,
+  MEDIA_KIND_LABELS,
+  VIDEO_KINDS,
+} from "./schemas/media-asset";
 import { MUSIC_URL_HOSTS, type MusicContent } from "./schemas/music";
 import type { ProjectContent, StoryKey } from "./schemas/project";
 import { STORY_KEYS } from "./schemas/project";
@@ -27,7 +32,9 @@ import type {
 
 const SNAPSHOT_MAX_BYTES = 1_500_000;
 
-const SLUG_INVALID_MESSAGE = "網址代稱只能使用小寫英文字母、數字和連字號。";
+/** A slug outside `a-z`, `0-9` and `-` (editors and the taxonomy manager). */
+export const SLUG_INVALID_MESSAGE =
+  "網址代稱只能使用小寫英文字母、數字和連字號。";
 
 export type AssetSummary = {
   id: string;
@@ -56,17 +63,6 @@ type ContentByType = {
   recognition: RecognitionContent;
   writing: WritingContent;
   service: ServiceContent;
-};
-
-const LOCALE_LABEL = { zh: "中文", en: "英文" } as const;
-
-const KIND_LABEL: Record<MediaKind, string> = {
-  image: "圖片",
-  audio: "音訊",
-  video: "影片",
-  document: "文件",
-  embed: "嵌入內容",
-  link: "連結",
 };
 
 /** The public case-study section names (`project-meta.tsx`). */
@@ -120,7 +116,7 @@ class Issues {
         this.error(
           field,
           "required_locale",
-          `${LOCALE_LABEL[locale]}${label}為必填。`,
+          `${LOCALE_NAME[locale]}${label}為必填。`,
           locale,
         );
       }
@@ -136,7 +132,7 @@ class Issues {
     this.warning(
       field,
       "one_locale_only",
-      `${label}只有${LOCALE_LABEL[only]}版本，不會顯示在${LOCALE_LABEL[other]}頁面。`,
+      `${label}只有${LOCALE_NAME[only]}版本，不會顯示在${LOCALE_NAME[other]}頁面。`,
       other,
     );
   }
@@ -207,7 +203,7 @@ function checkAsset(
     issues.error(
       field,
       "wrong_asset_kind",
-      `請在這裡選擇${kinds.map((kind) => KIND_LABEL[kind]).join("或")}。`,
+      `請在這裡選擇${kinds.map((kind) => MEDIA_KIND_LABELS[kind]).join("或")}。`,
     );
     return;
   }
@@ -217,7 +213,7 @@ function checkAsset(
         issues.error(
           field,
           "alt_required",
-          `發布前請為這張圖片加上${LOCALE_LABEL[locale]}替代文字。`,
+          `發布前請為這張圖片加上${LOCALE_NAME[locale]}替代文字。`,
           locale,
         );
       }
@@ -421,7 +417,7 @@ export function validateWritingForPublish(
         issues.error(
           "content",
           "required_locale",
-          `${LOCALE_LABEL[locale]}內容為必填。`,
+          `${LOCALE_NAME[locale]}內容為必填。`,
           locale,
         );
       }

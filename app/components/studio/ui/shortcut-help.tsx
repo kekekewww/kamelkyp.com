@@ -12,7 +12,7 @@ const STUDIO_SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
   ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與肯定、文章、服務"],
   ["g 再按 l d o ,", "社群連結、媒體庫、主頁、設定"],
   ["Alt + ↑ / ↓", "移動焦點所在的列（手動排序）"],
-  ["在拖曳把手上按 Space / Enter", "拿起或放下一列，拿起後用方向鍵移動"],
+  ["Space / Enter", "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動"],
   ["Escape", "關閉面板、對話框或選單"],
   ["?", "顯示這份說明"],
 ];

@@ -155,7 +155,7 @@ describe("projects list", () => {
     expect(html).toContain("studio-badge--published");
     expect(html).toContain(">有變更<");
     expect(html).toContain(">精選<");
-    expect(html).toContain("2026 · Software +1");
+    expect(html).toContain("2026 · 軟體 +1");
     expect(html).toContain("3 小時前");
     expect(html).toContain('href="/studio/projects/new"');
     expect(html).toContain("作品 — KAMEL STUDIO");
@@ -177,7 +177,7 @@ describe("projects list", () => {
       />,
       "/studio/projects",
     );
-    expect(html).toContain("2026 · Software +1 · 不公開列出");
+    expect(html).toContain("2026 · 軟體 +1 · 不公開列出");
     expect(html).toContain("沒有年份或類別");
   });
 
@@ -217,8 +217,9 @@ describe("projects list", () => {
     expect(html.match(/超過上限/g)).toHaveLength(1);
     expect(html).toMatch(/超出名額[\s\S]*超過上限/);
     expect(html).toContain('aria-label="調整順序：室內音，第 1 個，共 4 個"');
-    expect(html).toContain("從主頁移除");
-    expect(html).toContain('<span class="visually-hidden">：室內音</span>');
+    expect(html).toMatch(
+      /aria-label="從主頁移除：室內音"[^>]*>從主頁移除<\/button>/,
+    );
   });
 
   it("invites the next action when the list is empty", () => {
@@ -275,7 +276,7 @@ describe("projects list", () => {
     expect(html).toContain('href="/studio/preview/projects/p-1?locale=zh"');
     expect(html).toContain(">編輯<");
     expect(html).toContain(">預覽<");
-    expect(html).toContain(">複製<");
+    expect(html).toContain(">建立副本<");
     expect(html).toContain(">設為主頁精選<");
     expect(html).toContain(">從主頁移除<");
     expect(html).toContain(">封存<");

@@ -22,11 +22,11 @@ const NAV_ITEMS: Array<[string, string]> = [
 ];
 
 /**
- * A nav link's name: its label, plus the read-out badge count if any
- * (Chromium puts a space between the label and the count, two flex items).
+ * A nav link's name: its label, plus the read-out badge count if any, as one
+ * string with no space before the full-width comma.
  */
 function navName(label: string): RegExp {
-  return new RegExp(`^${label}(\\s*，\\d+ (項需要處理|件待審核))?$`);
+  return new RegExp(`^${label}(，\\d+ (項需要處理|件待審閱))?$`);
 }
 
 test("the dev owner reaches the Studio shell and its navigation", async ({
@@ -57,7 +57,7 @@ test("the shell names every section, link and badge in Chinese", async ({
   }
   // The dashboard's attention count is read out with the Home item.
   await expect(
-    nav.getByRole("link", { name: /^總覽\s*，\d+ 項需要處理$/ }),
+    nav.getByRole("link", { name: /^總覽，\d+ 項需要處理$/ }),
   ).toHaveAttribute("href", "/studio");
 
   await expect(

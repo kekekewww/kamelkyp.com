@@ -139,11 +139,11 @@ describe("block editor", () => {
     expect(html).not.toMatch(/>(ZH|EN)</);
     expect(html).toContain('lang="zh-Hant"');
     expect(html).toContain(">新增區塊</legend>");
-    expect(html).toContain('段落<span class="visually-hidden">（中文）</span>');
+    expect(html).toMatch(/<button[^>]*aria-label="段落（中文）"[^>]*>段落</);
     expect(html).toContain(">段落</label>");
     expect(html).toContain("將第 1 個區塊上移");
-    expect(html).toContain(
-      '移除<span class="visually-hidden">第 1 個區塊</span>',
+    expect(html).toMatch(
+      /<button[^>]*aria-label="移除第 1 個區塊"[^>]*>移除<\/button>/,
     );
     // The empty EN panel offers the ZH blocks to translate.
     expect(html).toContain("還沒有英文區塊。新增一個段落開始撰寫文章。");

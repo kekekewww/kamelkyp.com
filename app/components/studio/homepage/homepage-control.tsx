@@ -390,19 +390,19 @@ export function HomepageControl({ model }: { model: HomepageModel }) {
                   <LocalizedTextField
                     name="contactBand.default"
                     label="聯絡區塊標題"
-                    hint="大多數頁面。"
+                    hint="用於大多數頁面。"
                     maxLength={200}
                     defaultValue={site.contactBand.default}
                   />
                   <LocalizedTextField
                     name="contactBand.project"
-                    label="作品頁面"
+                    label="作品頁面的標題"
                     maxLength={200}
                     defaultValue={site.contactBand.project}
                   />
                   <LocalizedTextField
                     name="contactBand.work"
-                    label="作品列表頁"
+                    label="作品列表頁的標題"
                     maxLength={200}
                     defaultValue={site.contactBand.work}
                   />

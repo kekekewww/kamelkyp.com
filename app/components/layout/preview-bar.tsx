@@ -1,7 +1,5 @@
+import { LOCALE_NAME } from "../../lib/cms/localized";
 import type { Locale } from "../../lib/i18n/locale";
-
-/** The previewed locale, named in Studio chrome. */
-const LOCALE_LABEL: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 /**
  * Fixed bar on every Studio preview page (admin-architecture §2.4): says the
@@ -34,7 +32,7 @@ export function PreviewBar({
             href={hrefFor(value)}
             aria-current={value === locale ? "page" : undefined}
           >
-            {LOCALE_LABEL[value]}
+            {LOCALE_NAME[value]}
           </a>
         ))}
       </nav>

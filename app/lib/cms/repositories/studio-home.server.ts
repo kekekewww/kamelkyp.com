@@ -16,7 +16,7 @@ import {
 } from "../../commission/availability.server";
 import { TERM_DOCUMENT_IDS } from "../../commission/term-outline";
 import type { ServiceId } from "../../services/service-id";
-import { studioLabel } from "../localized";
+import { LOCALE_NAME, studioLabel } from "../localized";
 import {
   HOMEPAGE_SECTIONS,
   type HomepageSection,
@@ -116,7 +116,7 @@ const TYPE_INFO: Record<EntityType, TypeInfo> = {
   music: {
     table: "music_tracks",
     label: "音樂",
-    noun: "首音樂",
+    noun: "首曲目",
     labelColumn: "title_i18n",
     base: "/studio/music",
     required: ["title_i18n", "artist_i18n"],
@@ -154,8 +154,6 @@ function editorHref(type: EntityType, id: string): string {
 function counted(type: EntityType, count: number): string {
   return `${count} ${TYPE_INFO[type].noun}`;
 }
-
-const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 function isEntityType(value: string): value is EntityType {
   return (ENTITY_TYPES as readonly string[]).includes(value);
@@ -301,8 +299,7 @@ const LOCALES: readonly Locale[] = ["zh", "en"];
  * document not in effect. Production starts without terms, so the row stays
  * until the general terms, the privacy notice and the service terms are
  * published in both locales. The detail names each missing document the way
- * the Terms page does ("Service terms · Vocal Mixing"), with the locales it
- * lacks.
+ * the Terms page does ("服務條款 · 完整歌曲混音"), with the locales it lacks.
  */
 function commissionClosedRow({
   readiness,
@@ -432,7 +429,7 @@ function buildAttention(
       severity: "high",
       title: `缺少${missing.join("和")}：${studioLabel(JSON.parse(row.label_json))}`,
       detail: `已發布，但在兩種語言的必填文字都完成前，${
-        row.en_missing && !row.zh_missing ? "英文" : "中文"
+        LOCALE_NAME[row.en_missing && !row.zh_missing ? "en" : "zh"]
       }網站不會顯示。`,
       href: editorHref(row.type, row.id),
       action: "補上翻譯",

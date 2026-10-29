@@ -195,7 +195,7 @@ export async function listStudioMusic(
 function distinctLabels(values: LocalizedText[]): string[] {
   const seen = new Map<string, string>();
   for (const value of values) {
-    const label = value.en.trim() || value.zh.trim();
+    const label = studioLabel(value, "");
     if (label && !seen.has(label.toLowerCase())) {
       seen.set(label.toLowerCase(), label);
     }

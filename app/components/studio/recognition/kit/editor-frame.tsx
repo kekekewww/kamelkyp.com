@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useFetcher, useNavigate, useRevalidator } from "react-router";
+import { LOCALE_NAME } from "../../../../lib/cms/localized";
 import type { EntityMeta, ValidationIssue } from "../../../../lib/cms/types";
 import { studioTime } from "../../../../lib/time/studio-display";
 import { StudioPage } from "../../shell/studio-page";
@@ -74,8 +75,6 @@ type EditorContext = {
 };
 
 type SectionDef = { readonly id: string; readonly label: string };
-
-const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
 
 function serializeSection(form: HTMLFormElement, id: string): string {
   const section = form.querySelector(`#section-${CSS.escape(id)}`);

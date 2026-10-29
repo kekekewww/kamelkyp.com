@@ -19,11 +19,12 @@ import {
   useFetcher,
   useRevalidator,
 } from "react-router";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type {
   PriceEditorData,
   StudioPriceVersion,
 } from "../../../lib/cms/repositories/pricing.server";
-import type { Locale, ValidationIssue } from "../../../lib/cms/types";
+import type { ValidationIssue } from "../../../lib/cms/types";
 import {
   bpsToPercentLabel,
   percentInputToBps,
@@ -34,6 +35,8 @@ import {
   formatTwd,
   isAmountField,
   PRICE_FIELD_LABELS,
+  PRICE_UNCHANGED_NOW,
+  PRICE_UNCHANGED_SCHEDULED,
   PRICE_VALUE_FIELDS,
   type PriceValues,
   priceChangeWarnings,
@@ -75,8 +78,6 @@ const SECTION_LABEL = {
   check: "檢查",
   history: "歷史紀錄",
 } as const;
-
-const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 type Prefill = { values: PriceValues; effectiveAt: string };
 
@@ -265,9 +266,7 @@ function PriceForm({
   if (next && baseline) {
     if (same(next, baseline)) {
       warnings.push(
-        mode === "now"
-          ? "沒有變更：這些數值與生效中的價格相同。"
-          : "這些數值與屆時生效的價格相同。",
+        mode === "now" ? PRICE_UNCHANGED_NOW : PRICE_UNCHANGED_SCHEDULED,
       );
     }
     for (const warning of priceChangeWarnings(baseline, next, editable)) {

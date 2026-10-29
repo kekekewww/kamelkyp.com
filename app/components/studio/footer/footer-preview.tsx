@@ -3,6 +3,7 @@
  * `composeFooterGroups` the public layout uses (wp3 spec §4.5).
  */
 import { useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import { composeFooterGroups } from "../../../lib/cms/public/footer";
 import type {
   FooterScreenSources,
@@ -10,11 +11,6 @@ import type {
 } from "../../../lib/cms/schemas/footer";
 import type { Locale } from "../../../lib/cms/types";
 import { localizeRecords } from "./footer-model";
-
-const LOCALE_NAME: Readonly<Record<Locale, string>> = {
-  zh: "中文",
-  en: "英文",
-};
 
 export function FooterPreview({
   groups,

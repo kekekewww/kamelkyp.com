@@ -107,6 +107,14 @@ describe("upload preflight", () => {
     const kind = preflightUpload(sizedFile("a.mp3", "audio/mpeg", 10), "image");
     expect(!kind.ok && kind.message).toBe("這個欄位需要圖片。a.mp3 是音訊。");
 
+    const pdf = preflightUpload(
+      sizedFile("a.pdf", "application/pdf", 10),
+      "image",
+    );
+    expect(!pdf.ok && pdf.message).toBe(
+      "這個欄位需要圖片。a.pdf 是文件（PDF）。",
+    );
+
     const empty = preflightUpload(sizedFile("a.png", "image/png", 0));
     expect(!empty.ok && empty.message).toBe("a.png 是空的檔案。");
   });

@@ -162,7 +162,7 @@ describe("StudioHome", () => {
     expect(html).toContain("Reel");
     expect(html).toContain("<dt>精選作品</dt>");
     expect(html).toContain("<dt>其他精選</dt>");
-    expect(html).toContain("</span> 首音樂");
+    expect(html).toContain("</span> 首曲目");
     expect(html).toContain("</span> 篇文章");
     expect(html).toContain("</span> 項服務");
     expect(html).toContain("<dt>隱藏的區塊</dt><dd>文章與貼文</dd>");
@@ -300,8 +300,8 @@ describe("HomepageControl", () => {
     );
     expect(html).toContain("發布後才會上線");
     expect(html).toContain("調整順序：Signal Garden，第 1 個，共 2 個");
-    expect(html).toContain(
-      '移除<span class="visually-hidden">「Signal Garden」</span>',
+    expect(html).toMatch(
+      /<button[^>]*aria-label="移除「Signal Garden」"[^>]*>移除<\/button>/,
     );
     expect(html).toContain("主頁依這個順序顯示前 4 個已發布的項目。");
     expect(html).toContain("加入作品");

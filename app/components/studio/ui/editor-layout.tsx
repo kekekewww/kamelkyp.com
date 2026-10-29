@@ -28,36 +28,44 @@ export function EditorLayout({
     <div className="studio-editor" data-preview={preview ? "" : undefined}>
       <nav className="studio-editor__index" aria-label="區段">
         <ol>
-          {sections.map((section) => (
-            <li key={section.id}>
-              <a
-                className="studio-editor__index-link"
-                href={`#section-${section.id}`}
-                onClick={() => {
-                  const details = document.getElementById(
-                    `section-${section.id}`,
-                  );
-                  if (details instanceof HTMLDetailsElement)
-                    details.open = true;
-                }}
-              >
-                <span>{section.label}</span>
-                {section.dirty ? (
-                  <span className="studio-editor__dirty">
-                    <span className="visually-hidden">，有尚未儲存的變更</span>
-                  </span>
-                ) : null}
-                {section.issues ? (
-                  <span className="studio-editor__issues">
-                    <span aria-hidden="true">{section.issues}</span>
-                    <span className="visually-hidden">
-                      {`，${section.issues} 個問題阻擋發布`}
+          {sections.map((section) => {
+            // One string for the name: visually-hidden notes after the
+            // visible label would each read as their own chunk.
+            const notes = [
+              section.dirty ? "有尚未儲存的變更" : null,
+              section.issues ? `${section.issues} 個問題阻擋發布` : null,
+            ].filter((note) => note !== null);
+            return (
+              <li key={section.id}>
+                <a
+                  className="studio-editor__index-link"
+                  href={`#section-${section.id}`}
+                  aria-label={
+                    notes.length > 0
+                      ? [section.label, ...notes].join("，")
+                      : undefined
+                  }
+                  onClick={() => {
+                    const details = document.getElementById(
+                      `section-${section.id}`,
+                    );
+                    if (details instanceof HTMLDetailsElement)
+                      details.open = true;
+                  }}
+                >
+                  <span>{section.label}</span>
+                  {section.dirty ? (
+                    <span className="studio-editor__dirty" aria-hidden="true" />
+                  ) : null}
+                  {section.issues ? (
+                    <span className="studio-editor__issues">
+                      <span aria-hidden="true">{section.issues}</span>
                     </span>
-                  </span>
-                ) : null}
-              </a>
-            </li>
-          ))}
+                  ) : null}
+                </a>
+              </li>
+            );
+          })}
         </ol>
       </nav>
       <div className="studio-editor__form">{children}</div>

@@ -6,6 +6,7 @@
  * otherwise archive (hidden from pickers and public filters).
  */
 import { formDataToObject, readString } from "../forms";
+import { studioLabel } from "../localized";
 import {
   isVocabulary,
   type Term,
@@ -117,7 +118,10 @@ export async function handleTaxonomyAction({
           },
           now,
         );
-        return actionOk({ term, message: `已新增「${term.label.en}」` });
+        return actionOk({
+          term,
+          message: `已新增「${studioLabel(term.label, term.slug)}」`,
+        });
       }
       case "update": {
         const slug = readString(data, "slug");

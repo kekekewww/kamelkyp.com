@@ -201,7 +201,7 @@ export function PublicationPanel({
         ) : null}
         {meta.status !== "archived" ? (
           <IntentButton intent="duplicate" variant="ghost" compact>
-            複製
+            建立副本
           </IntentButton>
         ) : null}
       </div>

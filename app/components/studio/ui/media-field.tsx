@@ -11,6 +11,7 @@ import {
   type MediaSummary,
 } from "../../../lib/cms/media/summary";
 import type { MediaKind } from "../../../lib/cms/schemas/media-asset";
+import { MEDIA_KIND_LABELS } from "../../../lib/cms/schemas/media-asset";
 import {
   SESSION_EXPIRED_MESSAGE,
   SessionExpiredError,
@@ -19,15 +20,6 @@ import {
 import type { LocalizedText } from "../../../lib/cms/types";
 import { MediaUploader } from "../media/uploader";
 import { useStudioSession } from "./studio-session";
-
-const KIND_LABEL: Record<MediaKind, string> = {
-  image: "圖片",
-  audio: "音訊",
-  video: "影片",
-  document: "文件",
-  embed: "嵌入內容",
-  link: "連結",
-};
 
 export function MediaThumb({ asset }: { asset: MediaSummary | null }) {
   if (!asset) {
@@ -48,7 +40,7 @@ export function MediaThumb({ asset }: { asset: MediaSummary | null }) {
   }
   return (
     <span className="studio-thumb studio-thumb--kind" aria-hidden="true">
-      {KIND_LABEL[asset.kind]}
+      {MEDIA_KIND_LABELS[asset.kind]}
     </span>
   );
 }
@@ -61,7 +53,7 @@ function AssetSummaryLine({ asset }: { asset: MediaSummary }) {
     <span className="studio-media-field__summary">
       <span className="studio-media-field__name">{asset.filename}</span>
       <span className="studio-media-field__meta">
-        {KIND_LABEL[asset.kind]}
+        {MEDIA_KIND_LABELS[asset.kind]}
         {duration ? ` · ${duration}` : ""}
         {asset.width && asset.height ? ` · ${asset.width}×${asset.height}` : ""}
       </span>
@@ -165,7 +157,7 @@ export function MediaPicker({
       }
       if (kind && body.asset.kind !== kind) {
         setError(
-          `這個網址是${KIND_LABEL[body.asset.kind]}，不是${KIND_LABEL[kind]}。已加入媒體庫。`,
+          `這個網址是${MEDIA_KIND_LABELS[body.asset.kind]}，不是${MEDIA_KIND_LABELS[kind]}。已加入媒體庫。`,
         );
         return;
       }
@@ -195,7 +187,7 @@ export function MediaPicker({
     >
       <div className="studio-picker__head">
         <p className="studio-section-label" id={`${id}-title`}>
-          選擇{kind ? KIND_LABEL[kind] : "媒體"}
+          選擇{kind ? MEDIA_KIND_LABELS[kind] : "媒體"}
         </p>
         <div className="studio-picker__tabs" role="tablist">
           {tabs.map(([value, label]) => (
@@ -550,7 +542,7 @@ export function MediaListField({
           aria-expanded={picking}
           onClick={() => setPicking((open) => !open)}
         >
-          新增{KIND_LABEL[kind]}…
+          新增{MEDIA_KIND_LABELS[kind]}…
         </button>
       ) : null}
       {picking ? (

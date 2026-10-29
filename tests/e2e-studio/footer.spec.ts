@@ -211,8 +211,10 @@ test.describe("footer settings", () => {
     await expect(firstAddress).toHaveAttribute("aria-invalid", "true");
     await expect(secondAddress).toHaveValue(ADDRESS);
     await expect(secondAddress).not.toHaveAttribute("aria-invalid");
-    // The kit's hidden item label reads as its own chunk: "移除 第 1 個連結".
-    await group.getByRole("button", { name: /^移除\s*第 1 個連結$/ }).click();
+    // One accessible name, no space between the CJK parts.
+    await group
+      .getByRole("button", { name: "移除第 1 個連結", exact: true })
+      .click();
     await expect(firstAddress).toHaveValue(ADDRESS);
     await expect(group.locator('[aria-invalid="true"]')).toHaveCount(0);
     await group.getByRole("button", { name: "儲存群組" }).click();

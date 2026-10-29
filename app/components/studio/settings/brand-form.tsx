@@ -30,7 +30,7 @@ const FORM_ID = "brand-settings";
 const STORAGE = "studio:sections:brand";
 
 const SECTIONS = [
-  { id: "identity", label: "識別" },
+  { id: "identity", label: "品牌識別" },
   { id: "hero", label: "主視覺" },
   { id: "about", label: "關於" },
   { id: "capabilities", label: "能力範圍" },
@@ -149,7 +149,7 @@ export function BrandSettingsForm({
           <>
             <EditorSection
               id="identity"
-              label="識別"
+              label="品牌識別"
               defaultOpen
               storageKey={STORAGE}
             >

@@ -37,6 +37,8 @@ import {
   extractTwdAmounts,
   isAmountField,
   MIN_SCHEDULE_LEAD_MS,
+  PRICE_UNCHANGED_NOW,
+  PRICE_UNCHANGED_SCHEDULED,
   PRICE_VALUE_FIELDS,
   type PriceValues,
   priceChangeWarnings,
@@ -497,9 +499,7 @@ function parsePriceVersionForm(
   if (unchanged && !scheduled) {
     return {
       ok: false,
-      issues: [
-        error("values", "unchanged", "沒有變更：這些數值與生效中的價格相同。"),
-      ],
+      issues: [error("values", "unchanged", PRICE_UNCHANGED_NOW)],
     };
   }
   if (unchanged) {
@@ -507,7 +507,7 @@ function parsePriceVersionForm(
       field: "values",
       code: "unchanged",
       severity: "warning",
-      message: "這些數值與屆時生效的價格相同。",
+      message: PRICE_UNCHANGED_SCHEDULED,
     });
   }
   for (const warning of priceChangeWarnings(

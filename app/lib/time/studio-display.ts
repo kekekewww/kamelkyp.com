@@ -7,7 +7,7 @@
  * Display only; `datetime-local` values and `dateTime` attributes keep
  * their machine formats. Each function returns "" for an unparsable value.
  */
-import { taipeiParts } from "./taipei";
+import { pad2, taipeiParts } from "./taipei";
 
 type TaipeiParts = NonNullable<ReturnType<typeof taipeiParts>>;
 
@@ -15,13 +15,11 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
 const dateText = (parts: TaipeiParts) =>
-  `${parts.year}/${pad(parts.month)}/${pad(parts.day)}`;
+  `${parts.year}/${pad2(parts.month)}/${pad2(parts.day)}`;
 
 const timeText = (parts: TaipeiParts) =>
-  `${parts.hour < 12 ? "上午" : "下午"} ${parts.hour % 12 || 12}:${pad(parts.minute)}`;
+  `${parts.hour < 12 ? "上午" : "下午"} ${parts.hour % 12 || 12}:${pad2(parts.minute)}`;
 
 /** Days since the epoch on the Taipei calendar. */
 const dayNumber = (parts: TaipeiParts) =>

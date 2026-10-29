@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useBlocker, useFetcher } from "react-router";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import { FOOTER_SYSTEM_GROUPS } from "../../../lib/cms/public/footer";
 import type { SocialLink } from "../../../lib/cms/schemas/social-link";
 import type { LocalizedText, ValidationIssue } from "../../../lib/cms/types";
@@ -200,23 +201,20 @@ function EnabledSwitch({
   link: SocialLink;
   onToggle: (enabled: boolean) => void;
 }) {
+  const state = link.enabled ? "顯示" : "隱藏";
   return (
     <button
       type="button"
       role="switch"
       aria-checked={link.enabled}
+      aria-label={`${state}（網站上的「${link.label.en || link.label.zh}」）`}
       className="p3-switch"
       onClick={() => onToggle(!link.enabled)}
     >
       <span className="p3-switch__track" aria-hidden="true">
         <span className="p3-switch__thumb" />
       </span>
-      <span className="p3-switch__label">
-        {link.enabled ? "顯示" : "隱藏"}
-        <span className="visually-hidden">
-          {`（網站上的「${link.label.en || link.label.zh}」）`}
-        </span>
-      </span>
+      <span className="p3-switch__label">{state}</span>
     </button>
   );
 }
@@ -591,8 +589,6 @@ function AddLink({
 
 /** The footer group these links fill, as Settings → Footer sets it. */
 type FindMeGroup = { label: LocalizedText; enabled: boolean };
-
-const LOCALE_NAME = { zh: "中文", en: "英文" } as const;
 
 function FooterPreview({
   links,

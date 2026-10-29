@@ -57,7 +57,7 @@ export function WritingNew() {
           name="title"
           label="標題"
           maxLength={200}
-          hint="網址會依英文標題產生，可以在編輯器中修改。"
+          hint="網址代稱會依英文標題產生，可以在編輯器中修改。"
           errors={{
             zh: issueFieldError(issues, "title", "zh"),
             en: issueFieldError(issues, "title", "en"),

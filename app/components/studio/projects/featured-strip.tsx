@@ -137,12 +137,10 @@ export function FeaturedStrip({
                 <button
                   type="button"
                   className="studio-btn studio-btn--ghost studio-btn--compact projects-home__remove"
+                  aria-label={`從主頁移除：${row.label || "未命名"}`}
                   onClick={() => onRemove(row)}
                 >
                   從主頁移除
-                  <span className="visually-hidden">
-                    {`：${row.label || "未命名"}`}
-                  </span>
                 </button>
               </li>
             );

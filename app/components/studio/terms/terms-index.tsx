@@ -3,7 +3,7 @@
  * live version, a draft marker and commission form availability.
  */
 import { Link } from "react-router";
-import { studioLabel } from "../../../lib/cms/localized";
+import { LOCALE_NAME, studioLabel } from "../../../lib/cms/localized";
 import type {
   TermLocaleState,
   TermsIndexData,
@@ -16,8 +16,6 @@ import { StudioPage } from "../shell/studio-page";
 
 const LOCALES: readonly Locale[] = ["zh", "en"];
 
-const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
-
 function LocaleCell({
   state,
   href,
@@ -28,27 +26,37 @@ function LocaleCell({
   label: string;
 }) {
   const { live, draft } = state;
+  const effective = live
+    ? state.liveEffective
+      ? `${studioDateTime(live.effectiveFrom ?? live.createdAt)} 起生效`
+      : `尚未生效（${studioDateTime(live.effectiveFrom ?? live.createdAt)}）`
+    : null;
+  const liveText = live ? `v${live.versionNumber} · ${effective}` : "尚未發布";
+  const draftText = draft
+    ? `草稿 · 編輯於 ${studioDateTime(draft.updatedAt)}`
+    : null;
   return (
-    <Link className="studio-terms-cell" to={href}>
-      <span className="visually-hidden">{`${label}：`}</span>
+    // One string for the name: a visually-hidden label before the visible
+    // lines would read as its own chunk ("…（中文）： v1").
+    <Link
+      className="studio-terms-cell"
+      to={href}
+      aria-label={`${label}：${liveText}${draftText ? `，${draftText}` : ""}`}
+    >
       {live ? (
         <span className="studio-terms-cell__live">
           {`v${live.versionNumber} · `}
           {state.liveEffective ? (
-            `${studioDateTime(live.effectiveFrom ?? live.createdAt)} 起生效`
+            effective
           ) : (
-            <span className="studio-terms-cell__future">
-              {`尚未生效（${studioDateTime(live.effectiveFrom ?? live.createdAt)}）`}
-            </span>
+            <span className="studio-terms-cell__future">{effective}</span>
           )}
         </span>
       ) : (
-        <span className="studio-terms-cell__none">尚未發布</span>
+        <span className="studio-terms-cell__none">{liveText}</span>
       )}
-      {draft ? (
-        <span className="studio-terms-cell__draft">
-          {`草稿 · 編輯於 ${studioDateTime(draft.updatedAt)}`}
-        </span>
+      {draftText ? (
+        <span className="studio-terms-cell__draft">{draftText}</span>
       ) : null}
     </Link>
   );

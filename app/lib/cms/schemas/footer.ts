@@ -9,6 +9,7 @@
  * (`/works`) and never point at the Studio or an API.
  */
 import { z } from "zod";
+import { LOCALE_NAME } from "../localized";
 import {
   type FooterSystemKey,
   HTTPS_ADDRESS,
@@ -241,10 +242,6 @@ export function footerUrlProblem(url: string): string | null {
 }
 
 const LOCALES: readonly Locale[] = ["zh", "en"];
-const LOCALE_NAME: Readonly<Record<Locale, string>> = {
-  zh: "中文",
-  en: "英文",
-};
 
 /** Save rules (spec §4.8); every issue is an error. The brand guard runs on the server. */
 export function footerGroupIssues(

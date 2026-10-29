@@ -23,19 +23,21 @@ import {
   useNavigate,
   useRevalidator,
 } from "react-router";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type {
   TermEditorData,
   TermVersionSummary,
 } from "../../../lib/cms/repositories/terms.server";
 import {
   baseOutdatedMessage,
+  LEGAL_REVIEW_MESSAGE,
   parseDraftClauses,
   readDraftClauseRows,
   TERM_LIMITS,
   type TermDraftClause,
   validateTermClausesForPublish,
 } from "../../../lib/cms/schemas/term-draft";
-import type { Locale, ValidationIssue } from "../../../lib/cms/types";
+import type { ValidationIssue } from "../../../lib/cms/types";
 import { studioDateTime } from "../../../lib/time/studio-display";
 import {
   type ActionData,
@@ -75,8 +77,6 @@ const SECTION_LABEL = {
   publication: "發布",
   history: "歷史紀錄",
 } as const;
-
-const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "英文" };
 
 type TermActionData = ActionData & {
   revision?: number;
@@ -405,7 +405,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
       event.preventDefault();
       const section = window.document.getElementById("section-publication");
       if (section instanceof HTMLDetailsElement) section.open = true;
-      setLegalError("請確認此版本已由合格的法律專業人士審閱。");
+      setLegalError(LEGAL_REVIEW_MESSAGE);
       legalRef.current?.focus();
     }
   };
@@ -592,7 +592,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
                 create={blankClause}
                 addLabel="新增條文"
                 max={TERM_LIMITS.clauses}
-                itemLabel={(index) => `第 ${index + 1} 條條文`}
+                itemLabel={(index) => `第 ${index + 1} 條`}
                 renderItem={(clause, index, field) => (
                   <ClauseFields
                     clause={clause}
@@ -660,7 +660,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
               {live
                 ? data.liveEffective
                   ? `已上線：v${live.versionNumber}，${studioDateTime(live.effectiveFrom ?? live.createdAt)}（台北時間）起生效。`
-                  : `已上線：v${live.versionNumber}，將於 ${studioDateTime(live.effectiveFrom ?? live.createdAt)}（台北時間）生效，目前尚未生效。`
+                  : `已發布：v${live.versionNumber}，將於 ${studioDateTime(live.effectiveFrom ?? live.createdAt)}（台北時間）生效。`
                 : "尚未發布。發布後會建立 v1。"}
             </p>
             <p className="studio-term-diff">

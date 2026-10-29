@@ -188,6 +188,9 @@ export function baseOutdatedMessage(
 /** The draft equals the live version (blocking). */
 export const NOTHING_TO_PUBLISH = "沒有可發布的內容：這與已上線的版本相同。";
 
+/** Publishing without the legal-review box checked (editor and server). */
+export const LEGAL_REVIEW_MESSAGE = "請確認此版本已由合格的法律專業人士審閱。";
+
 /**
  * Strict publish validation: errors block publishing, warnings never do.
  * `rows` (from `parseDraftClauses`) names and links each clause by its

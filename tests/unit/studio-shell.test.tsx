@@ -104,12 +104,15 @@ describe("Studio shell", () => {
 
   it("reads the badge counts out in Chinese", () => {
     const html = renderShell("/studio");
-    expect(html).toContain(
-      '<span aria-hidden="true">8</span><span class="visually-hidden">，8 項需要處理</span>',
+    // One string per link name: a visually-hidden count after the visible
+    // label would read as its own chunk ("總覽 ，8 項需要處理").
+    expect(html).toMatch(
+      /<a[^>]*aria-label="總覽，8 項需要處理"[^>]*><span>總覽<\/span><span class="studio-nav__count"><span aria-hidden="true">8<\/span><\/span><\/a>/,
     );
-    expect(html).toContain(
-      '<span aria-hidden="true">2</span><span class="visually-hidden">，2 件待審核</span>',
+    expect(html).toMatch(
+      /<a[^>]*aria-label="委託，2 件待審閱"[^>]*><span>委託<\/span><span class="studio-nav__count"><span aria-hidden="true">2<\/span><\/span><\/a>/,
     );
+    expect(html).not.toContain("待審核");
   });
 
   it("links out to preview, live site and Access sign-out", () => {
@@ -152,7 +155,7 @@ describe("Keyboard shortcut help", () => {
       ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與肯定、文章、服務"],
       ["g 再按 l d o ,", "社群連結、媒體庫、主頁、設定"],
       ["Alt + ↑ / ↓", "移動焦點所在的列（手動排序）"],
-      ["在拖曳把手上按 Space / Enter", "拿起或放下一列，拿起後用方向鍵移動"],
+      ["Space / Enter", "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動"],
       ["Escape", "關閉面板、對話框或選單"],
       ["?", "顯示這份說明"],
     ]);

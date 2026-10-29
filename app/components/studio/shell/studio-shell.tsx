@@ -135,22 +135,24 @@ export function StudioShell({
                 {group.items.map((item) => {
                   const count = item.count ? counts[item.count] : 0;
                   const current = active?.to === item.to;
+                  // One string for the name: a visually-hidden count after
+                  // the visible label would read as its own chunk.
+                  const spoken =
+                    count > 0
+                      ? `${item.label}，${count} ${item.count === "attention" ? "項需要處理" : "件待審閱"}`
+                      : undefined;
                   return (
                     <li key={item.to}>
                       <Link
                         className="studio-nav__link"
                         to={item.to}
                         aria-current={current ? "page" : undefined}
+                        aria-label={spoken}
                       >
                         <span>{item.label}</span>
                         {count > 0 ? (
                           <span className="studio-nav__count">
                             <span aria-hidden="true">{count}</span>
-                            <span className="visually-hidden">
-                              {item.count === "attention"
-                                ? `，${count} 項需要處理`
-                                : `，${count} 件待審核`}
-                            </span>
                           </span>
                         ) : null}
                       </Link>

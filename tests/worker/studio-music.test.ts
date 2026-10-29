@@ -199,6 +199,8 @@ describe("music list", () => {
     expect(await ids({ artist: "guest artist" })).toEqual([b]);
     expect(await ids({ year: 2024 })).toEqual([a]);
     expect(await ids({ role: "Mixing" })).toEqual([a]);
+    // The filter offers zh labels first (studioLabel); either locale matches.
+    expect(await ids({ role: "混音" })).toEqual([a]);
     expect(await ids({ featured: true })).toEqual([b]);
     expect(await ids({ status: "published" })).toEqual([]);
 
@@ -207,7 +209,7 @@ describe("music list", () => {
     expect(facets.artists).toEqual(
       expect.arrayContaining(["Kamel", "Guest Artist"]),
     );
-    expect(facets.roles).toEqual(expect.arrayContaining(["Mixing"]));
+    expect(facets.roles).toEqual(expect.arrayContaining(["混音"]));
   });
 
   it("reorders, archives, restores and duplicates from the list", async () => {

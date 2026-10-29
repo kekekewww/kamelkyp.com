@@ -6,6 +6,7 @@
  * themselves have no `name`.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { MediaSummary } from "../../../lib/cms/media/summary";
 import type { LocalizedBlocks } from "../../../lib/cms/types";
 import { MediaPicker, MediaThumb } from "../ui";
@@ -24,8 +25,8 @@ import {
 type Locale = "zh" | "en";
 
 const LOCALES: ReadonlyArray<{ key: Locale; label: string; lang: string }> = [
-  { key: "zh", label: "中文", lang: "zh-Hant" },
-  { key: "en", label: "英文", lang: "en" },
+  { key: "zh", label: LOCALE_NAME.zh, lang: "zh-Hant" },
+  { key: "en", label: LOCALE_NAME.en, lang: "en" },
 ];
 
 type Patch = Partial<Omit<EditorBlock, "key" | "type">>;
@@ -350,6 +351,7 @@ function LocalePanel({
                     <button
                       type="button"
                       className="studio-btn studio-btn--ghost studio-btn--compact"
+                      aria-label={`移除第 ${index + 1} 個區塊`}
                       onClick={() =>
                         onChange(
                           items.filter((entry) => entry.key !== item.key),
@@ -357,9 +359,6 @@ function LocalePanel({
                       }
                     >
                       移除
-                      <span className="visually-hidden">
-                        {`第 ${index + 1} 個區塊`}
-                      </span>
                     </button>
                   </div>
                 </div>
@@ -394,10 +393,10 @@ function LocalePanel({
             key={kind.type}
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
+            aria-label={`${kind.label}（${locale.label}）`}
             onClick={() => add(kind.type)}
           >
             {kind.label}
-            <span className="visually-hidden">{`（${locale.label}）`}</span>
           </button>
         ))}
       </fieldset>
