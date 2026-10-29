@@ -6,13 +6,16 @@
  *   tab is visible, and on focus — see `StudioSessionProvider`).
  * - `studioFetch()` sends JSON/uploads with the `X-Studio-CSRF` header and, on
  *   a 403, refreshes the token once and retries. A second 403 means the Access
- *   session ended: the caller shows "Session expired. Sign in again, then retry."
+ *   session ended: the caller shows `SESSION_EXPIRED_MESSAGE`.
  * - `studioSessionExpired()` tells an expired Access session apart from a real
  *   failure, for the Studio error screen.
  */
 
 export const STUDIO_CSRF_HEADER = "X-Studio-CSRF";
 export const SESSION_REFRESH_MS = 20 * 60 * 1000;
+
+/** What a caller shows on `SessionExpiredError`. */
+export const SESSION_EXPIRED_MESSAGE = "登入已過期。請重新登入後再試一次。";
 
 interface StudioSessionPayload {
   csrfToken: string;

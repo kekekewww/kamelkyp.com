@@ -88,7 +88,7 @@ export function TypeToConfirm({
         {label}
       </label>
       <p className="studio-hint">
-        Type <code>{expected}</code> exactly.
+        請一字不差地輸入 <code>{expected}</code>。
       </p>
       <input
         id={id}

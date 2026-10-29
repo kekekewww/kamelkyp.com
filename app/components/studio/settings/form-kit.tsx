@@ -80,7 +80,7 @@ export function LeaveGuard({
   return (
     <ConfirmDialog
       open={open}
-      title="Leave without saving?"
+      title="不儲存就離開嗎？"
       onClose={() => {
         if (blocker.state === "blocked") blocker.reset();
       }}
@@ -91,7 +91,7 @@ export function LeaveGuard({
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => blocker.state === "blocked" && blocker.reset()}
           >
-            Stay
+            繼續編輯
           </button>
           {onSaveAndLeave ? (
             <button
@@ -99,7 +99,7 @@ export function LeaveGuard({
               className="studio-btn studio-btn--primary studio-btn--compact"
               onClick={onSaveAndLeave}
             >
-              Save and leave
+              儲存後離開
             </button>
           ) : null}
           <button
@@ -107,12 +107,12 @@ export function LeaveGuard({
             className="studio-btn studio-btn--danger studio-btn--compact"
             onClick={() => blocker.state === "blocked" && blocker.proceed()}
           >
-            Discard
+            捨棄變更
           </button>
         </>
       }
     >
-      <p>Your changes on this page are not saved yet.</p>
+      <p>這個頁面的變更尚未儲存。</p>
     </ConfirmDialog>
   );
 }
@@ -130,21 +130,21 @@ export function BackupBanner({
   return (
     <div className="studio-kit-banner" role="status">
       <p className="studio-kit-banner__text">
-        Unsaved changes from {studioTime(savedAt)} found.
+        找到 {studioTime(savedAt)} 尚未儲存的變更。
       </p>
       <button
         type="button"
         className="studio-btn studio-btn--secondary studio-btn--compact"
         onClick={onRestore}
       >
-        Restore
+        還原
       </button>
       <button
         type="button"
         className="studio-btn studio-btn--ghost studio-btn--compact"
         onClick={onDiscard}
       >
-        Discard
+        捨棄變更
       </button>
     </div>
   );

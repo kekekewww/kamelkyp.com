@@ -1,11 +1,19 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { createRoutesStub, MemoryRouter } from "react-router";
+import { type Blocker, createRoutesStub, MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import {
+  BackupBanner,
+  LeaveGuard,
+} from "../../app/components/studio/settings/form-kit";
 import {
   Checkbox,
   ConfirmDialog,
+  EditorLayout,
   EmptyState,
+  EntryRow,
+  FilterBar,
   FlagBadge,
+  ListEditor,
   LocalizedTextArea,
   LocalizedTextField,
   MediaField,
@@ -21,6 +29,8 @@ import {
   StudioForm,
   StudioSessionProvider,
   TagInput,
+  TermMultiSelect,
+  TermSelect,
   ToastProvider,
   TypeToConfirm,
   ValidationChecklist,
@@ -53,12 +63,15 @@ const meta: EntityMeta = {
 
 describe("badges and state", () => {
   it("always names the status in words", () => {
-    expect(render(<StatusBadge status="draft" />)).toContain(">Draft<");
-    expect(render(<StatusBadge status="published" />)).toContain(
-      "studio-badge--published",
-    );
+    expect(render(<StatusBadge status="draft" />)).toContain(">草稿<");
+    const published = render(<StatusBadge status="published" />);
+    expect(published).toContain("studio-badge--published");
+    expect(published).toContain(">已發布<");
+    expect(render(<StatusBadge status="archived" />)).toContain(">已封存<");
     expect(render(<FlagBadge flag="TODO_CONTENT" />)).toContain("TODO_CONTENT");
-    expect(render(<FlagBadge flag="CHANGES" />)).toContain("Changes");
+    expect(render(<FlagBadge flag="CHANGES" />)).toContain(">有變更<");
+    expect(render(<FlagBadge flag="FEATURED" />)).toContain(">精選<");
+    expect(render(<FlagBadge flag="SHOWREEL" />)).toContain(">Showreel<");
   });
 
   it("announces the save state politely", () => {
@@ -67,7 +80,7 @@ describe("badges and state", () => {
     );
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
-    expect(html).toContain("UNSAVED CHANGES");
+    expect(html).toContain("尚未儲存的變更");
   });
 });
 
@@ -85,8 +98,16 @@ describe("fields", () => {
     expect(html).toContain('name="title.en"');
     expect(html).toContain('lang="zh-Hant"');
     expect(html).toContain('lang="en"');
-    expect(html).toContain("Required to publish");
+    expect(html).toContain("發布前必填");
     expect(html).toContain('value="訊號"');
+    // The locale markers are words, with the fill state for screen readers.
+    expect(html).toMatch(
+      /class="studio-localized__tag"[^>]*>.*?中文<span class="visually-hidden">（已填寫）<\/span><\/label>/,
+    );
+    expect(html).toMatch(
+      /class="studio-localized__tag"[^>]*>.*?英文<span class="visually-hidden">（未填寫）<\/span><\/label>/,
+    );
+    expect(html).not.toMatch(/>(ZH|EN)</);
     const area = render(
       <LocalizedTextArea name="story.context" label="Context" />,
     );
@@ -135,6 +156,24 @@ describe("fields", () => {
     expect(html).toContain("/en/works/");
     expect(html).toContain('name="slug"');
     expect(html).toContain('value="signal-garden"');
+    expect(html).toContain(">網址代稱</label>");
+    const auto = render(
+      <SlugField
+        entityType="project"
+        prefix="/en/works/"
+        titleField="title.en"
+      />,
+    );
+    expect(auto).toContain("依英文標題自動產生");
+    const locked = render(
+      <SlugField
+        entityType="service"
+        prefix="/en/services/"
+        defaultValue="full-mix"
+        locked
+      />,
+    );
+    expect(locked).toContain("委託服務的網址代稱固定，無法更改。");
   });
 
   it("summarises the chosen media asset and offers the picker", () => {
@@ -159,8 +198,19 @@ describe("fields", () => {
     expect(html).toContain('name="coverImageId"');
     expect(html).toContain('value="a1"');
     expect(html).toContain("cover.jpg");
-    expect(html).toContain("Change…");
-    expect(html).toContain("Alt text missing");
+    expect(html).toContain("圖片");
+    expect(html).toContain("更換…");
+    expect(html).toContain("移除");
+    expect(html).toContain("缺少替代文字（發布前需要）");
+    const empty = render(
+      <StudioSessionProvider
+        initial={{ csrfToken: "t", csrfExpiresAt: "", ownerEmail: "o" }}
+      >
+        <MediaField name="coverImageId" label="Cover image" value={null} />
+      </StudioSessionProvider>,
+    );
+    expect(empty).toContain("尚未選擇");
+    expect(empty).toContain("選擇…");
   });
 });
 
@@ -193,13 +243,14 @@ describe("forms and dialogs", () => {
     const html = render(
       <TypeToConfirm
         expected="signal-garden"
-        label="Type the slug to confirm"
-        confirmLabel="Delete permanently"
+        label="輸入網址代稱以確認"
+        confirmLabel="永久刪除"
         onConfirm={() => {}}
       />,
     );
-    expect(html).toContain("Type the slug to confirm");
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>Delete permanently/);
+    expect(html).toContain("輸入網址代稱以確認");
+    expect(html).toContain("請一字不差地輸入 <code>signal-garden</code>。");
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>永久刪除/);
     const dialog = render(
       <ConfirmDialog
         open
@@ -214,6 +265,40 @@ describe("forms and dialogs", () => {
     expect(dialog).toContain("Leave without saving?");
   });
 
+  it("asks before leaving unsaved changes and offers a backup", () => {
+    const blocker = {
+      state: "blocked",
+      reset: () => {},
+      proceed: () => {},
+      location: {
+        pathname: "/studio",
+        search: "",
+        hash: "",
+        state: null,
+        key: "k",
+      },
+    } as unknown as Blocker;
+    const guard = render(
+      <LeaveGuard blocker={blocker} onSaveAndLeave={() => {}} />,
+    );
+    expect(guard).toContain("不儲存就離開嗎？");
+    expect(guard).toContain(">繼續編輯<");
+    expect(guard).toContain(">儲存後離開<");
+    expect(guard).toContain(">捨棄變更<");
+    expect(guard).toContain("這個頁面的變更尚未儲存。");
+    const banner = render(
+      <BackupBanner
+        savedAt="2026-09-24T06:05:00Z"
+        onRestore={() => {}}
+        onDiscard={() => {}}
+      />,
+    );
+    // 06:05 UTC is 14:05 in Taipei.
+    expect(banner).toContain("找到 下午 2:05 尚未儲存的變更。");
+    expect(banner).toContain(">還原<");
+    expect(banner).toContain(">捨棄變更<");
+  });
+
   it("renders a status region for toasts", () => {
     const html = render(
       <ToastProvider>
@@ -223,15 +308,78 @@ describe("forms and dialogs", () => {
     expect(html).toContain('role="status"');
     expect(html).toContain("child");
   });
+
+  it("lists rows with Chinese controls and defaults", () => {
+    const html = render(
+      <ListEditor
+        name="links"
+        label="Links"
+        items={[{ url: "" }]}
+        create={() => ({ url: "" })}
+        renderItem={() => null}
+      />,
+    );
+    expect(html).toContain("將第 1 項上移");
+    expect(html).toContain("將第 1 項下移");
+    expect(html).toContain('移除<span class="visually-hidden">第 1 項</span>');
+    expect(html).toContain(">新增<");
+    const empty = render(
+      <ListEditor
+        name="links"
+        label="Links"
+        items={[]}
+        create={() => ({ url: "" })}
+        renderItem={() => null}
+      />,
+    );
+    expect(empty).toContain("尚無項目。");
+    const tags = render(
+      <TagInput name="tools" label="Tools" defaultValue={["D1"]} />,
+    );
+    expect(tags).toContain('aria-label="Tools：共 1 個"');
+    expect(tags).toContain('aria-label="移除「D1」"');
+    expect(tags).toContain('placeholder="輸入後按 Enter"');
+  });
+
+  it("offers Chinese term pickers", () => {
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => (
+          <>
+            <TermSelect name="primaryCategoryId" label="Category" terms={[]} />
+            <TermMultiSelect
+              name="tools"
+              label="Tools"
+              terms={[]}
+              vocabulary="tool"
+            />
+          </>
+        ),
+      },
+    ]);
+    const html = renderToStaticMarkup(<Stub />);
+    expect(html).toMatch(/<option value=""[^>]*>無<\/option>/);
+    expect(html).toContain(">新增項目<");
+  });
 });
 
 describe("publication", () => {
   it("offers state-appropriate actions", () => {
     const draft = render(<PublicationPanel meta={meta} />);
-    expect(draft).toContain(">Publish<");
-    expect(draft).toContain(">Archive<");
-    expect(draft).toContain(">Duplicate<");
-    expect(draft).toContain("Delete permanently");
+    expect(draft).toContain('aria-label="發布狀態"');
+    expect(draft).toContain(">草稿<");
+    expect(draft).toContain(">發布<");
+    expect(draft).toContain(">封存<");
+    expect(draft).toContain(">複製<");
+    expect(draft).toContain(">危險操作<");
+    expect(draft).toContain("永久刪除…");
+    expect(draft).toContain("要永久刪除嗎？");
+    expect(draft).toContain(">取消<");
+    expect(draft).toContain("輸入網址代稱以確認");
+    expect(draft).toMatch(/<button[^>]*disabled[^>]*>永久刪除</);
+    const noSlug = render(<PublicationPanel meta={{ ...meta, slug: null }} />);
+    expect(noSlug).toContain("輸入 DELETE 以確認");
 
     const changed = render(
       <PublicationPanel
@@ -247,15 +395,58 @@ describe("publication", () => {
     expect(changed).toContain(
       'class="studio-publication__stamp">2026/09/24 下午 10:02</span>',
     );
-    expect(changed).toContain(">Publish changes<");
-    expect(changed).toContain(">Revert to published<");
-    expect(changed).toContain(">Unpublish<");
-    expect(changed).not.toContain("Delete permanently");
+    expect(changed).toContain(">有變更<");
+    expect(changed).toContain(">發布變更<");
+    expect(changed).toContain(">還原為已發布版本<");
+    expect(changed).toContain(">取消發布<");
+    expect(changed).not.toContain("永久刪除");
+
+    const live = render(
+      <PublicationPanel
+        meta={{ ...meta, status: "published", publishedAt: meta.updatedAt }}
+        liveUrls={{ zh: "/zh/works/a", en: "/en/works/a" }}
+        previewUrl="/studio/preview/projects/p1"
+      />,
+    );
+    expect(live).toContain("查看正式網站：");
+    expect(live).toContain(
+      'href="/zh/works/a" target="_blank" rel="noopener">中文<',
+    );
+    expect(live).toContain(
+      'href="/en/works/a" target="_blank" rel="noopener">英文<',
+    );
+    expect(live).toContain(">預覽<");
 
     const archived = render(
       <PublicationPanel meta={{ ...meta, status: "archived" }} />,
     );
-    expect(archived).toContain(">Restore to draft<");
+    expect(archived).toContain(">還原為草稿<");
+  });
+
+  it("names the pending publish and counts its blocking issues", () => {
+    const html = render(
+      <PublicationPanel
+        meta={meta}
+        pendingIntent="publish"
+        issues={[
+          {
+            field: "title",
+            code: "required_locale",
+            severity: "error",
+            message: "英文標題為必填。",
+            locale: "en",
+          },
+          {
+            field: "year",
+            code: "required",
+            severity: "error",
+            message: "年份為必填。",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain(">發布中…<");
+    expect(html).toContain(">2 個問題<");
   });
 
   it("explains why TODO_CONTENT rows cannot be published", () => {
@@ -263,10 +454,11 @@ describe("publication", () => {
       <PublicationPanel meta={{ ...meta, todoContent: true }} />,
     );
     expect(html).toContain(
-      "Seeded sample content. Replace the text, then clear the TODO_CONTENT flag.",
+      "這是預先填入的示範內容。請替換文字，再清除 TODO_CONTENT 標記。",
     );
-    expect(html).toContain("This is real content");
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>Publish</);
+    expect(html).toContain("這是正式內容");
+    expect(html).toContain("儲存時會清除 TODO_CONTENT 標記。");
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>發布</);
   });
 
   it("never offers archive or delete for commission services", () => {
@@ -280,9 +472,9 @@ describe("publication", () => {
         }}
       />,
     );
-    expect(html).not.toContain(">Archive<");
-    expect(html).not.toContain("Delete permanently");
-    expect(html).toContain("commission");
+    expect(html).not.toContain(">封存<");
+    expect(html).not.toContain("永久刪除");
+    expect(html).toContain("這項服務已連結委託流程");
   });
 
   it("lists blocking issues before warnings", () => {
@@ -293,23 +485,43 @@ describe("publication", () => {
             field: "story.reflection",
             code: "one_locale_only",
             severity: "warning",
-            message: "Reflection is only in ZH.",
+            message: "心得只有中文版本，不會顯示在英文頁面。",
             locale: "en",
           },
           {
             field: "title",
             code: "required_locale",
             severity: "error",
-            message: "Title is required in EN.",
+            message: "英文標題為必填。",
             locale: "en",
           },
         ]}
       />,
     );
-    expect(html).toContain("1 issue blocks publishing");
-    expect(html.indexOf("Title is required")).toBeLessThan(
-      html.indexOf("Reflection is only"),
+    expect(html).toContain("1 個問題阻擋發布 · 1 個警告");
+    expect(html).toContain(">阻擋</span>英文標題為必填。");
+    expect(html).toContain(">警告</span>心得只有中文版本");
+    expect(html.indexOf("英文標題為必填")).toBeLessThan(
+      html.indexOf("心得只有中文版本"),
     );
+    expect(render(<ValidationChecklist issues={[]} />)).toContain(
+      "可以發布：沒有缺漏。",
+    );
+    expect(
+      render(
+        <ValidationChecklist
+          issues={[
+            {
+              field: "role",
+              code: "one_locale_only",
+              severity: "warning",
+              message: "角色只有中文版本，不會顯示在英文頁面。",
+              locale: "en",
+            },
+          ]}
+        />,
+      ),
+    ).toContain("沒有阻擋發布的問題 · 1 個警告");
   });
 });
 
@@ -344,18 +556,66 @@ describe("lists and preview", () => {
       />,
     );
     expect(html).toContain(
-      'aria-label="Reorder: Signal Garden, position 3 of 12"',
+      'aria-label="調整順序：Signal Garden，第 3 個，共 12 個"',
     );
-    expect(html).toContain("Move up");
-    expect(html).toContain("Move down");
+    expect(html).toContain(">上移<");
+    expect(html).toContain(">下移<");
+  });
+
+  it("filters lists in Chinese and names untitled rows", () => {
+    const Stub = createRoutesStub([
+      { path: "/", Component: () => <FilterBar label="篩選作品" q="" /> },
+    ]);
+    const html = renderToStaticMarkup(<Stub />);
+    expect(html).toContain('aria-label="篩選作品"');
+    expect(html).toContain(">搜尋</label>");
+    expect(html).toContain('placeholder="搜尋標題與內容  /"');
+    expect(html).toContain(">狀態</legend>");
+    for (const label of ["未封存", "草稿", "已發布", "已封存", "全部"]) {
+      expect(html).toContain(`<span>${label}</span>`);
+    }
+    expect(html).toContain(">套用<");
+    const row = render(
+      <ul>
+        <EntryRow href="/studio/projects/p1" title="" status="draft" />
+      </ul>,
+    );
+    expect(row).toContain('class="studio-row__untitled">未命名<');
   });
 
   it("frames the preview route for the chosen locale", () => {
     const html = render(
-      <PreviewPane src="/studio/preview/projects/p1" title="Signal Garden" />,
+      <PreviewPane
+        src="/studio/preview/projects/p1"
+        title="Signal Garden"
+        onHide={() => {}}
+      />,
     );
     expect(html).toContain('src="/studio/preview/projects/p1?locale=zh"');
     expect(html).toContain('name="studio-preview"');
-    expect(html).toContain("Preview: Signal Garden");
+    expect(html).toContain('title="預覽：Signal Garden"');
+    expect(html).toContain('aria-label="預覽"');
+    expect(html).toContain('aria-label="預覽語言"');
+    expect(html).toContain('aria-label="預覽寬度"');
+    // The toggle previews the public site in both languages.
+    expect(html).toMatch(/aria-pressed="true"[^>]*>中文</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>英文</);
+    expect(html).toContain(">桌機<");
+    expect(html).toContain(">手機<");
+    expect(html).toContain(">在新分頁開啟<");
+    expect(html).toContain(">隱藏預覽<");
+  });
+
+  it("indexes editor sections in Chinese", () => {
+    const html = render(
+      <EditorLayout
+        sections={[{ id: "basic", label: "基本資料", dirty: true, issues: 2 }]}
+      >
+        <p>form</p>
+      </EditorLayout>,
+    );
+    expect(html).toContain('aria-label="區段"');
+    expect(html).toContain("，有尚未儲存的變更");
+    expect(html).toContain("，2 個問題阻擋發布");
   });
 });

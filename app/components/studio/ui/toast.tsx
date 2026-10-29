@@ -87,7 +87,7 @@ function Toast({
       <button
         type="button"
         className="studio-toast__close"
-        aria-label="Dismiss"
+        aria-label="關閉"
         onClick={() => onDismiss(toast.id)}
       >
         ×

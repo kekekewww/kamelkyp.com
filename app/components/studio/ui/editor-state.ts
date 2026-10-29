@@ -48,19 +48,19 @@ export function saveStateReducer(
   }
 }
 
-/** `SAVED 下午 2:02` · `NO CHANGES` · `UNSAVED CHANGES` · `SAVING…` · `ERROR — RETRY`. */
+/** `已儲存 下午 2:02` · `沒有變更` · `尚未儲存的變更` · `儲存中…` · `儲存失敗，請重試`. */
 export function saveStateLabel(state: SaveState): string {
   switch (state.kind) {
     case "saved":
       return state.lastSavedAt
-        ? `SAVED ${studioTime(state.lastSavedAt)}`
-        : "NO CHANGES";
+        ? `已儲存 ${studioTime(state.lastSavedAt)}`
+        : "沒有變更";
     case "unsaved":
-      return "UNSAVED CHANGES";
+      return "尚未儲存的變更";
     case "saving":
-      return "SAVING…";
+      return "儲存中…";
     case "error":
-      return "ERROR — RETRY";
+      return "儲存失敗，請重試";
   }
 }
 

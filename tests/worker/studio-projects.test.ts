@@ -630,7 +630,11 @@ describe("editor actions", () => {
       editorForm(0, { "title.en": "Second tab" }),
     );
     expect(stale.init?.status).toBe(409);
-    expect(stale.data).toMatchObject({ ok: false, code: "stale_revision" });
+    expect(stale.data).toMatchObject({
+      ok: false,
+      code: "stale_revision",
+      message: "這個項目已在其他地方被修改。",
+    });
   });
 
   it("returns structural issues inline and saves nothing", async () => {
@@ -659,6 +663,7 @@ describe("editor actions", () => {
     );
     expect(response.init?.status).toBe(409);
     expect(response.data.code).toBe("slug_taken");
+    expect(response.data.message).toBe("已有其他項目使用這個網址代稱。");
   });
 
   it("requires the revision field for content intents", async () => {

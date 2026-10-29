@@ -192,7 +192,7 @@ describe("ServiceEditor", () => {
     expect(html).toContain("Sound Design");
     expect(html).toContain("Description is required in EN.");
     expect(html).toContain('name="expectedRevision" value="2"');
-    expect(html).toContain("SAVED ");
+    expect(html).toContain("已儲存 ");
   });
 
   it("locks the slug and hides archive for commission services", () => {
@@ -218,7 +218,7 @@ describe("ServiceEditor", () => {
       />,
       "/studio/services/svc-1",
     );
-    expect(html).toContain("This slug is fixed for commission services.");
+    expect(html).toContain("委託服務的網址代稱固定，無法更改。");
     expect(html).not.toContain('value="archive"');
     expect(html).toContain("NT$4,321");
     expect(html).toContain('href="/en/mixing/full"');

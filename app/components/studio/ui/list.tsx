@@ -15,11 +15,11 @@ import {
 } from "./reorder";
 
 const STATUS_FILTERS = [
-  { value: "active", label: "Active" },
-  { value: "draft", label: "Draft" },
-  { value: "published", label: "Published" },
-  { value: "archived", label: "Archived" },
-  { value: "all", label: "All" },
+  { value: "active", label: "未封存" },
+  { value: "draft", label: "草稿" },
+  { value: "published", label: "已發布" },
+  { value: "archived", label: "已封存" },
+  { value: "all", label: "全部" },
 ] as const;
 
 export type StatusFilter = (typeof STATUS_FILTERS)[number]["value"];
@@ -69,7 +69,7 @@ export function FilterBar({
     >
       <div className="studio-filterbar__search">
         <label className="visually-hidden" htmlFor="studio-filter-q">
-          Search
+          搜尋
         </label>
         <input
           ref={searchRef}
@@ -77,12 +77,12 @@ export function FilterBar({
           className="studio-input"
           type="search"
           name="q"
-          placeholder="Search titles and details  /"
+          placeholder="搜尋標題與內容  /"
           defaultValue={q}
         />
       </div>
       <fieldset className="studio-segmented">
-        <legend className="visually-hidden">Status</legend>
+        <legend className="visually-hidden">狀態</legend>
         {STATUS_FILTERS.map((option) => (
           <label className="studio-segmented__option" key={option.value}>
             <input
@@ -103,7 +103,7 @@ export function FilterBar({
         type="submit"
         className="studio-btn studio-btn--ghost studio-btn--compact"
       >
-        Apply
+        套用
       </button>
     </Form>
   );
@@ -187,7 +187,7 @@ export function EntryRow({
       {handle ? <div className="studio-row__handle">{handle}</div> : null}
       <Link className="studio-row__link" to={href}>
         <span className="studio-row__title">
-          {title || <span className="studio-row__untitled">Untitled</span>}
+          {title || <span className="studio-row__untitled">未命名</span>}
           {secondary ? (
             <span className="studio-row__secondary" lang="en">
               {secondary}
@@ -231,7 +231,7 @@ export function OrderControls({
       <button
         type="button"
         className="studio-order__handle"
-        aria-label={`Reorder: ${label}, position ${index + 1} of ${total}`}
+        aria-label={`調整順序：${label}，第 ${index + 1} 個，共 ${total} 個`}
         aria-pressed={picked}
         {...handleProps}
       >
@@ -243,7 +243,7 @@ export function OrderControls({
         onClick={() => onMove(-1)}
         disabled={index === 0}
       >
-        <span className="visually-hidden">Move up</span>
+        <span className="visually-hidden">上移</span>
         <span aria-hidden="true">↑</span>
       </button>
       <button
@@ -252,7 +252,7 @@ export function OrderControls({
         onClick={() => onMove(1)}
         disabled={index === total - 1}
       >
-        <span className="visually-hidden">Move down</span>
+        <span className="visually-hidden">下移</span>
         <span aria-hidden="true">↓</span>
       </button>
     </div>

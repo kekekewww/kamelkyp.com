@@ -56,19 +56,15 @@ export function ValidationChecklist({
   const errors = issues.filter((issue) => issue.severity === "error");
   const warnings = issues.filter((issue) => issue.severity === "warning");
   if (issues.length === 0) {
-    return (
-      <p className="studio-checklist__ok">Ready to publish: nothing missing.</p>
-    );
+    return <p className="studio-checklist__ok">可以發布：沒有缺漏。</p>;
   }
   return (
     <div className="studio-checklist">
       <p className="studio-checklist__summary">
         {errors.length === 0
-          ? "Nothing blocks publishing."
-          : `${errors.length} ${errors.length === 1 ? "issue blocks" : "issues block"} publishing`}
-        {warnings.length > 0
-          ? ` · ${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`
-          : ""}
+          ? "沒有阻擋發布的問題"
+          : `${errors.length} 個問題阻擋發布`}
+        {warnings.length > 0 ? ` · ${warnings.length} 個警告` : ""}
       </p>
       <ul className="studio-checklist__list">
         {uniqueIssues([...errors, ...warnings]).map(([key, issue]) => (
@@ -82,7 +78,7 @@ export function ValidationChecklist({
               onClick={() => focusIssueField(issue)}
             >
               <span className="studio-checklist__severity">
-                {issue.severity === "error" ? "Blocks" : "Warning"}
+                {issue.severity === "error" ? "阻擋" : "警告"}
               </span>
               {issue.message}
             </button>
@@ -111,13 +107,12 @@ export function PublicationPanel({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const commission = Boolean(meta.commissionServiceId);
   const blocking = issues.filter((issue) => issue.severity === "error").length;
-  const publishLabel =
-    meta.status === "published" ? "Publish changes" : "Publish";
+  const publishLabel = meta.status === "published" ? "發布變更" : "發布";
   const deletable = !commission && meta.status !== "published";
   const confirmation = meta.slug ?? "DELETE";
 
   return (
-    <section className="studio-publication" aria-label="Publication">
+    <section className="studio-publication" aria-label="發布狀態">
       <div className="studio-publication__status">
         <StatusBadge status={meta.status} />
         {meta.status === "published" && meta.publishedAt ? (
@@ -133,18 +128,18 @@ export function PublicationPanel({
 
       {liveUrls && meta.status === "published" ? (
         <p className="studio-publication__links">
-          View live{" "}
+          查看正式網站：
           <a href={liveUrls.zh} target="_blank" rel="noopener">
-            ZH
+            中文
           </a>{" "}
           <a href={liveUrls.en} target="_blank" rel="noopener">
-            EN
+            英文
           </a>
           {previewUrl ? (
             <>
               {" · "}
               <a href={previewUrl} target="_blank" rel="noopener">
-                Preview
+                預覽
               </a>
             </>
           ) : null}
@@ -153,14 +148,11 @@ export function PublicationPanel({
 
       {meta.todoContent ? (
         <div className="studio-publication__todo">
-          <p>
-            Seeded sample content. Replace the text, then clear the TODO_CONTENT
-            flag.
-          </p>
+          <p>這是預先填入的示範內容。請替換文字，再清除 TODO_CONTENT 標記。</p>
           <Checkbox
             name="clearTodoContent"
-            label="This is real content"
-            hint="Clears the TODO_CONTENT flag when you save."
+            label="這是正式內容"
+            hint="儲存時會清除 TODO_CONTENT 標記。"
           />
         </div>
       ) : null}
@@ -173,7 +165,7 @@ export function PublicationPanel({
             variant="primary"
             disabled={meta.todoContent}
             pending={pendingIntent === "publish"}
-            pendingLabel="Publishing…"
+            pendingLabel="發布中…"
             aria-describedby={blocking ? "studio-publish-issues" : undefined}
           >
             {publishLabel}
@@ -184,63 +176,59 @@ export function PublicationPanel({
             className="studio-publication__count"
             id="studio-publish-issues"
           >
-            {blocking} {blocking === 1 ? "issue" : "issues"}
+            {blocking} 個問題
           </span>
         ) : null}
         {meta.status === "published" && meta.hasUnpublishedChanges ? (
           <IntentButton intent="revert" variant="ghost" compact>
-            Revert to published
+            還原為已發布版本
           </IntentButton>
         ) : null}
         {meta.status === "published" ? (
           <IntentButton intent="unpublish" variant="secondary" compact>
-            Unpublish
+            取消發布
           </IntentButton>
         ) : null}
         {meta.status === "archived" ? (
           <IntentButton intent="restore" variant="secondary" compact>
-            Restore to draft
+            還原為草稿
           </IntentButton>
         ) : null}
         {meta.status !== "archived" && !commission ? (
           <IntentButton intent="archive" variant="ghost" compact>
-            Archive
+            封存
           </IntentButton>
         ) : null}
         {meta.status !== "archived" ? (
           <IntentButton intent="duplicate" variant="ghost" compact>
-            Duplicate
+            複製
           </IntentButton>
         ) : null}
       </div>
 
       {commission ? (
         <p className="studio-hint">
-          This service is linked to the commission wizard. It cannot be archived
-          or deleted; unpublishing also removes it from the commission choices.
-          Its price comes from Pricing.
+          這項服務已連結委託流程，無法封存或刪除；取消發布後，也會從委託選項中移除。它的價格在「價格」頁設定。
         </p>
       ) : null}
 
       {deletable ? (
         <details className="studio-danger">
-          <summary className="studio-danger__summary">Danger zone</summary>
+          <summary className="studio-danger__summary">危險操作</summary>
           <p className="studio-hint">
-            Permanent delete removes this entry, its slug redirects, its
-            homepage slot and its media usage records. It cannot be undone;
-            archive keeps it recoverable.
+            永久刪除會移除這個項目、它的網址代稱轉址、主頁版位與媒體使用紀錄，而且無法復原；封存則可以再還原。
           </p>
           <button
             type="button"
             className="studio-btn studio-btn--danger studio-btn--compact"
             onClick={() => setConfirmDelete(true)}
           >
-            Delete permanently…
+            永久刪除…
           </button>
           <ConfirmDialog
             open={confirmDelete}
             tone="danger"
-            title="Delete permanently?"
+            title="要永久刪除嗎？"
             onClose={() => setConfirmDelete(false)}
             actions={
               <button
@@ -248,18 +236,14 @@ export function PublicationPanel({
                 className="studio-btn studio-btn--ghost studio-btn--compact"
                 onClick={() => setConfirmDelete(false)}
               >
-                Cancel
+                取消
               </button>
             }
           >
             <TypeToConfirm
               expected={confirmation}
-              label={
-                meta.slug
-                  ? "Type the slug to confirm"
-                  : "Type DELETE to confirm"
-              }
-              confirmLabel="Delete permanently"
+              label={meta.slug ? "輸入網址代稱以確認" : "輸入 DELETE 以確認"}
+              confirmLabel="永久刪除"
               submit
             />
           </ConfirmDialog>

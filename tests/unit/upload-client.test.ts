@@ -5,6 +5,7 @@ import {
   type UploadXhr,
   uploadFile,
 } from "../../app/components/studio/media/upload-client";
+import { SESSION_EXPIRED_MESSAGE } from "../../app/lib/cms/studio/session.client";
 
 const MB = 1024 * 1024;
 
@@ -270,5 +271,29 @@ describe("streamed upload client", () => {
         createXhr: () => new FakeXhr(),
       }),
     ).rejects.toMatchObject({ code: "aborted" });
+  });
+
+  it("asks the owner to sign in again once the session has ended", async () => {
+    // The declaration is refused and the token refresh fails: Access ended.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(403, {})),
+    );
+    await expect(
+      uploadFile(
+        {
+          file: sizedFile("a.png", "image/png", 10),
+          mimeType: "image/png",
+          metadata: {},
+          title: { zh: "", en: "" },
+          alt: { zh: "", en: "" },
+        },
+        { csrfToken: "t", createXhr: () => new FakeXhr() },
+      ),
+    ).rejects.toMatchObject({
+      code: "session_expired",
+      message: SESSION_EXPIRED_MESSAGE,
+    });
+    expect(SESSION_EXPIRED_MESSAGE).toBe("登入已過期。請重新登入後再試一次。");
   });
 });

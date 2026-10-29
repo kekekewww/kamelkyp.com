@@ -130,15 +130,15 @@ export function reorderAnnouncement(
   index: number,
   total: number,
 ): string {
-  const position = `position ${index + 1} of ${total}`;
+  const position = `第 ${index + 1} 個，共 ${total} 個`;
   switch (event) {
     case "picked":
-      return `Picked up ${label}, ${position}.`;
+      return `已拿起「${label}」，目前在${position}。`;
     case "moved":
-      return `${label} moved to ${position}.`;
+      return `「${label}」已移到${position}。`;
     case "dropped":
-      return `${label} dropped at ${position}.`;
+      return `「${label}」已放在${position}。`;
     case "cancelled":
-      return `Reorder cancelled. ${label} returned to ${position}.`;
+      return `已取消調整順序。「${label}」回到${position}。`;
   }
 }

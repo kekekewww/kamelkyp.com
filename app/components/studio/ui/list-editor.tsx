@@ -19,9 +19,9 @@ export function ListEditor<T>({
   items,
   create,
   renderItem,
-  addLabel = "Add",
+  addLabel = "新增",
   max = 50,
-  itemLabel = (index) => `Item ${index + 1}`,
+  itemLabel = (index) => `第 ${index + 1} 項`,
 }: {
   name: string;
   label: string;
@@ -54,7 +54,7 @@ export function ListEditor<T>({
   return (
     <fieldset className="studio-list-editor">
       <legend className="studio-field__label">{label}</legend>
-      {rows.length === 0 ? <p className="studio-hint">None yet.</p> : null}
+      {rows.length === 0 ? <p className="studio-hint">尚無項目。</p> : null}
       <ol className="studio-list-editor__rows">
         {rows.map((row, index) => (
           <li className="studio-list-editor__row" key={row.key}>
@@ -69,7 +69,7 @@ export function ListEditor<T>({
                 disabled={index === 0}
               >
                 <span className="visually-hidden">
-                  Move {itemLabel(index)} up
+                  將{itemLabel(index)}上移
                 </span>
                 <span aria-hidden="true">↑</span>
               </button>
@@ -80,7 +80,7 @@ export function ListEditor<T>({
                 disabled={index === rows.length - 1}
               >
                 <span className="visually-hidden">
-                  Move {itemLabel(index)} down
+                  將{itemLabel(index)}下移
                 </span>
                 <span aria-hidden="true">↓</span>
               </button>
@@ -93,8 +93,8 @@ export function ListEditor<T>({
                   )
                 }
               >
-                Remove
-                <span className="visually-hidden"> {itemLabel(index)}</span>
+                移除
+                <span className="visually-hidden">{itemLabel(index)}</span>
               </button>
             </div>
           </li>
@@ -152,14 +152,17 @@ export function TagInput({
         {label}
       </label>
       <input type="hidden" name={`${name}:json`} value={JSON.stringify(tags)} />
-      <ul className="studio-tags__list" aria-label={`${label}: ${tags.length}`}>
+      <ul
+        className="studio-tags__list"
+        aria-label={`${label}：共 ${tags.length} 個`}
+      >
         {tags.map((tag) => (
           <li className="studio-tag" key={tag}>
             <span>{tag}</span>
             <button
               type="button"
               className="studio-tag__remove"
-              aria-label={`Remove ${tag}`}
+              aria-label={`移除「${tag}」`}
               onClick={() => setTags(tags.filter((item) => item !== tag))}
             >
               ×
@@ -172,7 +175,7 @@ export function TagInput({
         id={id}
         className="studio-input"
         value={draft}
-        placeholder="Type and press Enter"
+        placeholder="輸入後按 Enter"
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === ",") {

@@ -26,7 +26,7 @@ export function EditorLayout({
 }) {
   return (
     <div className="studio-editor" data-preview={preview ? "" : undefined}>
-      <nav className="studio-editor__index" aria-label="Sections">
+      <nav className="studio-editor__index" aria-label="區段">
         <ol>
           {sections.map((section) => (
             <li key={section.id}>
@@ -44,14 +44,14 @@ export function EditorLayout({
                 <span>{section.label}</span>
                 {section.dirty ? (
                   <span className="studio-editor__dirty">
-                    <span className="visually-hidden">, unsaved edits</span>
+                    <span className="visually-hidden">，有尚未儲存的變更</span>
                   </span>
                 ) : null}
                 {section.issues ? (
                   <span className="studio-editor__issues">
                     <span aria-hidden="true">{section.issues}</span>
                     <span className="visually-hidden">
-                      {`, ${section.issues} blocking ${section.issues === 1 ? "issue" : "issues"}`}
+                      {`，${section.issues} 個問題阻擋發布`}
                     </span>
                   </span>
                 ) : null}

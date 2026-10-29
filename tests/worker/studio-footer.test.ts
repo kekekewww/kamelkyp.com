@@ -721,6 +721,7 @@ describe("other intents and sources", () => {
     const result = await act([["intent", "publish"]]);
     expect(result.status).toBe(422);
     expect(result.body.code).toBe("unknown_intent");
+    expect(result.body.message).toBe("未知的操作「publish」。");
   });
 
   it("follows the header navigation visibility", async () => {

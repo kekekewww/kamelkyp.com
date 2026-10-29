@@ -37,14 +37,14 @@ export type EditorBlock =
   | { key: string; type: "divider" };
 
 export const BLOCK_KINDS: ReadonlyArray<{ type: BlockKind; label: string }> = [
-  { type: "paragraph", label: "Paragraph" },
-  { type: "heading", label: "Heading" },
-  { type: "list", label: "List" },
-  { type: "quote", label: "Quote" },
-  { type: "media", label: "Media" },
-  { type: "external_image", label: "Image URL" },
-  { type: "external_link", label: "Link" },
-  { type: "divider", label: "Divider" },
+  { type: "paragraph", label: "段落" },
+  { type: "heading", label: "標題" },
+  { type: "list", label: "清單" },
+  { type: "quote", label: "引言" },
+  { type: "media", label: "媒體" },
+  { type: "external_image", label: "圖片網址" },
+  { type: "external_link", label: "連結" },
+  { type: "divider", label: "分隔線" },
 ];
 
 export const BLOCK_LABEL: Record<BlockKind, string> = Object.fromEntries(
@@ -277,53 +277,51 @@ function blockProblems(block: ContentBlock): string[] {
   switch (block.type) {
     case "heading":
       if (block.text.length > 180) {
-        problems.push("Headings are limited to 180 characters.");
+        problems.push("標題最多 180 個字元。");
       }
       break;
     case "paragraph":
       if (block.text.length > 8000) {
-        problems.push(
-          "Paragraphs are limited to 8,000 characters; split this one.",
-        );
+        problems.push("段落最多 8,000 個字元，請拆成多段。");
       }
       break;
     case "list":
       if (block.items.length > 100) {
-        problems.push("Lists are limited to 100 items.");
+        problems.push("清單最多 100 個項目。");
       }
       if (block.items.some((entry) => entry.length > 1000)) {
-        problems.push("Each list item is limited to 1,000 characters.");
+        problems.push("每個清單項目最多 1,000 個字元。");
       }
       if (new Set(block.items).size !== block.items.length) {
-        problems.push("Each list item must be different.");
+        problems.push("清單項目不能重複。");
       }
       break;
     case "quote":
-      if (!block.text) problems.push("Add the quote text.");
+      if (!block.text) problems.push("請輸入引言內容。");
       if (block.text.length > 2000) {
-        problems.push("Quotes are limited to 2,000 characters.");
+        problems.push("引言最多 2,000 個字元。");
       }
       if ((block.attribution ?? "").length > 200) {
-        problems.push("The attribution is limited to 200 characters.");
+        problems.push("出處最多 200 個字元。");
       }
       break;
     case "external_image":
       if (!isHttps(block.url)) {
-        problems.push("Use an https:// image address.");
+        problems.push("請使用 https:// 開頭的圖片網址。");
       }
-      if (!block.alt) problems.push("Add alt text describing the image.");
+      if (!block.alt) problems.push("請加上描述圖片的替代文字。");
       if (block.alt.length > 300) {
-        problems.push("Alt text is limited to 300 characters.");
+        problems.push("替代文字最多 300 個字元。");
       }
       if ((block.caption ?? "").length > 500) {
-        problems.push("Captions are limited to 500 characters.");
+        problems.push("圖說最多 500 個字元。");
       }
       break;
     case "external_link":
-      if (!isHttps(block.url)) problems.push("Use an https:// link.");
-      if (!block.label) problems.push("Add the link label.");
+      if (!isHttps(block.url)) problems.push("請使用 https:// 開頭的連結。");
+      if (!block.label) problems.push("請輸入連結文字。");
       if (block.label.length > 200) {
-        problems.push("Link labels are limited to 200 characters.");
+        problems.push("連結文字最多 200 個字元。");
       }
       break;
     case "media":
@@ -331,7 +329,7 @@ function blockProblems(block: ContentBlock): string[] {
       break;
   }
   if (problems.length === 0 && !ContentBlockSchema.safeParse(block).success) {
-    problems.push("This block cannot be saved. Check its fields.");
+    problems.push("這個區塊無法儲存，請檢查欄位。");
   }
   return problems;
 }
@@ -347,7 +345,7 @@ export function serializeBlocks(items: readonly EditorBlock[]): {
     if (isEmpty(item)) continue;
     const block = toBlock(item);
     const problems = blockProblems(block);
-    if (problems.length > 0) errors[item.key] = problems.join(" ");
+    if (problems.length > 0) errors[item.key] = problems.join("");
     blocks.push(block);
   }
   return { blocks, errors };

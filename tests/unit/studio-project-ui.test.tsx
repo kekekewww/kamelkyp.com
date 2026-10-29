@@ -153,8 +153,8 @@ describe("projects list", () => {
     expect(html).toContain("Signal Garden");
     expect(html).toContain("studio-badge--draft");
     expect(html).toContain("studio-badge--published");
-    expect(html).toContain(">Changes<");
-    expect(html).toContain(">Featured<");
+    expect(html).toContain(">有變更<");
+    expect(html).toContain(">精選<");
     expect(html).toContain("2026 · Software +1");
     expect(html).toContain("3 小時前");
     expect(html).toContain('href="/studio/projects/new"');
@@ -165,7 +165,9 @@ describe("projects list", () => {
       <ProjectsListView data={listData()} />,
       "/studio/projects",
     );
-    expect(manual).toContain('aria-label="Reorder: 訊號花園, position 1 of 2"');
+    expect(manual).toContain(
+      'aria-label="調整順序：訊號花園，第 1 個，共 2 個"',
+    );
     const filtered = render(
       <ProjectsListView
         data={listData({
@@ -175,7 +177,7 @@ describe("projects list", () => {
       />,
       "/studio/projects",
     );
-    expect(filtered).not.toContain("Reorder: 訊號花園");
+    expect(filtered).not.toContain("調整順序：訊號花園");
     expect(filtered).toContain("Clear filters");
   });
 
@@ -190,7 +192,7 @@ describe("projects list", () => {
     expect(html).toContain("Not live until published");
     expect(html.match(/Over the limit/g)).toHaveLength(1);
     expect(html).toMatch(/超出名額[\s\S]*Over the limit/);
-    expect(html).toContain('aria-label="Reorder: 室內音, position 1 of 4"');
+    expect(html).toContain('aria-label="調整順序：室內音，第 1 個，共 4 個"');
     expect(html).toContain("Remove from homepage");
   });
 
@@ -351,7 +353,7 @@ describe("project editor", () => {
       <ProjectEditor data={editorData()} />,
       "/studio/projects/p-1",
     );
-    expect(html).toContain("SAVED");
+    expect(html).toContain("已儲存");
     expect(html).toMatch(/Publish · 2 issues/);
     expect(html).toContain('value="save"');
     expect(html).toContain("Preview changes");
@@ -363,7 +365,7 @@ describe("project editor", () => {
       "/studio/projects/p-1",
     );
     expect(html).toContain("Year is required.");
-    expect(html).toContain("2 issues block publishing");
+    expect(html).toContain("2 個問題阻擋發布");
   });
 
   it("edits the body blocks with the block editor, one field per locale", () => {
@@ -383,7 +385,7 @@ describe("project editor", () => {
     expect(html).toContain('name="body.en:json" value="[]"');
     expect(html).toContain("Additional content blocks");
     expect(html).toContain("Shown after the case study on the public page.");
-    expect(html).toContain(" · 1 block");
+    expect(html).toContain(" · 1 個區塊");
     expect(html).not.toContain("Remove the blocks on save");
     expect(html).not.toContain("Imported from the old admin");
   });
@@ -424,10 +426,10 @@ describe("project editor", () => {
     // Both locale tabs are marked; the open ZH tab shows its message inline
     // (not only in the checklist).
     expect(blocks).toMatch(
-      /class="studio-blocks__tab" data-invalid="">ZH<span/,
+      /class="studio-blocks__tab" data-invalid="">中文<span/,
     );
     expect(blocks).toMatch(
-      /class="studio-blocks__tab" data-invalid="">EN<span/,
+      /class="studio-blocks__tab" data-invalid="">英文<span/,
     );
     expect(blocks).toContain(
       '<p class="studio-field__error" role="alert">Add EN alt text to this image before publishing.</p>',
@@ -475,7 +477,7 @@ describe("project editor", () => {
     expect(html).toContain("Unpublished changes in Basic, Case study");
     expect(html).toContain('href="/en/works/signal-garden"');
     expect(html).toContain("/en/works/old-garden");
-    expect(html).toContain(">Publish changes<");
+    expect(html).toContain(">發布變更<");
     expect(html).toContain("Remove from homepage");
   });
 
@@ -486,7 +488,7 @@ describe("project editor", () => {
       />,
       "/studio/projects/p-1",
     );
-    expect(html).toContain("This is real content");
+    expect(html).toContain("這是正式內容");
   });
 });
 
@@ -499,7 +501,7 @@ describe("quick create", () => {
     expect(html).toContain('name="title.zh"');
     expect(html).toContain('name="title.en"');
     expect(html).toContain('name="slug"');
-    expect(html).toContain("Auto from EN title");
+    expect(html).toContain("依英文標題自動產生");
     expect(html).toContain('name="primaryCategoryId"');
     expect(html).toContain('value="create"');
     expect(html).toContain("Create draft");

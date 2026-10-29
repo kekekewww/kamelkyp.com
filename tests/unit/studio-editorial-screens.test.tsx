@@ -127,10 +127,10 @@ describe("recognition list", () => {
     expect(html).toContain(">2026<");
     expect(html).toContain(">2025<");
     expect(html).toContain("活動 a");
-    expect(html).toContain("Featured");
-    expect(html).toContain("Reorder: 活動 a, position 1 of 2");
-    expect(html).toContain("Reorder: 活動 b, position 2 of 2");
-    expect(html).not.toContain("Reorder: 活動 c");
+    expect(html).toContain(">精選<");
+    expect(html).toContain("調整順序：活動 a，第 1 個，共 2 個");
+    expect(html).toContain("調整順序：活動 b，第 2 個，共 2 個");
+    expect(html).not.toContain("調整順序：活動 c");
     expect(html).toContain("p3-handle-spacer");
     expect(html).toContain('aria-keyshortcuts="n"');
     expect(html).toContain('href="/studio/recognition/new"');
@@ -149,7 +149,7 @@ describe("recognition list", () => {
         })}
       />,
     );
-    expect(html).not.toContain("Reorder:");
+    expect(html).not.toContain("調整順序：");
   });
 
   it("invites the first entry, or clearing filters", () => {
@@ -220,8 +220,8 @@ describe("recognition editor", () => {
     expect(html).toContain("Publish · 2 issues");
     expect(html).toContain("Event is required in EN.");
     expect(html).toContain('form="recognition-editor-form"');
-    expect(html).toContain("NO CHANGES");
-    expect(html).toContain("Type DELETE to confirm");
+    expect(html).toContain("沒有變更");
+    expect(html).toContain("輸入 DELETE 以確認");
     expect(html).toContain("Feature on homepage");
   });
 });
@@ -284,7 +284,7 @@ describe("writing list", () => {
     expect(html).toContain("Substack · Link missing");
     expect(html).toContain("Unlisted");
     expect(html).toContain(">No date<");
-    expect(html).toContain("Reorder: 文章 a, position 1 of 2");
+    expect(html).toContain("調整順序：文章 a，第 1 個，共 2 個");
   });
 });
 
@@ -383,7 +383,7 @@ describe("social links", () => {
     expect(preview).not.toContain("Website repository");
     expect(html).toContain('value="update"');
     expect(html).toContain('value="create"');
-    expect(html).toContain("Reorder: GitHub, position 1 of 2");
+    expect(html).toContain("調整順序：GitHub，第 1 個，共 2 個");
     // Edits never carry the enabled flag; only the switch changes it.
     const rowForm = html.slice(
       html.indexOf('aria-label="Link: GitHub"'),

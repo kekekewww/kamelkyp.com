@@ -10,8 +10,8 @@ import type { LocalizedText } from "../../../lib/cms/types";
 type Kind = "input" | "textarea";
 
 const LOCALES = [
-  { key: "zh", label: "ZH", lang: "zh-Hant" },
-  { key: "en", label: "EN", lang: "en" },
+  { key: "zh", label: "中文", lang: "zh-Hant" },
+  { key: "en", label: "英文", lang: "en" },
 ] as const;
 
 function LocalizedControl({
@@ -63,7 +63,7 @@ function LocalizedControl({
       <legend className="studio-field__head">
         <span className="studio-field__label">{label}</span>
         {required ? (
-          <span className="studio-field__required">Required to publish</span>
+          <span className="studio-field__required">發布前必填</span>
         ) : null}
       </legend>
       <div className="studio-localized__pair">
@@ -97,7 +97,7 @@ function LocalizedControl({
                 <span className="studio-localized__marker" aria-hidden="true" />
                 {locale.label}
                 <span className="visually-hidden">
-                  {filled[locale.key] ? " (filled)" : " (empty)"}
+                  {filled[locale.key] ? "（已填寫）" : "（未填寫）"}
                 </span>
               </label>
               {kind === "input" ? (
@@ -143,7 +143,7 @@ function LocalizedControl({
               }
             }}
           />
-          Same in both
+          中英文相同
         </label>
       ) : null}
       {hint ? (

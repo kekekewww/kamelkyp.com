@@ -200,7 +200,7 @@ describe("footer settings screen", () => {
 
   it("names each order handle with its position", () => {
     expect(screen()).toContain(
-      "Reorder: Work &amp; Resources, position 3 of 6",
+      "調整順序：Work &amp; Resources，第 3 個，共 6 個",
     );
   });
 

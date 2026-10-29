@@ -91,11 +91,12 @@ describe("block model", () => {
     } as EditorBlock;
     const { blocks, errors } = serializeBlocks([image, link, list, quote]);
     expect(blocks).toHaveLength(4);
-    expect(errors[image.key]).toMatch(/https/);
-    expect(errors[image.key]).toMatch(/alt/i);
-    expect(errors[link.key]).toMatch(/label/i);
-    expect(errors[list.key]).toMatch(/different/i);
-    expect(errors[quote.key]).toMatch(/quote/i);
+    expect(errors[image.key]).toBe(
+      "請使用 https:// 開頭的圖片網址。請加上描述圖片的替代文字。",
+    );
+    expect(errors[link.key]).toBe("請輸入連結文字。");
+    expect(errors[list.key]).toBe("清單項目不能重複。");
+    expect(errors[quote.key]).toBe("請輸入引言內容。");
   });
 
   it("copies blocks with fresh keys (translate from the other locale)", () => {
@@ -128,8 +129,62 @@ describe("block editor", () => {
       `value="${JSON.stringify([{ type: "paragraph", text: "中文段落" }]).replace(/"/g, "&quot;")}"`,
     );
     expect(html).toContain('role="tablist"');
-    expect(html).toMatch(/aria-selected="true"[^>]*>ZH/);
+    expect(html).toContain('aria-label="文章內容"');
+    expect(html).toMatch(
+      /aria-selected="true"[^>]*>中文<span class="studio-blocks__count"> · 1 個區塊<\/span>/,
+    );
+    expect(html).toMatch(
+      /aria-selected="false"[^>]*>英文<span class="studio-blocks__count"> · 空白<\/span>/,
+    );
+    expect(html).not.toMatch(/>(ZH|EN)</);
     expect(html).toContain('lang="zh-Hant"');
-    expect(html).toContain("Add block");
+    expect(html).toContain(">新增區塊</legend>");
+    expect(html).toContain('段落<span class="visually-hidden">（中文）</span>');
+    expect(html).toContain(">段落</label>");
+    expect(html).toContain("將第 1 個區塊上移");
+    expect(html).toContain(
+      '移除<span class="visually-hidden">第 1 個區塊</span>',
+    );
+    // The empty EN panel offers the ZH blocks to translate.
+    expect(html).toContain("還沒有英文區塊。新增一個段落開始撰寫文章。");
+    expect(html).toContain("複製 1 個中文區塊來翻譯");
+  });
+
+  it("labels every block type in Chinese", () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <BlockEditor
+          name="content"
+          defaultValue={{ zh: ALL_TYPES, en: [] }}
+          assets={[]}
+        />
+      </MemoryRouter>,
+    );
+    for (const label of [
+      "層級",
+      "H2 章節",
+      "H3 小節",
+      "標題文字",
+      "樣式",
+      "項目符號",
+      "編號",
+      "每行一個項目。",
+      "引言",
+      "出處（選填）",
+      "圖片網址",
+      "替代文字",
+      "為看不到圖片的人描述圖片內容。",
+      "圖說（選填）",
+      "連結網址",
+      "連結文字",
+      "找不到媒體檔案",
+      "更換…",
+      "段落之間的一條細線。",
+    ]) {
+      expect(html, label).toContain(label);
+    }
+    for (const kind of ["標題", "清單", "媒體", "連結", "分隔線"]) {
+      expect(html, kind).toContain(`>${kind}<`);
+    }
   });
 });

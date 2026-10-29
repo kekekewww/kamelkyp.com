@@ -218,7 +218,7 @@ describe("HomepageControl", () => {
       html.indexOf("Tide Engine"),
     );
     expect(html).toContain("Not live until published");
-    expect(html).toContain("Reorder: Signal Garden, position 1 of 2");
+    expect(html).toContain("調整順序：Signal Garden，第 1 個，共 2 個");
     expect(html).toContain("Loom");
     expect(html).toContain('id="featured-project"');
   });

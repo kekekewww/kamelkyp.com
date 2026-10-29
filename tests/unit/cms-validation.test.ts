@@ -8,6 +8,7 @@ import { WritingDraftSchema } from "../../app/lib/cms/schemas/writing";
 import {
   type AssetSummary,
   hasBlockingIssues,
+  structuralIssues,
   validateForPublish,
 } from "../../app/lib/cms/validation";
 
@@ -234,6 +235,136 @@ describe("publish validation", () => {
     expect(
       codes(validateForPublish("music", wrongHost, { todoContent: false })),
     ).toContain("invalid_url:youtubeUrl");
+  });
+
+  it("words every issue in Chinese for the checklist", () => {
+    const messages = (issues: { field: string; message: string }[]) =>
+      Object.fromEntries(issues.map((issue) => [issue.field, issue.message]));
+    const empty = validateForPublish("project", ProjectDraftSchema.parse({}), {
+      todoContent: false,
+    });
+    expect(empty).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "title",
+          locale: "zh",
+          message: "中文標題為必填。",
+        }),
+        expect.objectContaining({
+          field: "title",
+          locale: "en",
+          message: "英文標題為必填。",
+        }),
+      ]),
+    );
+    expect(messages(empty)).toMatchObject({
+      slug: "網址代稱為必填。",
+      year: "年份為必填。",
+      primaryCategoryId: "請選擇主要類別。",
+    });
+
+    const content = completeProject();
+    content.slug = "Bad Slug";
+    content.story.reflection = text("心得", "");
+    content.coverImageId = "img-no-alt";
+    content.coverVideoId = "img-as-video";
+    content.gallery = [{ assetId: "gone", caption: text("", "") }];
+    const issues = validateForPublish("project", content, {
+      todoContent: true,
+      slugAvailable: false,
+      brandViolations: [{ field: "title", locale: "en", term: "DeniedName" }],
+      snapshotBytes: 1_600_000,
+      assets: new Map<string, AssetSummary>([
+        [
+          "img-no-alt",
+          {
+            id: "img-no-alt",
+            kind: "image",
+            state: "ready",
+            alt: text("圖", ""),
+          },
+        ],
+        [
+          "img-as-video",
+          {
+            id: "img-as-video",
+            kind: "image",
+            state: "ready",
+            alt: text("圖", "Image"),
+          },
+        ],
+      ]),
+    });
+    const byCode = Object.fromEntries(
+      issues.map((issue) => [issue.code, issue.message]),
+    );
+    expect(byCode).toMatchObject({
+      todo_content:
+        "這是預先填入的示範內容。請替換文字，再清除 TODO_CONTENT 標記。",
+      slug_invalid: "網址代稱只能使用小寫英文字母、數字和連字號。",
+      one_locale_only: "心得只有中文版本，不會顯示在英文頁面。",
+      alt_required: "發布前請為這張圖片加上英文替代文字。",
+      wrong_asset_kind: "請在這裡選擇影片或嵌入內容。",
+      missing_asset: "這個媒體檔案已不存在。",
+      slug_taken: "已有其他項目使用這個網址代稱。",
+      brand_name: "公開文字只能使用 Kamel 品牌，請移除「DeniedName」。",
+      snapshot_too_large: "這個項目太大，無法發布。請縮短文字或拆成多個項目。",
+    });
+
+    const track = MusicDraftSchema.parse({
+      title: text("曲", "Track"),
+      artist: text("Kamel"),
+      youtubeUrl: "https://example.com/watch?v=1",
+    });
+    expect(
+      messages(validateForPublish("music", track, { todoContent: false })),
+    ).toMatchObject({
+      youtubeUrl: "請使用 youtube.com 上的 https:// 連結。",
+    });
+    const silent = MusicDraftSchema.parse({
+      title: text("曲", "Track"),
+      artist: text("Kamel"),
+    });
+    expect(validateForPublish("music", silent, { todoContent: false })).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "audioPreviewId",
+          message:
+            "請加入試聽音訊、完整音訊，或 Spotify、YouTube、SoundCloud 連結。",
+        }),
+      ]),
+    );
+
+    const fixed = ServiceDraftSchema.parse({
+      slug: "web",
+      groupTermId: "term-group",
+      name: text("網站", "Web"),
+      description: text("說明", ""),
+      priceMode: "fixed",
+    });
+    expect(
+      messages(validateForPublish("service", fixed, { todoContent: false })),
+    ).toMatchObject({
+      description: "英文說明為必填。",
+      priceAmount: "請輸入價格。",
+      currency: "請選擇幣別。",
+    });
+  });
+
+  it("words structural save problems in Chinese", () => {
+    expect(
+      structuralIssues({
+        issues: [
+          { path: ["title", "en"], code: "too_big", message: "" },
+          { path: ["slug"], code: "custom", message: "slug_invalid" },
+          { path: ["year"], code: "invalid_type", message: "" },
+        ],
+      }).map((issue) => issue.message),
+    ).toEqual([
+      "這段文字太長。",
+      "網址代稱只能使用小寫英文字母、數字和連字號。",
+      "這個值無法儲存。",
+    ]);
   });
 
   it("requires year, type and event for recognition", () => {

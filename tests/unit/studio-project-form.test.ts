@@ -188,8 +188,8 @@ describe("blockFieldErrors", () => {
       ]),
     );
     expect(blockFieldErrors(issues, "body")).toEqual({
-      zh: "Add EN alt text to this image before publishing.",
-      en: "This media asset no longer exists.",
+      zh: "發布前請為這張圖片加上英文替代文字。",
+      en: "這個媒體檔案已不存在。",
     });
   });
 
@@ -207,7 +207,7 @@ describe("blockFieldErrors", () => {
     if (parsed.ok) return;
     expect(parsed.issues[0]?.field).toBe("body.en.0.text");
     expect(blockFieldErrors(parsed.issues, "body")).toEqual({
-      en: "This text is too long.",
+      en: "這段文字太長。",
     });
   });
 

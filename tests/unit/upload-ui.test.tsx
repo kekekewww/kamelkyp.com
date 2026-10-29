@@ -596,17 +596,17 @@ describe("music list view", () => {
     const html = renderRoute(<MusicListView data={listData()} />);
     expect(html).toContain('href="/studio/music/m1"');
     expect(html).toContain("Signal Garden");
-    expect(html).toContain("Showreel");
-    expect(html).toContain("Featured");
+    expect(html).toContain(">Showreel<");
+    expect(html).toContain(">精選<");
     expect(html).toContain("Kamel · Mixing · 2025 · 03:15");
-    expect(html).toContain("Reorder: 訊號花園, position 1 of 2");
+    expect(html).toContain("調整順序：訊號花園，第 1 個，共 2 個");
   });
 
   it("hides ordering while filtered and offers artist, year, role and featured filters", () => {
     const html = renderRoute(
       <MusicListView data={listData({ manualOrder: false })} />,
     );
-    expect(html).not.toContain("Reorder:");
+    expect(html).not.toContain("調整順序：");
     expect(html).toContain('name="artist"');
     expect(html).toContain(">Guest Artist<");
     expect(html).toContain('name="year"');
@@ -707,7 +707,7 @@ describe("music editor view", () => {
   it("shows the save state and never autoplays", () => {
     const html = renderRoute(<MusicEditorView data={editorData()} />);
     expect(html).toContain('role="status"');
-    expect(html).toContain("SAVED");
+    expect(html).toContain("已儲存");
     expect(html).not.toMatch(AUTOPLAY_ATTRIBUTE);
   });
 });

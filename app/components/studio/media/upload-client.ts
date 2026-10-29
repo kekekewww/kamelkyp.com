@@ -20,6 +20,7 @@ import { formatBytes, type MediaSummary } from "../../../lib/cms/media/summary";
 import type { MediaKind } from "../../../lib/cms/schemas/media-asset";
 import {
   fetchStudioSession,
+  SESSION_EXPIRED_MESSAGE,
   SessionExpiredError,
   STUDIO_CSRF_HEADER,
   studioFetch,
@@ -102,7 +103,7 @@ const CLIENT_MESSAGES: Record<string, string> = {
   network_error:
     "The connection dropped during the upload. Check the network and retry.",
   aborted: "Upload cancelled.",
-  session_expired: "Session expired. Sign in again, then retry.",
+  session_expired: SESSION_EXPIRED_MESSAGE,
   unexpected: "The upload failed. Try again.",
 };
 
