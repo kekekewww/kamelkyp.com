@@ -69,7 +69,7 @@ describe("publish validation", () => {
     const issues = validateForPublish("project", completeProject(), {
       todoContent: true,
       slugAvailable: false,
-      brandViolations: [{ field: "title", locale: "en", term: "Kevin" }],
+      brandViolations: [{ field: "title", locale: "en", term: "DeniedName" }],
       snapshotBytes: 1_600_000,
     });
     expect(codes(issues)).toEqual(
