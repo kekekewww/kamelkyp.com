@@ -34,7 +34,8 @@ describe("save state", () => {
       kind: "saved",
       lastSavedAt: "2026-09-24T14:02:00Z",
     });
-    expect(saveStateLabel(state, "UTC")).toBe("SAVED 14:02");
+    // 14:02 UTC is 22:02 in Taipei.
+    expect(saveStateLabel(state)).toBe("SAVED 下午 10:02");
   });
 
   it("keeps an error visible until the next successful save", () => {

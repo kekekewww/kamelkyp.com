@@ -2,6 +2,7 @@
  * Save-state model (admin-architecture §4.6) and local backup helpers. Pure:
  * the editor hook wires these to the form, the fetcher and sessionStorage.
  */
+import { studioTime } from "../../../lib/time/studio-display";
 
 export type SaveState =
   | { kind: "saved"; lastSavedAt: string | null }
@@ -47,21 +48,12 @@ export function saveStateReducer(
   }
 }
 
-function clock(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    ...(timeZone ? { timeZone } : {}),
-  }).format(new Date(iso));
-}
-
-/** `SAVED 14:02` · `NO CHANGES` · `UNSAVED CHANGES` · `SAVING…` · `ERROR — RETRY`. */
-export function saveStateLabel(state: SaveState, timeZone?: string): string {
+/** `SAVED 下午 2:02` · `NO CHANGES` · `UNSAVED CHANGES` · `SAVING…` · `ERROR — RETRY`. */
+export function saveStateLabel(state: SaveState): string {
   switch (state.kind) {
     case "saved":
       return state.lastSavedAt
-        ? `SAVED ${clock(state.lastSavedAt, timeZone)}`
+        ? `SAVED ${studioTime(state.lastSavedAt)}`
         : "NO CHANGES";
     case "unsaved":
       return "UNSAVED CHANGES";

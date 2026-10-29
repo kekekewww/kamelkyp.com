@@ -11,6 +11,7 @@ import type { MediaSummary } from "../../../lib/cms/media/summary";
 import type { BrandSettings } from "../../../lib/cms/schemas/brand-settings";
 import type { Term } from "../../../lib/cms/schemas/taxonomy";
 import type { SettingsWithMeta } from "../../../lib/cms/settings-write.server";
+import { studioDate } from "../../../lib/time/studio-display";
 import {
   EditorSection,
   IntentButton,
@@ -23,7 +24,7 @@ import {
   TextInput,
 } from "../ui";
 import { errorFor, type FieldErrors } from "./form-kit";
-import { isoDay, localizedErrors, SettingsEditor } from "./settings-editor";
+import { localizedErrors, SettingsEditor } from "./settings-editor";
 
 const FORM_ID = "brand-settings";
 const STORAGE = "studio:sections:brand";
@@ -393,7 +394,7 @@ export function BrandSettingsForm({
               ) : null}
               {value.contactEmailConfirmedAt ? (
                 <p className="studio-settings-stamp">
-                  Confirmed {isoDay(value.contactEmailConfirmedAt)}
+                  Confirmed {studioDate(value.contactEmailConfirmedAt)}
                 </p>
               ) : (
                 <div className="studio-settings-group">
@@ -468,7 +469,7 @@ export function BrandSettingsForm({
               <div id="review" className="studio-settings-anchor" />
               {value.redesignCopyAcknowledgedAt ? (
                 <p className="studio-settings-stamp">
-                  Copy reviewed {isoDay(value.redesignCopyAcknowledgedAt)}
+                  Copy reviewed {studioDate(value.redesignCopyAcknowledgedAt)}
                 </p>
               ) : (
                 <div className="studio-settings-group">

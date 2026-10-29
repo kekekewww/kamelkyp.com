@@ -1,25 +1,9 @@
 /**
  * Pure helpers shared by the Recognition and Writing screens (package P3):
- * list grouping, relative times and publish-issue bookkeeping. Client-safe.
+ * list grouping and publish-issue bookkeeping. Client-safe.
  * Candidates for `app/components/studio/ui` once the parallel packages merge.
  */
 import type { ValidationIssue } from "../../../../lib/cms/types";
-
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-
-/** "just now" · "5 min ago" · "3 h ago" · "2 d ago" · then the date. */
-export function relativeTime(iso: string, now: Date = new Date()): string {
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return "";
-  const elapsed = Math.max(0, now.getTime() - time);
-  if (elapsed < MINUTE) return "just now";
-  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)} min ago`;
-  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)} h ago`;
-  if (elapsed < 7 * DAY) return `${Math.floor(elapsed / DAY)} d ago`;
-  return new Date(time).toISOString().slice(0, 10);
-}
 
 /** Consecutive rows with the same year (rows arrive in public order). */
 export function groupByYear<T>(

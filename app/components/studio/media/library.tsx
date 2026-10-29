@@ -22,6 +22,7 @@ import type {
   MediaLibraryData,
 } from "../../../lib/cms/repositories/media-library.server";
 import type { MediaKind } from "../../../lib/cms/schemas/media-asset";
+import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { EmptyState } from "../ui/list";
 import { MediaThumb } from "../ui/media-field";
@@ -414,7 +415,7 @@ function Row({ item }: { item: LibraryItemView }) {
         ) : null}
       </div>
       <span className="studio-media-row__date">
-        {item.createdAt.slice(0, 10)}
+        {studioDate(item.createdAt)}
       </span>
       <div className="studio-media-row__actions">
         {summary.url ? <CopyUrlButton url={summary.url} /> : null}

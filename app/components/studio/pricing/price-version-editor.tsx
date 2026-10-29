@@ -39,11 +39,8 @@ import {
   priceChangeWarnings,
   priceInputName,
 } from "../../../lib/pricing/sample-quotes";
-import {
-  formatTaipei,
-  isoToTaipeiLocal,
-  taipeiLocalToIso,
-} from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
+import { isoToTaipeiLocal, taipeiLocalToIso } from "../../../lib/time/taipei";
 import {
   type ActionData,
   BackupBanner,
@@ -170,8 +167,8 @@ function CurrentPrice({ data }: { data: PriceEditorData }) {
             {rateLine(service, active)}
           </p>
           <p className="studio-hint">
-            Active since {formatTaipei(active.effectiveFrom)} (Taipei) · version{" "}
-            <code>{active.id}</code>
+            Active since {studioDateTime(active.effectiveFrom)} (Taipei) ·
+            version <code>{active.id}</code>
           </p>
         </>
       ) : (
@@ -182,7 +179,7 @@ function CurrentPrice({ data }: { data: PriceEditorData }) {
       {service.next ? (
         <p className="studio-hint">
           Scheduled: {priceFigure(service, service.next)} from{" "}
-          {formatTaipei(service.next.effectiveFrom)} (Taipei).
+          {studioDateTime(service.next.effectiveFrom)} (Taipei).
         </p>
       ) : null}
     </div>
@@ -281,7 +278,7 @@ function PriceForm({
   }
   if (mode === "now" && service.next) {
     warnings.push(
-      `A scheduled change (${priceFigure(service, service.next)} from ${formatTaipei(service.next.effectiveFrom)}) will still take effect after this publish.`,
+      `A scheduled change (${priceFigure(service, service.next)} from ${studioDateTime(service.next.effectiveFrom)}) will still take effect after this publish.`,
     );
   }
   if (mode === "scheduled" && instant) {
@@ -295,7 +292,7 @@ function PriceForm({
       .at(-1);
     if (later) {
       warnings.push(
-        `A scheduled change (${priceFigure(service, later)} from ${formatTaipei(later.effectiveFrom)}) will still take effect after this one.`,
+        `A scheduled change (${priceFigure(service, later)} from ${studioDateTime(later.effectiveFrom)}) will still take effect after this one.`,
       );
     }
   }
@@ -312,14 +309,14 @@ function PriceForm({
       {group ? (
         <p className="studio-hint">
           This replaces the change scheduled for{" "}
-          {formatTaipei(group.effectiveFrom)}.
+          {studioDateTime(group.effectiveFrom)}.
         </p>
       ) : null}
       {laterBaseline ? (
         <p className="studio-hint">
           A scheduled change takes effect before this time; the check compares
           with the values scheduled for{" "}
-          {formatTaipei(laterBaseline.effectiveFrom)}.{" "}
+          {studioDateTime(laterBaseline.effectiveFrom)}.{" "}
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
@@ -328,7 +325,7 @@ function PriceForm({
             }
           >
             Use the values scheduled for{" "}
-            {formatTaipei(laterBaseline.effectiveFrom)}
+            {studioDateTime(laterBaseline.effectiveFrom)}
           </button>
         </p>
       ) : null}
@@ -350,7 +347,7 @@ function PriceForm({
       mode === "now"
         ? "effective immediately"
         : instant
-          ? `effective ${formatTaipei(instant)} (Taipei)`
+          ? `effective ${studioDateTime(instant)} (Taipei)`
           : "choose a time";
     return `${base} · ${when}`;
   })();
@@ -358,7 +355,7 @@ function PriceForm({
     mode === "now"
       ? "Publish now"
       : instant
-        ? `Schedule for ${formatTaipei(instant)}`
+        ? `Schedule for ${studioDateTime(instant)}`
         : "Schedule";
 
   return (
@@ -750,7 +747,7 @@ export function PriceVersionEditor({ data }: { data: PriceEditorData }) {
       >
         <p>
           {confirmCancel
-            ? `The change of ${formatTaipei(confirmCancel.effectiveFrom)} will not take effect. `
+            ? `The change of ${studioDateTime(confirmCancel.effectiveFrom)} will not take effect. `
             : null}
           Unsaved values in New version are lost.
         </p>

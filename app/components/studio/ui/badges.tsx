@@ -47,20 +47,14 @@ export function FlagBadge({ flag }: { flag: Flag }) {
   );
 }
 
-export function SaveStateIndicator({
-  state,
-  timeZone,
-}: {
-  state: SaveState;
-  timeZone?: string;
-}) {
+export function SaveStateIndicator({ state }: { state: SaveState }) {
   return (
     <span
       className={`studio-save-state studio-save-state--${state.kind}`}
       role="status"
       aria-live="polite"
     >
-      {saveStateLabel(state, timeZone)}
+      {saveStateLabel(state)}
     </span>
   );
 }

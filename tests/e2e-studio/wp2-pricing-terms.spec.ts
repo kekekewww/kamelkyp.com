@@ -154,7 +154,7 @@ test.describe("pricing", () => {
       .getByLabel("Date and time (Taipei, UTC+8)")
       .fill("2020-01-01T00:00");
     await form
-      .getByRole("button", { name: "Schedule for 2020-01-01 00:00" })
+      .getByRole("button", { name: "Schedule for 2020/01/01 上午 12:00" })
       .click();
     await expect(form.locator(".studio-field__error")).toContainText(
       "at least 5 minutes from now",
@@ -174,7 +174,7 @@ test.describe("pricing", () => {
     expect(posts.length).toBe(postsBeforeEnter);
 
     await form
-      .getByRole("button", { name: "Schedule for 2099-01-01 00:00" })
+      .getByRole("button", { name: "Schedule for 2099/01/01 上午 12:00" })
       .click();
     await expect(page.locator(".studio-toast__message").last()).toHaveText(
       /^Scheduled for 2099-01-01 00:00/,
@@ -183,7 +183,7 @@ test.describe("pricing", () => {
     await expect(
       history
         .locator("tbody tr")
-        .filter({ hasText: "2099-01-01 00:00" })
+        .filter({ hasText: "2099/01/01 上午 12:00" })
         .filter({ has: page.locator(".studio-price-state__badge--scheduled") }),
     ).toHaveCount(1);
     await expect(
@@ -208,14 +208,14 @@ test.describe("pricing", () => {
     await page.getByLabel("At a scheduled time").check();
     await when.fill("2098-12-31T00:00");
     await expect(page.locator(".studio-quote-check")).toContainText(
-      "from 2099-01-01 00:00) will still take effect after this one.",
+      "from 2099/01/01 上午 12:00) will still take effect after this one.",
     );
 
     // Cancelling a scheduled change asks first while the form has edits.
     await base.fill(String(Number(recorded.base) + 1));
     const scheduledRow = history
       .locator("tbody tr")
-      .filter({ hasText: "2099-01-01 00:00" })
+      .filter({ hasText: "2099/01/01 上午 12:00" })
       .filter({ has: page.locator(".studio-price-state__badge--scheduled") });
     const postsBeforeCancel = posts.length;
     await scheduledRow

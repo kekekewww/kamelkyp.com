@@ -5,6 +5,7 @@
  */
 import type { Blocker, FetcherWithComponents } from "react-router";
 import type { ValidationIssue } from "../../../lib/cms/types";
+import { studioTime } from "../../../lib/time/studio-display";
 import { ConfirmDialog, useFetcherSettled, useToast } from "../ui";
 
 export type ActionData = {
@@ -126,15 +127,10 @@ export function BackupBanner({
   onRestore: () => void;
   onDiscard: () => void;
 }) {
-  const time = new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(savedAt));
   return (
     <div className="studio-kit-banner" role="status">
       <p className="studio-kit-banner__text">
-        Unsaved changes from {time} found.
+        Unsaved changes from {studioTime(savedAt)} found.
       </p>
       <button
         type="button"

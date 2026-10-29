@@ -16,6 +16,7 @@ import {
 import { focalClasses } from "../../../lib/cms/media/urls";
 import type { MediaDetailData } from "../../../lib/cms/repositories/media-library.server";
 import type { ActionResult } from "../../../lib/cms/studio/responses";
+import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { SaveStateIndicator } from "../ui/badges";
 import { ConfirmDialog } from "../ui/confirm-dialog";
@@ -253,7 +254,7 @@ function Facts({ data }: { data: MediaDetailData }) {
       </div>
       <div>
         <dt>Added</dt>
-        <dd>{asset.createdAt.slice(0, 10)}</dd>
+        <dd>{studioDate(asset.createdAt)}</dd>
       </div>
     </dl>
   );

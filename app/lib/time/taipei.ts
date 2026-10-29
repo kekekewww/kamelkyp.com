@@ -15,7 +15,7 @@ const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** The Taipei wall-clock parts of an instant; null for an unparsable value. */
-function taipeiParts(iso: string) {
+export function taipeiParts(iso: string) {
   const time = Date.parse(iso);
   if (!Number.isFinite(time)) return null;
   const local = new Date(time + OFFSET_MS);

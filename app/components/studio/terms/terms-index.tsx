@@ -8,7 +8,7 @@ import type {
   TermsIndexData,
 } from "../../../lib/cms/repositories/terms.server";
 import type { Locale } from "../../../lib/cms/types";
-import { formatTaipei } from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import { CommissionReadinessTable } from "../pricing/commission-readiness";
 import { ScrollRegion } from "../pricing/scroll-region";
 import { StudioPage } from "../shell/studio-page";
@@ -32,10 +32,10 @@ function LocaleCell({
         <span className="studio-terms-cell__live">
           {`v${live.versionNumber} · `}
           {state.liveEffective ? (
-            `live since ${formatTaipei(live.effectiveFrom ?? live.createdAt)}`
+            `live since ${studioDateTime(live.effectiveFrom ?? live.createdAt)}`
           ) : (
             <span className="studio-terms-cell__future">
-              {`Not yet effective (${formatTaipei(live.effectiveFrom ?? live.createdAt)})`}
+              {`Not yet effective (${studioDateTime(live.effectiveFrom ?? live.createdAt)})`}
             </span>
           )}
         </span>
@@ -44,7 +44,7 @@ function LocaleCell({
       )}
       {draft ? (
         <span className="studio-terms-cell__draft">
-          {`Draft · edited ${formatTaipei(draft.updatedAt)}`}
+          {`Draft · edited ${studioDateTime(draft.updatedAt)}`}
         </span>
       ) : null}
     </Link>

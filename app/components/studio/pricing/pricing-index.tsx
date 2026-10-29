@@ -14,7 +14,7 @@ import {
   formatTwd,
   type PriceValues,
 } from "../../../lib/pricing/sample-quotes";
-import { formatTaipei } from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { StatusBadge } from "../ui";
 import { CommissionReadinessTable } from "./commission-readiness";
@@ -74,7 +74,7 @@ function ServiceRow({ service }: { service: PricingServiceSummary }) {
             {rateLine(service, active)}
           </p>
           <p className="studio-pricing-row__meta">
-            since {formatTaipei(active.effectiveFrom)} Taipei ·{" "}
+            since {studioDateTime(active.effectiveFrom)} Taipei ·{" "}
             <code>{active.id}</code>
           </p>
         </>
@@ -86,7 +86,7 @@ function ServiceRow({ service }: { service: PricingServiceSummary }) {
       )}
       <p className="studio-pricing-row__next">
         {next
-          ? `Scheduled: ${priceFigure(service, next)} from ${formatTaipei(next.effectiveFrom)}`
+          ? `Scheduled: ${priceFigure(service, next)} from ${studioDateTime(next.effectiveFrom)}`
           : "No scheduled change"}
       </p>
       <p className="studio-pricing-row__links">

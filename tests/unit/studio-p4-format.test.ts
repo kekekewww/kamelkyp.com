@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { relativeTime } from "../../app/components/studio/home/format";
 import { groupServices } from "../../app/components/studio/services/grouping";
 import {
   formatMoney,
@@ -7,21 +6,22 @@ import {
   servicePriceLabel,
 } from "../../app/components/studio/services/price";
 import type { Term } from "../../app/lib/cms/schemas/taxonomy";
+import { studioRelative } from "../../app/lib/time/studio-display";
 
-describe("relativeTime", () => {
-  const now = "2026-09-25T10:00:00.000Z";
+describe("studioRelative", () => {
+  const now = "2026-09-25T10:00:00.000Z"; // Taipei 18:00
   it("reads like a person would say it", () => {
-    expect(relativeTime("2026-09-25T09:59:40.000Z", now)).toBe("just now");
-    expect(relativeTime("2026-09-25T09:55:00.000Z", now)).toBe("5 min ago");
-    expect(relativeTime("2026-09-25T07:00:00.000Z", now)).toBe("3 h ago");
-    expect(relativeTime("2026-09-24T08:00:00.000Z", now)).toBe("yesterday");
-    expect(relativeTime("2026-09-21T10:00:00.000Z", now)).toBe("4 days ago");
-    expect(relativeTime("2026-09-02T10:00:00.000Z", now)).toBe("2 Sep");
-    expect(relativeTime("2025-12-31T10:00:00.000Z", now)).toBe("31 Dec 2025");
+    expect(studioRelative("2026-09-25T09:59:40.000Z", now)).toBe("剛剛");
+    expect(studioRelative("2026-09-25T09:55:00.000Z", now)).toBe("5 分鐘前");
+    expect(studioRelative("2026-09-25T07:00:00.000Z", now)).toBe("3 小時前");
+    expect(studioRelative("2026-09-24T08:00:00.000Z", now)).toBe("昨天");
+    expect(studioRelative("2026-09-21T10:00:00.000Z", now)).toBe("4 天前");
+    expect(studioRelative("2026-09-02T10:00:00.000Z", now)).toBe("9月2日");
+    expect(studioRelative("2025-12-31T10:00:00.000Z", now)).toBe("2025/12/31");
   });
 
   it("never shows a time in the future", () => {
-    expect(relativeTime("2026-09-25T10:05:00.000Z", now)).toBe("just now");
+    expect(studioRelative("2026-09-25T10:05:00.000Z", now)).toBe("剛剛");
   });
 });
 

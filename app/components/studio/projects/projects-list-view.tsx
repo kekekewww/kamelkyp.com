@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { studioRelative } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import {
   EmptyState,
@@ -19,7 +20,7 @@ import {
   useToast,
 } from "../ui";
 import { FeaturedStrip, withHighlight } from "./featured-strip";
-import { hasActiveFilters, relativeTime } from "./project-list";
+import { hasActiveFilters } from "./project-list";
 import { RowMenu } from "./row-menu";
 import type {
   ProjectActionData,
@@ -365,7 +366,7 @@ function ProjectRows({
             status={row.status}
             flags={rowFlags(row)}
             meta={rowMeta(row, data.categoryLabels)}
-            updated={relativeTime(row.updatedAt, data.now)}
+            updated={studioRelative(row.updatedAt, data.now)}
             highlighted={moved === row.id}
             handle={
               manual ? (

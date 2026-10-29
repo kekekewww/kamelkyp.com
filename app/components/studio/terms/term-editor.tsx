@@ -35,7 +35,7 @@ import {
   validateTermClausesForPublish,
 } from "../../../lib/cms/schemas/term-draft";
 import type { ValidationIssue } from "../../../lib/cms/types";
-import { formatTaipei } from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import {
   type ActionData,
   BackupBanner,
@@ -657,7 +657,7 @@ export function TermEditor({ data }: { data: TermEditorData }) {
           >
             <p className="studio-term-live">
               {live
-                ? `Live: v${live.versionNumber} since ${formatTaipei(live.effectiveFrom ?? live.createdAt)} (Taipei)${data.liveEffective ? "" : ", not yet effective"}.`
+                ? `Live: v${live.versionNumber} since ${studioDateTime(live.effectiveFrom ?? live.createdAt)} (Taipei)${data.liveEffective ? "" : ", not yet effective"}.`
                 : "Not published yet. Publishing creates v1."}
             </p>
             <p className="studio-term-diff">

@@ -150,7 +150,7 @@ describe("PricingIndex", () => {
     expect(html).toContain("Rush 50%");
     expect(html).toContain("Source prep 5%");
     expect(html).toContain("Consultation 50%");
-    expect(html).toContain("since 2026-08-10 08:00 Taipei");
+    expect(html).toContain("since 2026/08/10 上午 8:00 Taipei");
     expect(html).toContain("full-2026-08-10");
     expect(html).toContain("No scheduled change");
     expect(html).toContain('href="/studio/services/pricing/full_mix"');
@@ -161,7 +161,7 @@ describe("PricingIndex", () => {
     expect(html).toContain("terms missing: General terms (ZH)");
     expect(html).toContain("1 TWD = 0.0325 USD");
     expect(html).toContain("rate date 2026-10-12");
-    expect(html).toContain("fetched 2026-10-13 09:15 Taipei");
+    expect(html).toContain("fetched 2026/10/13 上午 9:15 Taipei");
     expect(html).toContain("Current");
     expect(html).toContain('value="refresh-fx"');
     expect(html).toContain("Refresh now");
@@ -292,7 +292,7 @@ describe("PriceVersionEditor", () => {
       />,
     );
     expect(html).toContain("Cancellation");
-    expect(html).toContain("Cancels the change of 2099-01-01 00:00");
+    expect(html).toContain("Cancels the change of 2099/01/01 上午 12:00");
     expect(html).toContain("Cancelled (never active)");
     expect(html).not.toContain("Cancel scheduled change");
     expect(html).not.toContain("Replace…");

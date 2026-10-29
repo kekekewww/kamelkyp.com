@@ -17,6 +17,7 @@ import {
   useRevalidator,
 } from "react-router";
 import type { ValidationIssue } from "../../../lib/cms/types";
+import { studioTime } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import {
   backupKey,
@@ -100,14 +101,6 @@ function useFlag(key: string, fallback: boolean) {
 
 function sectionLabel(id: string) {
   return PROJECT_SECTIONS.find((section) => section.id === id)?.label ?? id;
-}
-
-function clock(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(iso));
 }
 
 const isError = (issue: ValidationIssue) => issue.severity === "error";
@@ -585,8 +578,8 @@ export function ProjectEditor({
       {editor.backup ? (
         <div className="projects-banner" role="status">
           <p className="projects-banner__text">
-            Unsaved changes from {clock(editor.backup.savedAt)} were found in
-            this tab.
+            Unsaved changes from {studioTime(editor.backup.savedAt)} were found
+            in this tab.
           </p>
           <button
             type="button"

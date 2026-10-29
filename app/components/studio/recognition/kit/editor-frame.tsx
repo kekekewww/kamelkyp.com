@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useFetcher, useNavigate, useRevalidator } from "react-router";
 import type { EntityMeta, ValidationIssue } from "../../../../lib/cms/types";
+import { studioTime } from "../../../../lib/time/studio-display";
 import { StudioPage } from "../../shell/studio-page";
 import {
   ConfirmDialog,
@@ -106,14 +107,6 @@ function serializeSection(form: HTMLFormElement, id: string): string {
 function openSection(id: string) {
   const details = document.getElementById(`section-${id}`);
   if (details instanceof HTMLDetailsElement) details.open = true;
-}
-
-function clock(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(iso));
 }
 
 export function EntryEditorFrame({
@@ -562,8 +555,8 @@ export function EntryEditorFrame({
       {editor.backup ? (
         <div className="p3-banner" role="status">
           <p>
-            Unsaved changes from {clock(editor.backup.savedAt)} found in this
-            tab.
+            Unsaved changes from {studioTime(editor.backup.savedAt)} found in
+            this tab.
           </p>
           <button
             type="button"

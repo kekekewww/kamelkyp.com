@@ -127,10 +127,10 @@ describe("TermsIndex", () => {
     expect(html).toContain(
       "Published versions never change: editing creates a draft",
     );
-    expect(html).toContain("v1 · live since 2026-10-13 18:02");
-    expect(html).toContain("Draft · edited 2026-10-13 14:02");
+    expect(html).toContain("v1 · live since 2026/10/13 下午 6:02");
+    expect(html).toContain("Draft · edited 2026/10/13 下午 2:02");
     expect(html).toContain("Not published");
-    expect(html).toContain("Not yet effective (2027-01-01 08:00)");
+    expect(html).toContain("Not yet effective (2027/01/01 上午 8:00)");
     expect(html).toContain('href="/studio/services/terms/common/zh"');
     expect(html).toContain('href="/studio/services/terms/privacy/en"');
     expect(html).toContain("Commission form availability");

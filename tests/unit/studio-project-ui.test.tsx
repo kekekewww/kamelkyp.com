@@ -156,7 +156,7 @@ describe("projects list", () => {
     expect(html).toContain(">Changes<");
     expect(html).toContain(">Featured<");
     expect(html).toContain("2026 · Software +1");
-    expect(html).toContain("3 h ago");
+    expect(html).toContain("3 小時前");
     expect(html).toContain('href="/studio/projects/new"');
   });
 

@@ -11,7 +11,7 @@ import type { StudioPriceVersion } from "../../../lib/cms/repositories/pricing.s
 import { bpsToPercentLabel } from "../../../lib/pricing/percent";
 import type { PriceVersionState } from "../../../lib/pricing/price-history";
 import { formatTwd } from "../../../lib/pricing/sample-quotes";
-import { formatTaipei } from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import { IntentButton, StudioForm } from "../ui";
 import { ScrollRegion } from "./scroll-region";
 
@@ -47,7 +47,7 @@ function PriceStateBadge({
       </span>
       {version.action === "cancel" ? (
         <span className="studio-price-state__note">
-          Cancels the change of {formatTaipei(version.effectiveFrom)}
+          Cancels the change of {studioDateTime(version.effectiveFrom)}
         </span>
       ) : null}
     </span>
@@ -102,7 +102,7 @@ export function PriceHistoryTable({
         </thead>
         <tbody>
           {history.map((version) => {
-            const when = formatTaipei(version.effectiveFrom);
+            const when = studioDateTime(version.effectiveFrom);
             return (
               <tr
                 key={version.id}
@@ -160,7 +160,7 @@ export function PriceHistoryTable({
                 <td>{percent(version.sourcePrepBps)}</td>
                 <td>
                   {version.publishedAt
-                    ? formatTaipei(version.publishedAt)
+                    ? studioDateTime(version.publishedAt)
                     : "—"}
                 </td>
                 <td>

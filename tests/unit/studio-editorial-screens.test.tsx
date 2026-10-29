@@ -137,7 +137,7 @@ describe("recognition list", () => {
     expect(html).toContain('name="year"');
     expect(html).toContain('name="type"');
     expect(html).toContain("Award");
-    expect(html).toContain("3 h ago");
+    expect(html).toContain("3 小時前");
     expect(html).toContain('aria-label="Actions for 活動 a"');
   });
 

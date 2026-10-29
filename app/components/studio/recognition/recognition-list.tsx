@@ -8,6 +8,7 @@ import { Link } from "react-router";
 import { studioLabel } from "../../../lib/cms/localized";
 import type { Term } from "../../../lib/cms/schemas/taxonomy";
 import type { EntryStatus, LocalizedText } from "../../../lib/cms/types";
+import { studioRelative } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import {
   EmptyState,
@@ -18,7 +19,7 @@ import {
   Select,
   type StatusFilter,
 } from "../ui";
-import { groupByYear, relativeTime } from "./kit/editorial";
+import { groupByYear } from "./kit/editorial";
 import {
   NewEntryLink,
   RowMenu,
@@ -81,7 +82,6 @@ export function RecognitionList({
     filters.year !== null ||
     filters.typeTermId !== null;
   const reorderable = filters.sort === "public" && !filtered;
-  const nowDate = new Date(now);
 
   const renderRow = (row: RecognitionListRow, handle: React.ReactNode) => {
     const title = studioLabel(row.event, "");
@@ -105,7 +105,7 @@ export function RecognitionList({
         status={row.status}
         flags={flags}
         meta={meta}
-        updated={relativeTime(row.updatedAt, nowDate)}
+        updated={studioRelative(row.updatedAt, now)}
         handle={handle ?? undefined}
         menu={
           <RowMenu

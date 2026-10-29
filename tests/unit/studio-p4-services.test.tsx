@@ -279,7 +279,7 @@ describe("ServiceList", () => {
     expect(html).toContain("Custom quote");
     expect(html).toContain('href="/studio/services/new"');
     expect(html).toContain('href="/studio/services/svc-web"');
-    expect(html).toContain("1 h ago");
+    expect(html).toContain("1 小時前");
   });
 
   it("invites the first service when there are none", () => {

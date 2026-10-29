@@ -14,6 +14,7 @@ import type {
 } from "../../../lib/cms/repositories/music.server";
 import type { ActionResult } from "../../../lib/cms/studio/responses";
 import type { LocalizedText } from "../../../lib/cms/types";
+import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { type Flag, StatusBadge } from "../ui/badges";
 import {
@@ -50,12 +51,6 @@ function flagsOf(row: StudioMusicRow): Flag[] {
   if (row.hasUnpublishedChanges) flags.push("CHANGES");
   if (row.todoContent) flags.push("TODO_CONTENT");
   return flags;
-}
-
-function relativeTime(iso: string): string {
-  const then = Date.parse(iso);
-  if (Number.isNaN(then)) return "";
-  return new Date(then).toISOString().slice(0, 10);
 }
 
 type Submit = (fields: Record<string, string>) => void;
@@ -394,7 +389,7 @@ export function MusicListView({ data }: { data: MusicListData }) {
                 status={row.status}
                 flags={flagsOf(row)}
                 meta={musicMeta(row)}
-                updated={relativeTime(row.updatedAt)}
+                updated={studioDate(row.updatedAt)}
                 highlighted={reorder.picked === row.id}
                 handle={
                   data.manualOrder ? (

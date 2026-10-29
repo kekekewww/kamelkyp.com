@@ -140,7 +140,7 @@ describe("StudioHome", () => {
     expect(html).toContain('href="/studio/projects?status=published"');
     expect(html).toContain('href="/studio/projects?status=draft"');
     expect(html).toContain("Signal Garden");
-    expect(html).toContain("30 min ago");
+    expect(html).toContain("30 分鐘前");
     expect(html).toContain("Tide Engine");
     expect(html).toContain("Reel");
     expect(html).toContain('href="/studio/commissions"');

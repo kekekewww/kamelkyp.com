@@ -9,10 +9,10 @@ import type {
   AttentionItem,
   StudioHomeModel,
 } from "../../../lib/cms/repositories/studio-home.server";
+import { studioRelative } from "../../../lib/time/studio-display";
 import { SECTION_INFO } from "../homepage/sections-fields";
 import { StudioPage } from "../shell/studio-page";
 import { StatusBadge } from "../ui";
-import { relativeTime } from "./format";
 
 const QUICK_ACTIONS: ReadonlyArray<{
   label: string;
@@ -155,7 +155,7 @@ function Recent({
                 {item.status ? <StatusBadge status={item.status} /> : null}
               </span>
               <time className="studio-recent__time" dateTime={item.updatedAt}>
-                {relativeTime(item.updatedAt, now)}
+                {studioRelative(item.updatedAt, now)}
               </time>
             </li>
           ))}

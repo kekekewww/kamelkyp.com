@@ -4,12 +4,12 @@ import {
   groupByYear,
   issueFieldError,
   mergeIssues,
-  relativeTime,
   tieGroups,
 } from "../../app/components/studio/recognition/kit/editorial";
 import type { ValidationIssue } from "../../app/lib/cms/types";
+import { studioRelative } from "../../app/lib/time/studio-display";
 
-const now = new Date("2026-09-24T12:00:00Z");
+const now = "2026-09-24T12:00:00Z"; // Taipei 20:00
 
 function issue(
   field: string,
@@ -28,14 +28,14 @@ function issue(
 
 describe("relative time", () => {
   it.each([
-    ["2026-09-24T11:59:40Z", "just now"],
-    ["2026-09-24T11:55:00Z", "5 min ago"],
-    ["2026-09-24T09:00:00Z", "3 h ago"],
-    ["2026-09-22T12:00:00Z", "2 d ago"],
-    ["2026-08-01T12:00:00Z", "2026-08-01"],
+    ["2026-09-24T11:59:40Z", "剛剛"],
+    ["2026-09-24T11:55:00Z", "5 分鐘前"],
+    ["2026-09-24T09:00:00Z", "3 小時前"],
+    ["2026-09-22T12:00:00Z", "2 天前"],
+    ["2026-08-01T12:00:00Z", "8月1日"],
     ["not a date", ""],
   ])("describes %s as %s", (iso, expected) => {
-    expect(relativeTime(iso, now)).toBe(expected);
+    expect(studioRelative(iso, now)).toBe(expected);
   });
 });
 

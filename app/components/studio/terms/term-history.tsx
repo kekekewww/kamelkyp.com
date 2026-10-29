@@ -5,7 +5,7 @@
  */
 import type { TermVersionSummary } from "../../../lib/cms/repositories/terms.server";
 import type { Locale } from "../../../lib/cms/types";
-import { formatTaipei } from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
 
 export function TermHistory({
   history,
@@ -35,7 +35,7 @@ export function TermHistory({
                 </span>
               ) : null}
               <span className="studio-term-history__meta">
-                {`published ${formatTaipei(version.effectiveFrom ?? version.createdAt)} · ${version.clauseCount} ${version.clauseCount === 1 ? "clause" : "clauses"}`}
+                {`published ${studioDateTime(version.effectiveFrom ?? version.createdAt)} · ${version.clauseCount} ${version.clauseCount === 1 ? "clause" : "clauses"}`}
               </span>
             </summary>
             <dl className="studio-term-history__clauses" lang={lang}>

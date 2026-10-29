@@ -9,7 +9,8 @@ import { studioLabel } from "../../../lib/cms/localized";
 import type { Term } from "../../../lib/cms/schemas/taxonomy";
 import type { WritingPlatform } from "../../../lib/cms/schemas/writing";
 import type { EntryStatus, LocalizedText } from "../../../lib/cms/types";
-import { groupByYear, relativeTime } from "../recognition/kit/editorial";
+import { studioRelative } from "../../../lib/time/studio-display";
+import { groupByYear } from "../recognition/kit/editorial";
 import {
   NewEntryLink,
   RowMenu,
@@ -97,7 +98,6 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
     filters.platform !== null ||
     filters.categoryTermId !== null;
   const reorderable = filters.sort === "public" && !filtered;
-  const nowDate = new Date(now);
 
   const renderRow = (row: WritingListRow, handle: React.ReactNode) => {
     const title = studioLabel(row.title, "");
@@ -124,7 +124,7 @@ export function WritingList({ rows, facets, filters, now }: WritingListProps) {
         status={row.status}
         flags={flags}
         meta={meta}
-        updated={relativeTime(row.updatedAt, nowDate)}
+        updated={studioRelative(row.updatedAt, now)}
         handle={handle ?? undefined}
         menu={
           <RowMenu

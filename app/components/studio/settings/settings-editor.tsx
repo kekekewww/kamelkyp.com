@@ -182,11 +182,6 @@ export function SettingsEditor({
   );
 }
 
-/** "2026-09-24" from an ISO time (UTC, deterministic across server and client). */
-export function isoDay(iso: string | null): string {
-  return iso ? iso.slice(0, 10) : "";
-}
-
 /** Localized error pair for a `{zh, en}` field. */
 export function localizedErrors(
   errors: FieldErrors,

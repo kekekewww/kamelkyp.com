@@ -11,7 +11,7 @@ import type {
   StudioServiceRow,
 } from "../../../lib/cms/repositories/services.server";
 import type { Term } from "../../../lib/cms/schemas/taxonomy";
-import { relativeTime } from "../home/format";
+import { studioRelative } from "../../../lib/time/studio-display";
 import { type ActionData, useActionToasts } from "../settings/form-kit";
 import { StudioPage } from "../shell/studio-page";
 import {
@@ -165,7 +165,7 @@ function ServiceRowItem({
           ) : null}
         </span>
       }
-      updated={relativeTime(row.updatedAt, now)}
+      updated={studioRelative(row.updatedAt, now)}
       handle={handle}
       menu={<RowMenu row={row} submit={submit} />}
     />

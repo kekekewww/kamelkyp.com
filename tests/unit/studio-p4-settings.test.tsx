@@ -86,7 +86,7 @@ describe("BrandSettingsForm", () => {
     );
     expect(html).not.toContain("contains a personal name");
     expect(html).not.toContain('value="confirm-contact-email"');
-    expect(html).toContain("Confirmed 2026-09-24");
+    expect(html).toContain("Confirmed 2026/09/24");
   });
 
   it("asks to review the copy migrated from the redesign", () => {
