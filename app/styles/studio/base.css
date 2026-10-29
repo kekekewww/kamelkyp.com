@@ -34,7 +34,13 @@
   }
 }
 
-.studio :lang(zh) {
+/* zh content (fields, rows and previews that carry their own
+   lang="zh-Hant") gets the looser CJK line height. The document itself is
+   zh-Hant, so a bare `:lang(zh)` would reach all of the Studio chrome; the
+   explicit attribute keeps the chrome at 1.5. `:where` keeps the second
+   selector at the first one's specificity. */
+.studio [lang|="zh"],
+.studio [lang|="zh"] :where(:lang(zh)) {
   line-height: 1.7;
 }
 

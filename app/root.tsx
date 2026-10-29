@@ -51,10 +51,9 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
-  // Studio chrome is English (content fields carry their own lang attributes);
-  // preview pages render public content in the previewed locale (?locale).
-  const studio =
-    location.pathname === "/studio" || location.pathname.startsWith("/studio/");
+  // Studio chrome is Traditional Chinese, so Studio pages are zh-Hant like
+  // /zh (content fields carry their own lang attributes); preview pages
+  // render public content in the previewed locale (?locale).
   const preview =
     location.pathname === "/studio/preview" ||
     location.pathname.startsWith("/studio/preview/");
@@ -62,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     ? new URLSearchParams(location.search).get("locale") === "en"
       ? "en"
       : "zh-Hant"
-    : studio || location.pathname.startsWith("/en")
+    : location.pathname.startsWith("/en")
       ? "en"
       : "zh-Hant";
 

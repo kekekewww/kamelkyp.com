@@ -5,19 +5,16 @@
 import { useEffect, useRef } from "react";
 
 const STUDIO_SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
-  ["Mod + S", "Save"],
-  ["Mod + Shift + Enter", "Preview changes (editor)"],
-  ["/", "Focus list search"],
-  ["n", "New item (list pages)"],
-  [
-    "g then h p m r w s",
-    "Home, Projects, Music, Recognition, Writing, Services",
-  ],
-  ["g then l d o ,", "Social links, Media, Homepage, Settings"],
-  ["Alt + ↑ / ↓", "Move the focused row (manual order)"],
-  ["Space / Enter on a handle", "Pick up and drop a row; arrows move it"],
-  ["Escape", "Close a panel, dialog or menu"],
-  ["?", "Show this help"],
+  ["Mod + S", "儲存"],
+  ["Mod + Shift + Enter", "預覽變更（編輯器）"],
+  ["/", "移到清單的搜尋欄"],
+  ["n", "新增項目（清單頁）"],
+  ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與展演、文章、服務"],
+  ["g 再按 l d o ,", "社群連結、媒體庫、主頁、設定"],
+  ["Alt + ↑ / ↓", "移動焦點所在的列（手動排序）"],
+  ["在拖曳把手上按 Space / Enter", "拿起或放下一列，拿起後用方向鍵移動"],
+  ["Escape", "關閉面板、對話框或選單"],
+  ["?", "顯示這份說明"],
 ];
 
 export function ShortcutHelp({
@@ -49,7 +46,7 @@ export function ShortcutHelp({
     >
       <header className="studio-shortcuts__head">
         <h2 className="studio-section-label" id="studio-shortcuts-title">
-          Keyboard shortcuts
+          鍵盤快捷鍵
         </h2>
         <button
           ref={closeRef}
@@ -57,7 +54,7 @@ export function ShortcutHelp({
           className="studio-btn studio-btn--ghost studio-btn--compact"
           onClick={onClose}
         >
-          Close
+          關閉
         </button>
       </header>
       <dl className="studio-shortcuts__list">
@@ -70,9 +67,7 @@ export function ShortcutHelp({
           </div>
         ))}
       </dl>
-      <p className="studio-hint">
-        Publishing has no shortcut: it is always a deliberate click.
-      </p>
+      <p className="studio-hint">發布沒有快捷鍵，一定要親手點按。</p>
     </section>
   );
 }

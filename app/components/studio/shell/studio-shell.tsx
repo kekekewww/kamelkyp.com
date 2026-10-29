@@ -100,7 +100,7 @@ export function StudioShell({
   return (
     <div className="studio-shell">
       <a className="skip-link" href="#studio-main">
-        Skip to content
+        跳至主要內容
       </a>
 
       <header className="studio-mobilebar">
@@ -112,7 +112,7 @@ export function StudioShell({
           aria-controls={menuId}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? "Close" : "Menu"}
+          {menuOpen ? "關閉" : "選單"}
         </button>
       </header>
 
@@ -125,7 +125,7 @@ export function StudioShell({
         <div className="studio-sidebar__head">
           <StudioWordmark />
         </div>
-        <nav className="studio-nav" aria-label="Studio sections">
+        <nav className="studio-nav" aria-label="Studio 導覽">
           {STUDIO_NAV.map((group) => (
             <div className="studio-nav__group" key={group.label || "home"}>
               {group.label ? (
@@ -148,8 +148,8 @@ export function StudioShell({
                             <span aria-hidden="true">{count}</span>
                             <span className="visually-hidden">
                               {item.count === "attention"
-                                ? `, ${count} items need attention`
-                                : `, ${count} pending review`}
+                                ? `，${count} 項需要處理`
+                                : `，${count} 件待審核`}
                             </span>
                           </span>
                         ) : null}
@@ -168,7 +168,7 @@ export function StudioShell({
             target="_blank"
             rel="noopener"
           >
-            <span>Preview site</span>
+            <span>預覽網站</span>
             <span aria-hidden="true">↗</span>
           </a>
           <a
@@ -177,7 +177,7 @@ export function StudioShell({
             target="_blank"
             rel="noopener"
           >
-            <span>Live site</span>
+            <span>正式網站</span>
             <span aria-hidden="true">↗</span>
           </a>
           <details className="studio-account">
@@ -190,10 +190,10 @@ export function StudioShell({
                 className="studio-account__item"
                 onClick={() => setHelpOpen(true)}
               >
-                Keyboard shortcuts
+                鍵盤快捷鍵
               </button>
               <a className="studio-account__item" href="/cdn-cgi/access/logout">
-                Sign out
+                登出
               </a>
             </div>
           </details>

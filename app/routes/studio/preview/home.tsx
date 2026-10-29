@@ -25,7 +25,7 @@ export const loader = withOwner(async ({ db, env, request, now }) => {
   return { locale, data: { ...home, fxSnapshot } };
 });
 
-export const meta = () => previewMeta("Home");
+export const meta = () => previewMeta("主頁");
 
 export default function PreviewHomeRoute() {
   const { locale, data } = useLoaderData<typeof loader>();
