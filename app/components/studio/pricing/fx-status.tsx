@@ -7,7 +7,7 @@
 import { useFetcher } from "react-router";
 import type { FxStatus } from "../../../lib/cms/repositories/pricing.server";
 import { formatFxRate } from "../../../lib/pricing/fx";
-import { studioDateTime } from "../../../lib/time/studio-display";
+import { studioDate, studioDateTime } from "../../../lib/time/studio-display";
 import { type ActionData, useActionToasts } from "../settings/form-kit";
 import { IntentButton, StudioForm } from "../ui";
 
@@ -33,7 +33,8 @@ export function FxStatusPanel({ fx }: { fx: FxStatus }) {
       </p>
       {fx.rateScaled !== null && fx.rateDate ? (
         <p className="studio-fx__rate">
-          1 TWD = {formatFxRate(fx.rateScaled)} USD · rate date {fx.rateDate}
+          1 TWD = {formatFxRate(fx.rateScaled)} USD · rate date{" "}
+          {studioDate(fx.rateDate)}
           {fx.fetchedAt
             ? ` · fetched ${studioDateTime(fx.fetchedAt)} Taipei`
             : null}

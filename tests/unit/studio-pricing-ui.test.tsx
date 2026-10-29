@@ -160,7 +160,7 @@ describe("PricingIndex", () => {
     expect(html).toContain("Closed");
     expect(html).toContain("terms missing: General terms (ZH)");
     expect(html).toContain("1 TWD = 0.0325 USD");
-    expect(html).toContain("rate date 2026-10-12");
+    expect(html).toContain("rate date 2026/10/12");
     expect(html).toContain("fetched 2026/10/13 上午 9:15 Taipei");
     expect(html).toContain("Current");
     expect(html).toContain('value="refresh-fx"');
