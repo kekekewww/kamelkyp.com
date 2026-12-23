@@ -474,6 +474,51 @@ describe("pending upload cleanup", () => {
     expect(await env.MEDIA.head(oldReady.key)).not.toBeNull();
   });
 
+  it("keeps the row and object of an upload that turns ready during cleanup", async () => {
+    const runAt = new Date(Date.now() + 3 * DAY);
+    // Drain rows left stale by earlier tests so the count below is exact.
+    await cleanupPendingUploads(env.DB, env.MEDIA, runAt);
+    const createdAt = new Date(runAt.getTime() - 2 * DAY);
+    const finishing = await insertUploadRow({ state: "pending", createdAt });
+    const stale = await insertUploadRow({ state: "pending", createdAt });
+
+    // Marks one upload ready after the SELECT, right before the DELETE runs.
+    const finishUpload = () =>
+      env.DB.prepare("UPDATE media_assets SET state = 'ready' WHERE id = ?")
+        .bind(finishing.id)
+        .run();
+    const racingDb = {
+      prepare(sql: string) {
+        const statement = env.DB.prepare(sql);
+        if (!sql.trimStart().startsWith("DELETE FROM media_assets")) {
+          return statement;
+        }
+        return {
+          bind(...values: unknown[]) {
+            const bound = statement.bind(...values);
+            return {
+              async run() {
+                await finishUpload();
+                return bound.run();
+              },
+              async all() {
+                await finishUpload();
+                return bound.all();
+              },
+            };
+          },
+        };
+      },
+    } as unknown as D1Database;
+
+    const removed = await cleanupPendingUploads(racingDb, env.MEDIA, runAt);
+    expect((await assetRow(finishing.id))?.state).toBe("ready");
+    expect(await env.MEDIA.head(finishing.key)).not.toBeNull();
+    expect(removed).toBe(1);
+    expect(await exists(stale.id)).toBe(false);
+    expect(await env.MEDIA.head(stale.key)).toBeNull();
+  });
+
   it("retries orphaned upload objects but never touches other keys", async () => {
     const runAt = new Date(Date.now() + 3 * DAY);
     const orphan = `media/2026/09/${crypto.randomUUID()}/lost.png`;
