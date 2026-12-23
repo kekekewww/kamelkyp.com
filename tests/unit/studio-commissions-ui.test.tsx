@@ -11,7 +11,10 @@ import {
   CleanupDialog,
   cleanupSubmission,
 } from "../../app/components/studio/commissions/cleanup-dialog";
-import { CommissionsInbox } from "../../app/components/studio/commissions/commissions-inbox";
+import {
+  CommissionsInbox,
+  statusChangeMessage,
+} from "../../app/components/studio/commissions/commissions-inbox";
 import { cleanupFeedback } from "../../app/components/studio/commissions/needs-action";
 import {
   EMPTY_QUEUE,
@@ -155,7 +158,7 @@ function section(html: string, id: string): string {
 
 /** The markup of the `<li>` that holds one case row. */
 function row(html: string, caseId: string): string {
-  const start = html.indexOf(`aria-label="Case ${caseId}"`);
+  const start = html.indexOf(`aria-label="案件 ${caseId}"`);
   expect(start, `row ${caseId}`).toBeGreaterThanOrEqual(0);
   return html.slice(
     html.lastIndexOf("<li", start),
@@ -174,22 +177,24 @@ describe("CommissionsInbox", () => {
     expect(row(html, ID_1)).toContain("NT$8,000");
     expect(row(html, ID_2)).toContain("US$260.00");
     expect(row(html, ID_4)).toContain("NT$1,000");
-    expect(row(html, ID_1)).toContain("2026-10-01");
+    expect(row(html, ID_1)).toContain("2026/10/01");
     expect(row(html, ID_1)).toMatch(/lang="zh-Hant"[^>]*>完整歌曲混音</);
     expect(row(html, ID_1)).toMatch(/lang="en"[^>]*>Full Song Mixing</);
     expect(row(html, ID_1)).toMatch(
       /translate="no"[^>]*>KAM-20261001-E2E0000001</,
     );
-    expect(html).toContain("Submitted (UTC)");
+    // The submitted date is the case ID's UTC date, and the header says so.
+    expect(html).toContain("<span>送出日期（UTC）</span>");
+    expect(row(html, ID_1)).toContain("送出日期（UTC）");
   });
 
   it("shows status words and markers, never colour alone", () => {
     const html = render(<CommissionsInbox data={model()} />);
-    expect(row(html, ID_1)).toContain("Pending review");
-    expect(row(html, ID_2)).toContain("In production");
-    expect(row(html, ID_3)).toContain("STUDENT PRICE");
-    expect(row(html, ID_4)).toContain("Delivered");
-    expect(row(html, ID_4)).toContain("CLEANUP DUE");
+    expect(row(html, ID_1)).toContain("待審閱");
+    expect(row(html, ID_2)).toContain("製作中");
+    expect(row(html, ID_3)).toContain("學生價待確認");
+    expect(row(html, ID_4)).toContain("已交付");
+    expect(row(html, ID_4)).toContain("待清理");
     const cleaned = render(
       <CommissionsInbox
         data={model({
@@ -204,7 +209,7 @@ describe("CommissionsInbox", () => {
         })}
       />,
     );
-    expect(row(cleaned, ID_5)).toContain("CLEANED");
+    expect(row(cleaned, ID_5)).toContain("已清理");
   });
 
   it("labels each status control with its case and selects the current status", () => {
@@ -217,7 +222,7 @@ describe("CommissionsInbox", () => {
       const markup = row(html, id);
       const label = markup.match(
         new RegExp(
-          `<label[^>]*for="([^"]+)"[^>]*>Status for ${escapeRegExp(id)}</label>`,
+          `<label[^>]*for="([^"]+)"[^>]*>${escapeRegExp(id)} 的狀態</label>`,
         ),
       );
       expect(label, id).not.toBeNull();
@@ -236,7 +241,7 @@ describe("CommissionsInbox", () => {
       // hydrated it is `aria-disabled` while the selection is unchanged (not
       // `disabled`), so focus stays on it after a change lands (wp1 §4.10).
       expect(markup).toMatch(
-        /<button[^>]*type="submit"[^>]*disabled=""[^>]*>Update<span class="visually-hidden"> status of KAM-/,
+        /<button[^>]*type="submit"[^>]*disabled=""[^>]*>更新<span class="visually-hidden"> KAM-\d{8}-E2E\d{7} 的狀態<\/span>/,
       );
     }
   });
@@ -244,14 +249,19 @@ describe("CommissionsInbox", () => {
   it("lists pending student prices with both stored prices and two decisions", () => {
     const html = render(<CommissionsInbox data={model()} />);
     const queue = section(html, "student-reviews");
-    expect(queue).toContain("Student prices to check");
+    expect(queue).toContain("待確認的學生價");
     expect(queue).toContain(ID_3);
     expect(queue).toContain("NT$8,000");
     expect(queue).toContain("NT$5,600");
-    expect(queue).toContain("Accept student price");
-    expect(queue).toContain("Charge standard price");
     expect(queue).toContain(
-      "Check the student proof in the Google Form first. The site never sees it.",
+      `保留學生價<span class="visually-hidden"> ${ID_3}</span>`,
+    );
+    expect(queue).toContain(
+      `改收原價<span class="visually-hidden"> ${ID_3}</span>`,
+    );
+    expect(queue).toContain(`aria-label="學生價，案件 ${ID_3}"`);
+    expect(queue).toContain(
+      "請先在 Google Form 確認學生證明。網站不會看到這份證明。",
     );
     expect(queue).toMatch(/<h2[^>]*tabindex="-1"/);
   });
@@ -259,12 +269,13 @@ describe("CommissionsInbox", () => {
   it("lists due cleanups with a confirm button, blocked while a student price is open", () => {
     const html = render(<CommissionsInbox data={model()} />);
     const queue = section(html, "cleanup-due");
-    expect(queue).toContain("Cleanup due");
+    expect(queue).toContain("待清理");
     expect(queue).toContain(ID_4);
+    expect(queue).toContain(`aria-label="清理，案件 ${ID_4}"`);
     expect(queue).toContain(
-      'Confirm cleanup<span class="visually-hidden"> for KAM-20261001-E2E0000004</span>',
+      '確認清理<span class="visually-hidden"> KAM-20261001-E2E0000004</span>',
     );
-    expect(queue).not.toContain("Decide the student price first");
+    expect(queue).not.toContain("請先決定學生價");
     expect(queue).toMatch(/<h2[^>]*tabindex="-1"/);
 
     const blocked = section(
@@ -277,10 +288,10 @@ describe("CommissionsInbox", () => {
       ),
       "cleanup-due",
     );
-    expect(blocked).toContain("Decide the student price first");
+    expect(blocked).toContain("請先決定學生價");
     expect(blocked).toContain('href="#student-reviews"');
     expect(blocked).toMatch(
-      /<button[^>]*disabled=""[^>]*>Confirm cleanup<span class="visually-hidden"> for KAM-20261001-E2E0000004/,
+      /<button[^>]*disabled=""[^>]*>確認清理<span class="visually-hidden"> KAM-20261001-E2E0000004/,
     );
   });
 
@@ -288,16 +299,16 @@ describe("CommissionsInbox", () => {
     const html = render(
       <CommissionsInbox data={model({ studentReviews: [], cleanupDue: [] })} />,
     );
-    expect(section(html, "student-reviews")).toContain(
-      "No student prices to check.",
-    );
-    expect(section(html, "cleanup-due")).toContain("No cleanup due.");
+    expect(section(html, "student-reviews")).toContain("沒有待確認的學生價。");
+    expect(section(html, "cleanup-due")).toContain("沒有待清理的案件。");
   });
 
   it("states the privacy rule and prints no identity data or record links", () => {
     const html = render(<CommissionsInbox data={model()} />);
+    expect(html).toContain("<title>委託 — KAMEL STUDIO</title>");
+    // The whole paragraph: JSX line breaks only fall between CJK and Latin.
     expect(html).toContain(
-      "The site keeps only the case ID, service, locked price, date and status.",
+      "網站只保存案件編號、服務、鎖定價格、日期與狀態。完整需求請到 Google Form、對應的 Sheet 或 Gmail 查看。案件交付、取消或暫停七天後，請刪除那些紀錄，再到這裡確認清理。",
     );
     expect(html).not.toContain("@");
     expect(html).not.toMatch(/payload/i);
@@ -307,8 +318,7 @@ describe("CommissionsInbox", () => {
 
   it("summarises the queues in the top bar", () => {
     const html = render(<CommissionsInbox data={model()} />);
-    expect(html).toContain("1 student price");
-    expect(html).toContain("1 cleanup due");
+    expect(html).toContain("0 件待審閱 · 1 筆學生價待確認 · 1 件待清理");
   });
 
   it("filters by status and service through a GET form without a cursor", () => {
@@ -331,14 +341,16 @@ describe("CommissionsInbox", () => {
       html.indexOf("</form>", at),
     );
     expect(form).toMatch(/<form[^>]*method="get"/);
-    expect(form).toContain('aria-label="Filter cases"');
+    expect(form).toContain('aria-label="篩選案件"');
     expect(form).toMatch(/<select[^>]*name="status"/);
     expect(form).toMatch(/<select[^>]*name="service"/);
     expect(form).not.toContain('name="cursor"');
-    expect(form).toMatch(/<option value="pending_review" selected="">/);
-    expect(form).toMatch(/<option value="full_mix" selected="">/);
-    expect(form).toContain("Full Song Mixing");
-    expect(html).toContain("Clear filters");
+    expect(form).toMatch(/<option value="pending_review" selected="">待審閱</);
+    expect(form).toMatch(/<option value="full_mix" selected="">完整歌曲混音</);
+    expect(form).toContain(">全部<");
+    expect(form).toContain("套用");
+    expect(html).toContain("篩選 · 2");
+    expect(html).toContain("清除篩選");
   });
 
   it("pages to older cases with the filters kept, and back to the newest", () => {
@@ -357,22 +369,21 @@ describe("CommissionsInbox", () => {
     expect(html).toContain(
       'href="/studio/commissions?status=pending_review&amp;service=full_mix&amp;cursor=c-d.e_f"',
     );
-    expect(html).toContain("Older cases");
+    expect(html).toContain("更早的案件");
     expect(html).toContain(
       'href="/studio/commissions?status=pending_review&amp;service=full_mix"',
     );
-    expect(html).toContain("Newest cases");
+    expect(html).toContain("最新的案件");
+    expect(html).toContain('aria-label="案件分頁"');
   });
 
   it("explains a rejected page link", () => {
     const html = render(
       <CommissionsInbox data={model({ cursorRejected: true })} />,
     );
-    expect(html).toContain(
-      "That page link is no longer valid. Showing the newest cases.",
-    );
+    expect(html).toContain("這個分頁連結已失效。目前顯示最新的案件。");
     expect(render(<CommissionsInbox data={model()} />)).not.toContain(
-      "That page link is no longer valid",
+      "這個分頁連結已失效",
     );
   });
 
@@ -382,10 +393,8 @@ describe("CommissionsInbox", () => {
         data={model({ cases: [], studentReviews: [], cleanupDue: [] })}
       />,
     );
-    expect(empty).toContain("No commissions yet");
-    expect(empty).toContain(
-      "Cases appear here when someone submits the commission form.",
-    );
+    expect(empty).toContain("還沒有委託");
+    expect(empty).toContain("有人送出委託表單後，案件會顯示在這裡。");
     const filtered = render(
       <CommissionsInbox
         data={model({
@@ -394,8 +403,8 @@ describe("CommissionsInbox", () => {
         })}
       />,
     );
-    expect(filtered).toContain("No cases match these filters");
-    expect(filtered).toContain("Clear filters");
+    expect(filtered).toContain("沒有符合篩選條件的案件");
+    expect(filtered).toContain("清除篩選");
   });
 
   it("says an empty older page has no older cases, not that there are none", () => {
@@ -409,12 +418,10 @@ describe("CommissionsInbox", () => {
         />,
       );
       const cases = html.slice(html.indexOf('class="commissions-cases"'));
-      expect(cases, String(status)).toContain("No older cases");
-      expect(cases, String(status)).not.toContain("No commissions yet");
-      expect(cases, String(status)).not.toContain(
-        "No cases match these filters",
-      );
-      expect(cases, String(status)).toContain("Newest cases");
+      expect(cases, String(status)).toContain("沒有更早的案件");
+      expect(cases, String(status)).not.toContain("還沒有委託");
+      expect(cases, String(status)).not.toContain("沒有符合篩選條件的案件");
+      expect(cases, String(status)).toContain("最新的案件");
     }
   });
 });
@@ -447,10 +454,11 @@ function DialogHarness({
 describe("CleanupDialog", () => {
   it("ports the three-item checklist with a disabled confirm outside the form", () => {
     const html = render(<DialogHarness item={DUE} />);
-    expect(html).toContain(`Confirm cleanup for ${ID_4}`);
+    expect(html).toContain(`確認清理 ${ID_4}`);
     expect(html).toContain(
-      "Delete these yourself first. The site cannot reach Google or Gmail data.",
+      "請先自行刪除以下資料。網站無法存取 Google 或 Gmail 的資料。",
     );
+    expect(html).toContain("已刪除 Google Form 回覆與對應的 Sheet 資料列");
     const form = html.match(/<form[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/form>/);
     expect(form).not.toBeNull();
     const [, formId, body] = form ?? [];
@@ -478,8 +486,10 @@ describe("CleanupDialog", () => {
     expect(confirm?.[0]).toContain('name="intent"');
     expect(confirm?.[0]).toContain('value="confirm-cleanup"');
     expect(confirm?.[0]).toContain('disabled=""');
-    expect(html).toContain("Check all three to continue.");
-    expect(html).toContain("The permanent record stays");
+    expect(html).toContain("勾選全部三項後才能繼續。");
+    expect(html).toContain(
+      "確認後，會移除這個案件在這裡的暫存紀錄，以及它在 Apps Script 紀錄表中的項目。永久紀錄會保留：案件編號、服務、鎖定價格、日期與狀態。Gmail 與 Google Drive 的垃圾桶，以及 Google 的備份，可能會依各自的保存期限保留資料。",
+    );
     expect(html).not.toMatch(/href="https?:\/\//);
   });
 
@@ -490,13 +500,13 @@ describe("CleanupDialog", () => {
     const other = confirmButton(
       render(<DialogHarness item={DUE} pending={[ID_5]} />),
     );
-    expect(other).toContain("Confirm cleanup");
-    expect(other).not.toContain("Confirming");
+    expect(other).toContain("確認清理");
+    expect(other).not.toContain("確認中");
     expect(other).not.toContain("aria-busy");
     const own = confirmButton(
       render(<DialogHarness item={DUE} pending={[ID_5, ID_4]} />),
     );
-    expect(own).toContain("Confirming…");
+    expect(own).toContain("確認中…");
     expect(own).toContain('aria-busy="true"');
   });
 });
@@ -524,13 +534,35 @@ describe("cleanupSubmission", () => {
   });
 });
 
+describe("statusChangeMessage", () => {
+  it("names the case and the new status, with the UTC cleanup day", () => {
+    expect(statusChangeMessage("changed", ID_1, "pending_deposit", null)).toBe(
+      `${ID_1} 已改為「待付訂金」。`,
+    );
+    expect(statusChangeMessage("undone", ID_1, "pending_review", null)).toBe(
+      `${ID_1} 已改回「待審閱」。`,
+    );
+    expect(statusChangeMessage("unchanged", ID_1, "paused", null)).toBe(
+      `${ID_1} 已經是「已暫停」。`,
+    );
+    // 17:30 UTC is already the next day in Taipei; the cleanup day stays UTC.
+    expect(
+      statusChangeMessage(
+        "changed",
+        ID_4,
+        "delivered",
+        "2026-10-28T17:30:00.000Z",
+      ),
+    ).toBe(`${ID_4} 已改為「已交付」。清理日：10月28日。`);
+  });
+});
+
 describe("cleanupFeedback", () => {
   const sent = { intent: "confirm-cleanup", caseId: ID_4 };
   const failed = {
     ok: false as const,
     code: "cleanup_gateway_failed",
-    message:
-      "Nothing was deleted: the Apps Script ledger did not confirm. Try again in a moment.",
+    message: "沒有刪除任何資料：Apps Script 紀錄表沒有確認。請稍後再試一次。",
   };
 
   it("shows a failure in the open dialog, so Retry is one click", () => {
@@ -559,7 +591,7 @@ describe("cleanupFeedback", () => {
     );
     expect(done.close).toBe(true);
     expect(done.toast?.message).toBe(
-      `Temporary records removed for ${ID_4}. The permanent record stays.`,
+      `已移除 ${ID_4} 的暫存紀錄。永久紀錄會保留。`,
     );
     expect(
       cleanupFeedback(
@@ -572,7 +604,7 @@ describe("cleanupFeedback", () => {
       {
         ok: false,
         code: "cleanup_not_due",
-        message: "Cleanup is not due for this case.",
+        message: "這個案件還不需要清理。",
       },
       sent,
       ID_4,
@@ -580,7 +612,7 @@ describe("cleanupFeedback", () => {
     expect(stale).toEqual({
       close: true,
       inlineError: null,
-      toast: { tone: "error", message: "Cleanup is not due for this case." },
+      toast: { tone: "error", message: "這個案件還不需要清理。" },
     });
   });
 });

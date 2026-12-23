@@ -188,8 +188,8 @@ describe("blockFieldErrors", () => {
       ]),
     );
     expect(blockFieldErrors(issues, "body")).toEqual({
-      zh: "Add EN alt text to this image before publishing.",
-      en: "This media asset no longer exists.",
+      zh: "發布前請為這張圖片加上英文替代文字。",
+      en: "這個媒體檔案已不存在。",
     });
   });
 
@@ -207,7 +207,7 @@ describe("blockFieldErrors", () => {
     if (parsed.ok) return;
     expect(parsed.issues[0]?.field).toBe("body.en.0.text");
     expect(blockFieldErrors(parsed.issues, "body")).toEqual({
-      en: "This text is too long.",
+      en: "這段文字太長。",
     });
   });
 
@@ -421,7 +421,7 @@ describe("publish readiness on the client", () => {
         field: "year",
         code: "required",
         severity: "error",
-        message: "Year is required.",
+        message: "年份為必填。",
       },
     ];
     const server: ValidationIssue[] = [
@@ -429,21 +429,21 @@ describe("publish readiness on the client", () => {
         field: "year",
         code: "required",
         severity: "error",
-        message: "Year is required.",
+        message: "年份為必填。",
       },
       {
         field: "shortDescription",
         code: "required_locale",
         locale: "en",
         severity: "error",
-        message: "Short description is required in EN.",
+        message: "英文簡短說明為必填。",
       },
       {
         field: "coverImageId",
         code: "alt_required",
         locale: "en",
         severity: "error",
-        message: "Add EN alt text to this image before publishing.",
+        message: "發布前請為這張圖片加上英文替代文字。",
       },
     ];
     // A dirty form trusts the client for model rules, the server for facts
@@ -467,6 +467,15 @@ describe("sections", () => {
       "links",
       "credits",
       "publication",
+    ]);
+    expect(PROJECT_SECTIONS.map((section) => section.label)).toEqual([
+      "基本資料",
+      "媒體",
+      "分類",
+      "案例研究",
+      "連結",
+      "參與人員",
+      "發布",
     ]);
   });
 

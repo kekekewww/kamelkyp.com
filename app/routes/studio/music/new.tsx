@@ -22,25 +22,25 @@ export const action = withOwnerMutation(handleMusicCreate);
 export default function NewMusicRoute() {
   return (
     <StudioPage
-      title="New music entry"
-      breadcrumb={<Link to="/studio/music">Music</Link>}
+      title="新增音樂"
+      breadcrumb={<Link to="/studio/music">音樂</Link>}
       width="narrow"
     >
       <StudioForm className="studio-music-new">
         <LocalizedTextField
           name="title"
-          label="Title"
+          label="標題"
           required
           sameInBoth
           maxLength={200}
-          hint="You can change everything later. The artist starts as Kamel."
+          hint="所有內容之後都可以修改。藝人預設為 Kamel。"
         />
         <div className="studio-music-new__actions">
           <IntentButton intent="create" variant="primary">
-            Create and edit
+            建立並編輯
           </IntentButton>
           <Link className="studio-link" to="/studio/music">
-            Cancel
+            取消
           </Link>
         </div>
       </StudioForm>

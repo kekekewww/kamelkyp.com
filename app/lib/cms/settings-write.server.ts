@@ -79,59 +79,58 @@ function issueMessage(issue: ZodIssueLike): {
   switch (issue.code) {
     case "too_big":
       if (origin === "string") {
-        return { code: "too_long", message: "This text is too long." };
+        return { code: "too_long", message: "這段文字太長。" };
       }
       if (origin === "array" || origin === "set") {
         return {
           code: "invalid_value",
-          message: `Too many items (at most ${String(issue.maximum)}).`,
+          message: `項目太多（最多 ${String(issue.maximum)} 個）。`,
         };
       }
       return {
         code: "invalid_value",
-        message: `Use a number no larger than ${String(issue.maximum)}.`,
+        message: `請使用不大於 ${String(issue.maximum)} 的數字。`,
       };
     case "too_small":
       if (origin === "string") {
-        return { code: "required", message: "This field cannot be empty." };
+        return { code: "required", message: "這個欄位不能空白。" };
       }
       if (origin === "array" || origin === "set") {
         return {
           code: "invalid_value",
-          message: `Add at least ${String(issue.minimum)} items.`,
+          message: `請至少新增 ${String(issue.minimum)} 個項目。`,
         };
       }
       return {
         code: "invalid_value",
-        message: `Use a number no smaller than ${String(issue.minimum)}.`,
+        message: `請使用不小於 ${String(issue.minimum)} 的數字。`,
       };
     case "custom":
       if (issue.message === "href_invalid") {
         return {
           code: "invalid_url",
-          message:
-            "Use a site path such as /commission or an https:// address.",
+          message: "請使用網站路徑（例如 /commission）或 https:// 開頭的網址。",
         };
       }
       if (issue.message === "email_invalid") {
         return {
           code: "invalid_value",
-          message: "Enter a valid email address.",
+          message: "請輸入有效的電子郵件地址。",
         };
       }
       if (issue.message === "duplicate_navigation_item") {
         return {
           code: "invalid_value",
-          message: "Each navigation item can appear only once.",
+          message: "每個導覽項目只能出現一次。",
         };
       }
-      return { code: "invalid_value", message: "This value cannot be saved." };
+      return { code: "invalid_value", message: "這個值無法儲存。" };
     case "invalid_type":
       return issue.expected === "number"
-        ? { code: "invalid_value", message: "Enter a whole number." }
-        : { code: "invalid_value", message: "This value cannot be saved." };
+        ? { code: "invalid_value", message: "請輸入整數。" }
+        : { code: "invalid_value", message: "這個值無法儲存。" };
     default:
-      return { code: "invalid_value", message: "This value cannot be saved." };
+      return { code: "invalid_value", message: "這個值無法儲存。" };
   }
 }
 
@@ -160,7 +159,7 @@ function brandIssues(
     field: hit.field,
     code: "brand_name",
     severity: "error",
-    message: `Public text must use the Kamel brand only; remove "${hit.term}".`,
+    message: `公開文字只能使用 Kamel 品牌，請移除「${hit.term}」。`,
     ...(hit.locale ? { locale: hit.locale } : {}),
   }));
 }
@@ -189,21 +188,21 @@ async function assetIssues(
         field: rule.field,
         code: "missing_asset",
         severity: "error",
-        message: "This media asset no longer exists. Choose another one.",
+        message: "這個媒體檔案已不存在，請選擇其他檔案。",
       });
     } else if (asset.kind !== "image") {
       issues.push({
         field: rule.field,
         code: "wrong_asset_kind",
         severity: "error",
-        message: "Choose an image here.",
+        message: "請在這裡選擇圖片。",
       });
     } else if (rule.png && !isPng(asset)) {
       issues.push({
         field: rule.field,
         code: "wrong_asset_kind",
         severity: "error",
-        message: "The favicon must be a PNG image.",
+        message: "網站圖示必須是 PNG 圖片。",
       });
     }
   }
@@ -528,7 +527,7 @@ type ScreenActionArgs = {
   now: Date;
 };
 
-const SAVED_LIVE = "Saved. Live on the site now.";
+const SAVED_LIVE = "已儲存。正式網站已更新。";
 
 export async function handleBrandSettingsAction({
   db,
@@ -558,9 +557,9 @@ export async function handleBrandSettingsAction({
           revision: saved.revision,
           message:
             intent === "confirm-contact-email"
-              ? "Contact email confirmed"
+              ? "已確認聯絡信箱"
               : intent === "acknowledge-redesign-copy"
-                ? "Copy marked as reviewed"
+                ? "已將文案標記為已審閱"
                 : SAVED_LIVE,
         });
       }

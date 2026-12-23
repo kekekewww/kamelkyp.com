@@ -31,28 +31,30 @@ export const TERM_LIMITS = {
 } as const;
 
 const KEY_FORMAT_MESSAGE =
-  "Use lowercase letters and digits, with single - or _ between them (for example deposit_terms).";
+  "請使用小寫英文字母與數字，中間可用單一的 - 或 _ 連接（例如 deposit_terms）。";
+
+const TOO_MANY_CLAUSES = `最多 ${TERM_LIMITS.clauses} 條條文。`;
 
 const TermDraftClauseSchema = z.object({
   key: z
     .string()
     .trim()
-    .max(TERM_LIMITS.key, `At most ${TERM_LIMITS.key} characters.`)
+    .max(TERM_LIMITS.key, `最多 ${TERM_LIMITS.key} 個字元。`)
     .refine((value) => value === "" || TERM_KEY_PATTERN.test(value), {
       message: KEY_FORMAT_MESSAGE,
     }),
   title: z
     .string()
     .trim()
-    .max(TERM_LIMITS.title, `At most ${TERM_LIMITS.title} characters.`),
-  text: z.string().trim().max(TERM_LIMITS.text, "At most 8,000 characters."),
+    .max(TERM_LIMITS.title, `最多 ${TERM_LIMITS.title} 個字元。`),
+  text: z.string().trim().max(TERM_LIMITS.text, "最多 8,000 個字元。"),
 });
 
 export type TermDraftClause = z.infer<typeof TermDraftClauseSchema>;
 
 export const TermDraftSchema = z
   .array(TermDraftClauseSchema)
-  .max(TERM_LIMITS.clauses, `At most ${TERM_LIMITS.clauses} clauses.`);
+  .max(TERM_LIMITS.clauses, TOO_MANY_CLAUSES);
 
 function textOf(row: Record<string, unknown>, field: string): string {
   const value = row[field];
@@ -144,7 +146,7 @@ function tooLarge(): ValidationIssue {
     field: "clauses",
     code: "too_long",
     severity: "error",
-    message: "The text is too large to store (over 1,000,000 bytes).",
+    message: "內容太大，無法儲存（超過 1,000,000 位元組）。",
   };
 }
 
@@ -172,15 +174,22 @@ export type TermPublishContext = {
   } | null;
 };
 
-function baseOutdatedMessage(
+/** The publish check's warning, also the editor's banner. */
+export function baseOutdatedMessage(
   outdated: NonNullable<TermPublishContext["baseOutdated"]>,
 ): string {
   const base =
     outdated.baseVersionNumber === null
-      ? "before any version was published"
-      : `from v${outdated.baseVersionNumber}`;
-  return `This draft started ${base}; v${outdated.liveVersionNumber} has been published since. Compare before publishing.`;
+      ? "是在任何版本發布之前建立的"
+      : `是從 v${outdated.baseVersionNumber} 開始的`;
+  return `這份草稿${base}；之後已發布 v${outdated.liveVersionNumber}。發布前請先比較。`;
 }
+
+/** The draft equals the live version (blocking). */
+export const NOTHING_TO_PUBLISH = "沒有可發布的內容：這與已上線的版本相同。";
+
+/** Publishing without the legal-review box checked (editor and server). */
+export const LEGAL_REVIEW_MESSAGE = "請確認此版本已由合格的法律專業人士審閱。";
 
 /**
  * Strict publish validation: errors block publishing, warnings never do.
@@ -205,10 +214,10 @@ export function validateTermClausesForPublish(
   ) => issues.push({ field, code, severity: "warning", message });
 
   if (clauses.length === 0) {
-    error("clauses", "required", "Add at least one clause before publishing.");
+    error("clauses", "required", "發布前請至少新增一條條文。");
   }
   if (clauses.length > TERM_LIMITS.clauses) {
-    error("clauses", "too_long", `At most ${TERM_LIMITS.clauses} clauses.`);
+    error("clauses", "too_long", TOO_MANY_CLAUSES);
   }
 
   const seen = new Map<string, number>();
@@ -216,30 +225,31 @@ export function validateTermClausesForPublish(
     const row = rows?.[index] ?? index;
     const n = row + 1;
     const at = (field: string) => `clauses.${row}.${field}`;
+    const clauseNo = `第 ${n} 條：`;
     if (!clause.key) {
-      error(at("key"), "required", `Clause ${n}: the key is required.`);
+      error(at("key"), "required", `${clauseNo}請填寫代號。`);
     } else if (clause.key.length > TERM_LIMITS.key) {
-      error(at("key"), "too_long", `Clause ${n}: the key is too long.`);
+      error(at("key"), "too_long", `${clauseNo}代號太長。`);
     } else if (!TERM_KEY_PATTERN.test(clause.key)) {
-      error(at("key"), "invalid_value", `Clause ${n}: ${KEY_FORMAT_MESSAGE}`);
+      error(at("key"), "invalid_value", `${clauseNo}${KEY_FORMAT_MESSAGE}`);
     } else if (seen.has(clause.key)) {
       error(
         at("key"),
         "duplicate_key",
-        `Clause ${n}: the key “${clause.key}” is already used by clause ${seen.get(clause.key)}.`,
+        `${clauseNo}代號「${clause.key}」已被第 ${seen.get(clause.key)} 條使用。`,
       );
     } else {
       seen.set(clause.key, n);
     }
     if (!clause.title) {
-      error(at("title"), "required", `Clause ${n}: the title is required.`);
+      error(at("title"), "required", `${clauseNo}請填寫標題。`);
     } else if (clause.title.length > TERM_LIMITS.title) {
-      error(at("title"), "too_long", `Clause ${n}: the title is too long.`);
+      error(at("title"), "too_long", `${clauseNo}標題太長。`);
     }
     if (!clause.text) {
-      error(at("text"), "required", `Clause ${n}: the text is required.`);
+      error(at("text"), "required", `${clauseNo}請填寫內文。`);
     } else if (clause.text.length > TERM_LIMITS.text) {
-      error(at("text"), "too_long", `Clause ${n}: the text is too long.`);
+      error(at("text"), "too_long", `${clauseNo}內文太長。`);
     }
   });
 
@@ -250,11 +260,7 @@ export function validateTermClausesForPublish(
     clauses.length > 0 &&
     sameClauses(clauses, context.live)
   ) {
-    error(
-      "clauses",
-      "unchanged",
-      "Nothing to publish: this matches the live version.",
-    );
+    error("clauses", "unchanged", NOTHING_TO_PUBLISH);
   }
 
   const keys = new Set(clauses.map((clause) => clause.key));
@@ -263,7 +269,7 @@ export function validateTermClausesForPublish(
     warning(
       "clauses",
       "expected_clause",
-      `Expected clause “${item.key}” (${item.topic}) is missing.`,
+      `缺少應有的條文「${item.key}」（${item.topic}）。`,
     );
   }
 
@@ -276,7 +282,7 @@ export function validateTermClausesForPublish(
       warning(
         "clauses",
         "price_mention",
-        `Mentions ${mentioned.map(formatTwd).join(", ")}; ${context.activePrice.text}.`,
+        `提到 ${mentioned.map(formatTwd).join("、")}；${context.activePrice.text}。`,
       );
     }
   }

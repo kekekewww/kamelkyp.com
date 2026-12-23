@@ -406,11 +406,11 @@ async function resolveGroup(db: D1Database, id: string): Promise<Resolved> {
 }
 
 const SOURCE_NAMES: Record<FooterSystemKey, string> = {
-  navigate: "the header navigation",
-  services: "the service areas",
-  find_me: "Social links",
-  contact: "the brand contact email",
-  legal: "the legal pages",
+  navigate: "頁首導覽",
+  services: "服務領域",
+  find_me: "社群連結",
+  contact: "品牌聯絡信箱",
+  legal: "條款頁面",
 };
 
 function brandIssues(draft: FooterGroupDraft): ValidationIssue[] {
@@ -424,7 +424,7 @@ function brandIssues(draft: FooterGroupDraft): ValidationIssue[] {
     field: hit.field,
     code: "brand_name",
     severity: "error",
-    message: `Public text must use the Kamel brand only; remove "${hit.term}".`,
+    message: `公開文字只能使用 Kamel 品牌，請移除「${hit.term}」。`,
     ...(hit.locale ? { locale: hit.locale } : {}),
   }));
 }
@@ -520,7 +520,7 @@ async function createFooterGroup(
     throw new FooterRefusal(
       "invalid_state",
       409,
-      "The footer holds at most 20 custom groups.",
+      `頁尾最多只能有 ${FOOTER_LIMITS.customGroups} 個自訂群組。`,
     );
   }
   const id = crypto.randomUUID();
@@ -555,14 +555,14 @@ async function saveFooterGroup(
     throw new FooterRefusal(
       "invalid_request",
       422,
-      `This group's links come from ${SOURCE_NAMES[target.kind]}; only its label can change here.`,
+      `這個群組的連結來自${SOURCE_NAMES[target.kind]}；這裡只能修改群組名稱。`,
     );
   }
   if (target.kind === "custom" && draft.links === undefined) {
     throw new FooterRefusal(
       "invalid_request",
       422,
-      "The links could not be read. Reload and try again.",
+      "無法讀取連結。請重新載入後再試一次。",
     );
   }
   assertValid(draft, target.kind);
@@ -571,7 +571,7 @@ async function saveFooterGroup(
     throw new FooterRefusal(
       "stale_revision",
       409,
-      "This group changed elsewhere.",
+      "這個群組已在其他地方被修改。",
     );
   }
   await db.batch([
@@ -598,7 +598,7 @@ async function setFooterGroupEnabled(
     throw new FooterRefusal(
       "invalid_state",
       409,
-      "The Legal group is always shown.",
+      "「條款與網站」群組一律顯示。",
     );
   }
   await db.batch([
@@ -628,7 +628,7 @@ async function deleteFooterGroup(db: D1Database, id: string): Promise<void> {
     throw new FooterRefusal(
       "invalid_state",
       409,
-      "Built-in groups cannot be deleted. Hide the group instead.",
+      "內建群組無法刪除，請改為隱藏。",
     );
   }
   await db.batch([
@@ -657,7 +657,7 @@ async function reorderFooterGroups(
     throw new FooterRefusal(
       "stale_revision",
       409,
-      "The footer changed elsewhere. Reload and try again.",
+      "頁尾已在其他地方被修改。請重新載入後再試一次。",
     );
   }
   await db.batch([
@@ -687,7 +687,7 @@ function parseFooterGroupForm(formData: FormData): FooterGroupDraft {
     throw new FooterRefusal(
       "invalid_request",
       422,
-      "The group could not be read. Reload and try again.",
+      "無法讀取這個群組。請重新載入後再試一次。",
     );
   }
   return parsed.data;
@@ -737,7 +737,7 @@ export async function handleFooterAction({
           const enabled = formData.getAll("enabled:bool").at(-1);
           if (typeof enabled !== "string") {
             return actionError("invalid_request", {
-              message: "Say whether the group should be shown.",
+              message: "請指定這個群組是否顯示。",
             });
           }
           const group = await setFooterGroupEnabled(
@@ -756,7 +756,7 @@ export async function handleFooterAction({
           const ids = readIds(formData);
           if (!ids) {
             return actionError("invalid_request", {
-              message: "The new order could not be read. Reload and try again.",
+              message: "無法讀取新的順序。請重新載入後再試一次。",
             });
           }
           await reorderFooterGroups(db, ids);

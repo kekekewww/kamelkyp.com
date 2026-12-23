@@ -6,6 +6,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { studioLabel } from "../../../lib/cms/localized";
+import { studioRelative } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import {
   EmptyState,
@@ -19,7 +21,7 @@ import {
   useToast,
 } from "../ui";
 import { FeaturedStrip, withHighlight } from "./featured-strip";
-import { hasActiveFilters, relativeTime } from "./project-list";
+import { hasActiveFilters } from "./project-list";
 import { RowMenu } from "./row-menu";
 import type {
   ProjectActionData,
@@ -51,7 +53,7 @@ function rowMeta(
   const parts: string[] = [];
   if (row.year) parts.push(String(row.year));
   const primary = row.primaryCategoryId
-    ? labels[row.primaryCategoryId]?.en
+    ? studioLabel(labels[row.primaryCategoryId], "")
     : null;
   if (primary) {
     const others = row.categoryIds.filter(
@@ -59,11 +61,11 @@ function rowMeta(
     ).length;
     parts.push(others ? `${primary} +${others}` : primary);
   }
-  if (!row.listed) parts.push("unlisted");
-  return parts.join(" · ") || "No year or category";
+  if (!row.listed) parts.push("不公開列出");
+  return parts.join(" · ") || "沒有年份或類別";
 }
 
-const label = (row: { label: string }) => row.label || "Untitled";
+const label = (row: { label: string }) => row.label || "未命名";
 
 /** Toast copy for a finished row action (and its Undo). */
 function useRowFeedback(
@@ -83,30 +85,30 @@ function useRowFeedback(
       if (!data.ok) {
         toast.show({
           tone: "error",
-          message: data.message ?? "The action could not be completed.",
+          message: data.message ?? "無法完成這個操作。",
         });
         return;
       }
       const undo = (fields: SentFields) => ({
-        label: "Undo",
+        label: "復原",
         onAction: () => submitRef.current(fields),
       });
       switch (sent.intent) {
         case "feature":
           toast.show({
-            message: `Featured "${name}" on the homepage`,
+            message: `已將「${name}」設為主頁精選`,
             action: undo({ intent: "unfeature", id: sent.id ?? "" }),
           });
           break;
         case "unfeature":
           toast.show({
-            message: `Removed "${name}" from the homepage`,
+            message: `已將「${name}」從主頁移除`,
             action: undo({ intent: "feature", id: sent.id ?? "" }),
           });
           break;
         case "archive":
           toast.show({
-            message: `Archived "${name}"`,
+            message: `已封存「${name}」`,
             action: undo({
               intent: "restore",
               id: sent.id ?? "",
@@ -118,17 +120,17 @@ function useRowFeedback(
           toast.show({
             message:
               data.status === "published"
-                ? `Restored and published "${name}"`
+                ? `已還原並發布「${name}」`
                 : data.republished === false
-                  ? `Restored "${name}" as a draft; publishing needs fixes`
-                  : `Restored "${name}" to draft`,
+                  ? `已將「${name}」還原為草稿；需要修正後才能發布`
+                  : `已將「${name}」還原為草稿`,
           });
           break;
         case "duplicate":
           toast.show({
-            message: `Duplicated "${name}" as a draft`,
+            message: `已將「${name}」複製為草稿`,
             action: {
-              label: "Open copy",
+              label: "開啟副本",
               onAction: () => navigate(`/studio/projects/${data.id}`),
             },
           });
@@ -161,11 +163,11 @@ export function ProjectsListView({ data }: { data: ProjectsListData }) {
 
   const orderAction = useProjectSubmit((result) => {
     if (result.ok) {
-      toast.show({ message: "Order saved" });
+      toast.show({ message: "已儲存順序" });
     } else {
       toast.show({
         tone: "error",
-        message: result.message ?? "The order was not saved. Try again.",
+        message: result.message ?? "順序沒有儲存，請再試一次。",
       });
       setOrderFailures((count) => count + 1);
     }
@@ -195,10 +197,10 @@ export function ProjectsListView({ data }: { data: ProjectsListData }) {
 
   return (
     <StudioPage
-      title="Projects"
+      title="作品"
       status={
         <span className="projects-count">
-          {count} {filtered ? "found" : count === 1 ? "project" : "projects"}
+          {filtered ? `找到 ${count} 件作品` : `共 ${count} 件作品`}
         </span>
       }
       actions={
@@ -206,7 +208,7 @@ export function ProjectsListView({ data }: { data: ProjectsListData }) {
           className="studio-btn studio-btn--primary"
           to="/studio/projects/new"
         >
-          New project
+          新增作品
         </Link>
       }
     >
@@ -231,7 +233,7 @@ export function ProjectsListView({ data }: { data: ProjectsListData }) {
         key={JSON.stringify(data.query)}
         q={data.query.q}
         status={data.query.status}
-        label="Filter projects"
+        label="篩選作品"
       >
         <TypeFilters data={data} />
       </FilterBar>
@@ -240,13 +242,13 @@ export function ProjectsListView({ data }: { data: ProjectsListData }) {
         <p className="projects-order-hint">
           {filtered ? (
             <>
-              Reordering needs the full list in manual order.{" "}
+              需要在手動排序下顯示完整清單，才能調整順序。
               <Link className="studio-link" to="/studio/projects">
-                Clear filters
+                清除篩選
               </Link>
             </>
           ) : (
-            "Switch Sort to Manual order to reorder projects."
+            "將「排序」切換為「手動排序」後，才能調整作品順序。"
           )}
         </p>
       ) : null}
@@ -314,29 +316,29 @@ function ProjectRows({
     <EmptyState
       title={
         data.query.q
-          ? `No results for "${data.query.q}"`
-          : "No projects match these filters"
+          ? `找不到符合「${data.query.q}」的結果`
+          : "沒有符合這些篩選條件的作品"
       }
-      body="Try another search, or show every active project."
+      body="試試其他關鍵字，或顯示所有未封存的作品。"
       action={
         <Link
           className="studio-btn studio-btn--secondary"
           to="/studio/projects"
         >
-          Clear filters
+          清除篩選
         </Link>
       }
     />
   ) : (
     <EmptyState
-      title="No projects yet"
-      body="Start with a title; everything else can wait. Drafts are never public."
+      title="還沒有作品"
+      body="先輸入標題就好，其他之後再補。草稿不會公開。"
       action={
         <Link
           className="studio-btn studio-btn--primary"
           to="/studio/projects/new"
         >
-          New project
+          新增作品
         </Link>
       }
     />
@@ -345,14 +347,14 @@ function ProjectRows({
   return (
     <div className="projects-list">
       <RowList
-        label="Projects"
+        label="作品"
         rows={rows}
         empty={empty}
         head={
           <>
-            <span>Title</span>
+            <span>標題</span>
             <span className="projects-rows__head-meta">
-              Status · Year · Category · Updated
+              狀態 · 年份 · 類別 · 更新時間
             </span>
           </>
         }
@@ -365,7 +367,7 @@ function ProjectRows({
             status={row.status}
             flags={rowFlags(row)}
             meta={rowMeta(row, data.categoryLabels)}
-            updated={relativeTime(row.updatedAt, data.now)}
+            updated={studioRelative(row.updatedAt, data.now)}
             highlighted={moved === row.id}
             handle={
               manual ? (
@@ -390,7 +392,7 @@ function ProjectRows({
                   className="projects-menu__item"
                   to={`/studio/projects/${row.id}`}
                 >
-                  Edit
+                  編輯
                 </Link>
                 <a
                   className="projects-menu__item"
@@ -398,7 +400,7 @@ function ProjectRows({
                   target="_blank"
                   rel="noopener"
                 >
-                  Preview
+                  預覽
                 </a>
                 <button
                   type="button"
@@ -407,7 +409,7 @@ function ProjectRows({
                     onRowAction({ intent: "duplicate", id: row.id })
                   }
                 >
-                  Duplicate
+                  建立副本
                 </button>
                 {row.status !== "archived" ? (
                   <button
@@ -420,9 +422,7 @@ function ProjectRows({
                       })
                     }
                   >
-                    {row.featured
-                      ? "Remove from homepage"
-                      : "Feature on homepage"}
+                    {row.featured ? "從主頁移除" : "設為主頁精選"}
                   </button>
                 ) : null}
                 {row.status === "archived" ? (
@@ -433,7 +433,7 @@ function ProjectRows({
                       onRowAction({ intent: "restore", id: row.id })
                     }
                   >
-                    Restore to draft
+                    還原為草稿
                   </button>
                 ) : (
                   <button
@@ -443,7 +443,7 @@ function ProjectRows({
                       onRowAction({ intent: "archive", id: row.id })
                     }
                   >
-                    Archive
+                    封存
                   </button>
                 )}
                 {manual && rows.length > 1 ? (
@@ -503,24 +503,24 @@ function TypeFilters({ data }: { data: ProjectsListData }) {
   return (
     <details className="projects-filters" ref={ref} open>
       <summary className="projects-filters__toggle">
-        {active ? `Filters · ${active}` : "Filters"}
+        {active ? `篩選 · ${active}` : "篩選"}
       </summary>
       <div className="projects-filters__body">
         <Select
           name="category"
-          label="Category"
-          placeholder="All"
+          label="類別"
+          placeholder="全部"
           defaultValue={query.categoryId ?? ""}
           options={data.facets.categories.map((term) => ({
             value: term.id,
-            label: term.label.en,
+            label: studioLabel(term.label, ""),
           }))}
           onChange={submitOnChange}
         />
         <Select
           name="year"
-          label="Year"
-          placeholder="All"
+          label="年份"
+          placeholder="全部"
           defaultValue={query.year ? String(query.year) : ""}
           options={data.facets.years.map((year) => ({
             value: String(year),
@@ -530,25 +530,25 @@ function TypeFilters({ data }: { data: ProjectsListData }) {
         />
         <Select
           name="featured"
-          label="Homepage"
-          placeholder="Any"
+          label="主頁"
+          placeholder="不限"
           defaultValue={
             query.featured === null ? "" : query.featured ? "1" : "0"
           }
           options={[
-            { value: "1", label: "Featured" },
-            { value: "0", label: "Not featured" },
+            { value: "1", label: "精選" },
+            { value: "0", label: "未精選" },
           ]}
           onChange={submitOnChange}
         />
         <Select
           name="sort"
-          label="Sort"
+          label="排序"
           defaultValue={query.sort}
           options={[
-            { value: "order", label: "Manual order" },
-            { value: "updated", label: "Last updated" },
-            { value: "year", label: "Year" },
+            { value: "order", label: "手動排序" },
+            { value: "updated", label: "最近更新" },
+            { value: "year", label: "年份" },
           ]}
           onChange={submitOnChange}
         />
@@ -573,7 +573,7 @@ function MoveToPosition({
   return (
     <div className="projects-menu__move">
       <label className="projects-menu__move-label">
-        Move to position
+        移到第幾個
         <input
           className="studio-input projects-menu__move-input"
           type="number"
@@ -596,7 +596,7 @@ function MoveToPosition({
         disabled={!valid || target === current + 1}
         onClick={() => onMove(target - 1)}
       >
-        Move
+        移動
       </button>
     </div>
   );

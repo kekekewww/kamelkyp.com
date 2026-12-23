@@ -39,24 +39,23 @@ const STATUS: Record<CmsErrorCode, number> = {
 };
 
 export const CMS_ERROR_MESSAGES: Record<CmsErrorCode, string> = {
-  not_found: "This entry no longer exists.",
-  stale_revision: "This entry changed elsewhere.",
-  confirmation_mismatch: "The confirmation text does not match.",
-  invalid_state: "This action is not available in the current status.",
-  invalid_content: "Some fields could not be saved.",
-  slug_taken: "Another entry already uses this slug.",
+  not_found: "這個項目已不存在。",
+  stale_revision: "這個項目已在其他地方被修改。",
+  confirmation_mismatch: "確認文字不符。",
+  invalid_state: "目前的狀態無法執行這個操作。",
+  invalid_content: "部分欄位無法儲存。",
+  slug_taken: "已有其他項目使用這個網址代稱。",
   published_entity_delete_forbidden:
-    "Published entries cannot be deleted. Unpublish or archive first.",
-  commission_service_delete_forbidden: "Commission services cannot be deleted.",
-  commission_service_archive_forbidden:
-    "Commission services cannot be archived; unpublish instead.",
-  commission_link_immutable: "The commission link of a service cannot change.",
-  term_vocabulary_mismatch: "That term belongs to a different list.",
-  term_in_use: "This term is still used. Archive it instead.",
+    "已發布的項目無法刪除。請先取消發布或封存。",
+  commission_service_delete_forbidden: "委託服務無法刪除。",
+  commission_service_archive_forbidden: "委託服務無法封存，請改為取消發布。",
+  commission_link_immutable: "服務的委託連結無法變更。",
+  term_vocabulary_mismatch: "這個分類或標籤屬於其他清單。",
+  term_in_use: "這個分類或標籤仍在使用中，請改為封存。",
   media_asset_in_published_use:
-    "This asset is used by published content. Unpublish or replace it first.",
-  unknown_reference: "A referenced item no longer exists.",
-  uploads_not_configured: "Uploads are not configured.",
+    "已發布的內容正在使用這個檔案。請先取消發布或替換。",
+  unknown_reference: "參照的項目已不存在。",
+  uploads_not_configured: "尚未設定上傳功能。",
 };
 
 export class CmsError extends Error {

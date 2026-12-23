@@ -49,7 +49,7 @@ export function actionError(
     message:
       options.message ??
       CMS_ERROR_MESSAGES[code as CmsErrorCode] ??
-      "The action could not be completed.",
+      "無法完成這個操作。",
     ...(options.issues ? { issues: options.issues } : {}),
     ...(options.details !== undefined ? { details: options.details } : {}),
   };
@@ -88,7 +88,7 @@ export async function withCmsErrors<T>(
 export function unknownIntent(intent: string | null) {
   return actionError("unknown_intent", {
     status: 422,
-    message: `Unknown action${intent ? ` "${intent}"` : ""}.`,
+    message: `未知的操作${intent ? `「${intent}」` : ""}。`,
   });
 }
 
@@ -108,9 +108,7 @@ export function jsonError(
   return Response.json(
     {
       code,
-      message:
-        CMS_ERROR_MESSAGES[code as CmsErrorCode] ??
-        "The request could not be completed.",
+      message: CMS_ERROR_MESSAGES[code as CmsErrorCode] ?? "無法完成這個請求。",
       ...extra,
     },
     { status, headers: { "Cache-Control": "no-store" } },

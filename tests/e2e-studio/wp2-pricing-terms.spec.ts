@@ -48,7 +48,7 @@ test.describe("pricing", () => {
     // 1. Pricing index.
     await openStudio(page, "/studio/services/pricing");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Pricing" }),
+      page.getByRole("heading", { level: 1, name: "價格" }),
     ).toBeVisible();
     const rows = page.locator(".studio-pricing-row");
     await expect(rows).toHaveCount(4);
@@ -61,8 +61,9 @@ test.describe("pricing", () => {
       );
     }
     await expect(page.locator(".studio-readiness caption")).toHaveText(
-      "Commission form availability",
+      "委託表單開放狀態",
     );
+    await expect(page.locator(".studio-fx")).toContainText("匯率");
     await expect(page.locator(".studio-fx")).toBeVisible();
     const indexFigure = await page
       .locator(
@@ -103,7 +104,7 @@ test.describe("pricing", () => {
     );
     const sample = page
       .locator(".studio-quote-check__table tr")
-      .filter({ hasText: "Base + rush + source prep + student" });
+      .filter({ hasText: "服務基價 + 急件 + 素材整理 + 學生優惠" });
     await expect(sample.locator("td").nth(1)).toHaveText(
       formatTwd(quote.lockedInitialTwd),
     );
@@ -128,14 +129,14 @@ test.describe("pricing", () => {
     // The leave guard offers Stay or Discard, never "Save and leave".
     await page
       .locator(".studio-topbar__crumb")
-      .getByRole("link", { name: "Pricing" })
+      .getByRole("link", { name: "價格" })
       .click();
-    const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
+    const dialog = page.getByRole("dialog", { name: "不儲存就離開嗎？" });
     await expect(dialog).toBeVisible();
     await expect(
-      dialog.getByRole("button", { name: "Save and leave" }),
+      dialog.getByRole("button", { name: "儲存後離開" }),
     ).toHaveCount(0);
-    await dialog.getByRole("button", { name: "Stay" }).click();
+    await dialog.getByRole("button", { name: "繼續編輯" }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`${PRICING_EDITOR}$`));
     await expect(base).toHaveValue(String(Number(recorded.base) + 1));
@@ -143,25 +144,25 @@ test.describe("pricing", () => {
 
     // Unchanged values cannot be published now.
     const form = page.locator(".studio-price-form");
-    await form.getByRole("button", { name: "Publish now" }).click();
+    await form.getByRole("button", { name: "立即發布" }).click();
     await expect(form.locator(".studio-field__error")).toContainText(
-      "Nothing changed",
+      "沒有變更：這些數值與生效中的價格相同。",
     );
 
     // A past schedule is refused.
-    await page.getByLabel("At a scheduled time").check();
+    await page.getByLabel("指定時間", { exact: true }).check();
     await page
-      .getByLabel("Date and time (Taipei, UTC+8)")
+      .getByLabel("日期與時間（台北時間，UTC+8）")
       .fill("2020-01-01T00:00");
     await form
-      .getByRole("button", { name: "Schedule for 2020-01-01 00:00" })
+      .getByRole("button", { name: "排程於 2020/01/01 上午 12:00" })
       .click();
     await expect(form.locator(".studio-field__error")).toContainText(
-      "at least 5 minutes from now",
+      "請選擇至少 5 分鐘之後的時間。",
     );
 
     // 3. Schedule at the fixed 2099 instant with the active values.
-    const when = page.getByLabel("Date and time (Taipei, UTC+8)");
+    const when = page.getByLabel("日期與時間（台北時間，UTC+8）");
     await when.fill("2099-01-01T00:00");
     await expect(base).toHaveValue(recorded.base);
 
@@ -174,16 +175,17 @@ test.describe("pricing", () => {
     expect(posts.length).toBe(postsBeforeEnter);
 
     await form
-      .getByRole("button", { name: "Schedule for 2099-01-01 00:00" })
+      .getByRole("button", { name: "排程於 2099/01/01 上午 12:00" })
       .click();
+    // A rerun replaces the earlier change at the same instant.
     await expect(page.locator(".studio-toast__message").last()).toHaveText(
-      /^Scheduled for 2099-01-01 00:00/,
+      /^已排程於 2099\/01\/01 上午 12:00 生效(（替換先前的變更）)?。$/,
     );
     const history = page.locator(".studio-price-history");
     await expect(
       history
         .locator("tbody tr")
-        .filter({ hasText: "2099-01-01 00:00" })
+        .filter({ hasText: "2099/01/01 上午 12:00" })
         .filter({ has: page.locator(".studio-price-state__badge--scheduled") }),
     ).toHaveCount(1);
     await expect(
@@ -205,27 +207,25 @@ test.describe("pricing", () => {
     );
 
     // An earlier schedule warns that the 2099 change still follows.
-    await page.getByLabel("At a scheduled time").check();
+    await page.getByLabel("指定時間", { exact: true }).check();
     await when.fill("2098-12-31T00:00");
     await expect(page.locator(".studio-quote-check")).toContainText(
-      "from 2099-01-01 00:00) will still take effect after this one.",
+      "2099/01/01 上午 12:00 起）在這次變更之後仍會生效。",
     );
 
     // Cancelling a scheduled change asks first while the form has edits.
     await base.fill(String(Number(recorded.base) + 1));
     const scheduledRow = history
       .locator("tbody tr")
-      .filter({ hasText: "2099-01-01 00:00" })
+      .filter({ hasText: "2099/01/01 上午 12:00" })
       .filter({ has: page.locator(".studio-price-state__badge--scheduled") });
     const postsBeforeCancel = posts.length;
-    await scheduledRow
-      .getByRole("button", { name: /^Cancel scheduled change/ })
-      .click();
+    await scheduledRow.getByRole("button", { name: /^取消排程/ }).click();
     const cancelDialog = page.getByRole("dialog", {
-      name: "Cancel the scheduled change?",
+      name: "要取消已排程的變更嗎？",
     });
     await expect(cancelDialog).toBeVisible();
-    await cancelDialog.getByRole("button", { name: "Keep editing" }).click();
+    await cancelDialog.getByRole("button", { name: "繼續編輯" }).click();
     await expect(cancelDialog).toBeHidden();
     await page.waitForTimeout(500);
     expect(posts.length).toBe(postsBeforeCancel);
@@ -240,7 +240,7 @@ const PRIVACY_EN = "/studio/services/terms/privacy/en";
 function privacyEnCell(page: Page) {
   return page
     .locator(".studio-terms-table tbody tr")
-    .filter({ hasText: "Privacy notice" })
+    .filter({ hasText: "隱私說明" })
     .locator("td")
     .nth(1);
 }
@@ -255,19 +255,19 @@ async function discardDraftIfAny(page: Page) {
   if (
     (await page
       .locator(".studio-topbar")
-      .getByText("DRAFT", { exact: true })
+      .getByText("草稿", { exact: true })
       .count()) === 0
   )
     return;
   await page.locator(".studio-danger__summary").click();
   await page
     .locator(".studio-danger")
-    .getByRole("button", { name: "Discard draft" })
+    .getByRole("button", { name: "捨棄草稿" })
     .click();
-  const dialog = page.getByRole("dialog", { name: "Discard this draft?" });
-  await dialog.getByRole("button", { name: "Discard draft" }).click();
+  const dialog = page.getByRole("dialog", { name: "要捨棄這份草稿嗎？" });
+  await dialog.getByRole("button", { name: "捨棄草稿" }).click();
   await expect(
-    page.locator(".studio-topbar").getByText("DRAFT", { exact: true }),
+    page.locator(".studio-topbar").getByText("草稿", { exact: true }),
   ).toHaveCount(0);
 }
 
@@ -285,7 +285,7 @@ test.describe("terms", () => {
     await openStudio(page, PRIVACY_EN);
     const rows = page.locator(".studio-list-editor__row");
     const count = await rows.count();
-    await page.getByRole("button", { name: "Add clause" }).click();
+    await page.getByRole("button", { name: "新增條文" }).click();
     await expect(rows).toHaveCount(count + 1);
     const key = `wp2_e2e_${token}`;
     const title = `WP2 e2e clause ${token}`;
@@ -295,41 +295,40 @@ test.describe("terms", () => {
       .locator(`textarea[name="clauses.${count}.text"]`)
       .fill("Draft text written by the end-to-end test.");
     const saveState = page.locator(".studio-topbar .studio-save-state");
-    await expect(saveState).toHaveText("UNSAVED CHANGES");
+    await expect(saveState).toHaveText("尚未儲存的變更");
     await page.keyboard.press("ControlOrMeta+s");
-    await expect(saveState).toHaveText(/SAVED \d\d:\d\d/);
+    await expect(saveState).toHaveText(/已儲存 [上下]午 \d{1,2}:\d\d/);
 
     // The draft is stored on the server.
     await page.reload();
     await expect(page.locator(`input[value="${key}"]`)).toHaveCount(1);
     await openStudio(page, TERMS_INDEX);
-    await expect(privacyEnCell(page)).toContainText("Draft · edited");
+    await expect(privacyEnCell(page)).toContainText("草稿 · 編輯於");
 
-    // The legal checkbox is not form content.
+    // The legal checkbox is not form content. (Local harness only: the box
+    // is ticked and cleared again, and nothing is published.)
     await openStudio(page, PRIVACY_EN);
-    const legal = page.getByLabel(
-      "A qualified legal professional has reviewed this version.",
-    );
+    const legal = page.getByLabel("已由合格的法律專業人士審閱此版本。");
     await expect(legal).not.toBeChecked();
     await legal.check();
     await legal.uncheck();
-    await expect(saveState).toHaveText(/SAVED \d\d:\d\d|NO CHANGES/);
+    await expect(saveState).toHaveText(/已儲存 [上下]午 \d{1,2}:\d\d|沒有變更/);
 
     // Publish without the checkbox: nothing is sent, the checkbox is focused.
     await page
       .locator(".studio-topbar")
-      .getByRole("button", { name: "Publish EN version" })
+      .getByRole("button", { name: "發布英文版" })
       .click();
     await expect(legal).toBeFocused();
     await expect(
       page.locator(".studio-legal-review .studio-field__error"),
-    ).toBeVisible();
+    ).toHaveText("請確認此版本已由合格的法律專業人士審閱。");
     await openStudio(page, TERMS_INDEX);
     expect(await livePart(page)).toBe(before);
 
     // Preview changes: the real page with the draft, under the PREVIEW bar.
     await openStudio(page, PRIVACY_EN);
-    await page.getByRole("button", { name: "Preview changes" }).click();
+    await page.getByRole("button", { name: "預覽變更" }).click();
     const frame = page.frameLocator('iframe[name="studio-preview"]');
     await expect(frame.locator(".preview-bar")).toBeVisible();
     await expect(frame.getByRole("heading", { name: title })).toBeVisible();
@@ -337,7 +336,7 @@ test.describe("terms", () => {
     // Discard needs a confirmation.
     await discardDraftIfAny(page);
     await openStudio(page, TERMS_INDEX);
-    await expect(privacyEnCell(page)).not.toContainText("Draft · edited");
+    await expect(privacyEnCell(page)).not.toContainText("草稿 · 編輯於");
     expect(await livePart(page)).toBe(before);
   });
 
@@ -347,22 +346,22 @@ test.describe("terms", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openStudio(page, "/studio/services/terms/common/zh");
     await page.locator(".studio-term-start__summary").click();
-    await page.getByRole("button", { name: "Start blank" }).click();
+    await page.getByRole("button", { name: "從空白開始" }).click();
     const rows = page.locator(".studio-list-editor__row");
     await expect(rows).toHaveCount(0);
     const deposit = page
       .locator(".studio-term-outline__item")
       .filter({ has: page.locator("code", { hasText: /^deposit$/ }) });
     await expect(deposit.locator(".studio-term-outline__mark")).toHaveText(
-      "missing",
+      "缺少",
     );
 
     // A typed key counts at once, before any save.
-    const add = page.getByRole("button", { name: "Add clause" });
+    const add = page.getByRole("button", { name: "新增條文" });
     await add.click();
     await page.locator('input[name="clauses.0.key"]').fill("deposit");
     await expect(deposit.locator(".studio-term-outline__mark")).toHaveText(
-      "present",
+      "已有",
     );
 
     // An empty row before a malformed key: the error lands on the bad row.
@@ -373,7 +372,7 @@ test.describe("terms", () => {
     await badKey.fill("Bad Key");
     await page
       .locator(".studio-topbar")
-      .getByRole("button", { name: "Save", exact: true })
+      .getByRole("button", { name: "儲存", exact: true })
       .click();
     await expect(badKey).toHaveAttribute("aria-invalid", "true");
     await expect(
@@ -382,10 +381,10 @@ test.describe("terms", () => {
 
     await page
       .locator(".studio-topbar__crumb")
-      .getByRole("link", { name: "Terms" })
+      .getByRole("link", { name: "條款" })
       .click();
-    const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
-    await dialog.getByRole("button", { name: "Discard" }).click();
+    const dialog = page.getByRole("dialog", { name: "不儲存就離開嗎？" });
+    await dialog.getByRole("button", { name: "捨棄變更" }).click();
     await expect(page).toHaveURL(new RegExp(`${TERMS_INDEX}$`));
   });
 
@@ -403,7 +402,7 @@ test.describe("terms", () => {
     const addClause = async (target: Page, key: string) => {
       const rows = target.locator(".studio-list-editor__row");
       const count = await rows.count();
-      await target.getByRole("button", { name: "Add clause" }).click();
+      await target.getByRole("button", { name: "新增條文" }).click();
       await target.locator(`input[name="clauses.${count}.key"]`).fill(key);
       await target
         .locator(`input[name="clauses.${count}.title"]`)
@@ -417,15 +416,15 @@ test.describe("terms", () => {
     await addClause(page, `stale_a_${token}`);
     await page.keyboard.press("ControlOrMeta+s");
     await expect(page.locator(".studio-topbar .studio-save-state")).toHaveText(
-      /SAVED \d\d:\d\d/,
+      /已儲存 [上下]午 \d{1,2}:\d\d/,
     );
     await addClause(other, `stale_b_${token}`);
     await other.keyboard.press("ControlOrMeta+s");
     const banner = other
       .locator(".studio-kit-banner")
-      .filter({ hasText: "Your edits are not saved." });
+      .filter({ hasText: "你的編輯尚未儲存。" });
     await expect(banner).toBeVisible();
-    await banner.getByRole("button", { name: "Reload latest" }).click();
+    await banner.getByRole("button", { name: "重新載入最新版本" }).click();
     await expect(other.locator(`input[value="stale_a_${token}"]`)).toHaveCount(
       1,
     );
@@ -444,28 +443,28 @@ test.describe("terms", () => {
     const rows = page.locator(".studio-list-editor__row");
     const crumb = page
       .locator(".studio-topbar__crumb")
-      .getByRole("link", { name: "Terms" });
-    const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
+      .getByRole("link", { name: "條款" });
+    const dialog = page.getByRole("dialog", { name: "不儲存就離開嗎？" });
 
     // (a) A typed edit: Stay keeps the value.
     const count = await rows.count();
-    await page.getByRole("button", { name: "Add clause" }).click();
+    await page.getByRole("button", { name: "新增條文" }).click();
     const titleInput = page.locator(`input[name="clauses.${count}.title"]`);
     await titleInput.fill(`Guard ${token}`);
     await crumb.click();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Stay" }).click();
+    await dialog.getByRole("button", { name: "繼續編輯" }).click();
     await expect(titleInput).toHaveValue(`Guard ${token}`);
     await crumb.click();
-    await dialog.getByRole("button", { name: "Discard" }).click();
+    await dialog.getByRole("button", { name: "捨棄變更" }).click();
     await expect(page).toHaveURL(new RegExp(`${TERMS_INDEX}$`));
 
     // (b) Adding a clause without typing also guards the page.
     await openStudio(page, PRIVACY_EN);
-    await page.getByRole("button", { name: "Add clause" }).click();
+    await page.getByRole("button", { name: "新增條文" }).click();
     await crumb.click();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Discard" }).click();
+    await dialog.getByRole("button", { name: "捨棄變更" }).click();
     await expect(page).toHaveURL(new RegExp(`${TERMS_INDEX}$`));
   });
 });
@@ -475,13 +474,13 @@ test("a local backup restores added clauses", async ({ page }) => {
   await openStudio(page, PRIVACY_EN);
   const banner = page
     .locator(".studio-kit-banner")
-    .filter({ hasText: "Unsaved changes from" });
+    .filter({ hasText: /^找到 .+ 尚未儲存的變更。/ });
   if ((await banner.count()) > 0) {
-    await banner.getByRole("button", { name: "Discard" }).click();
+    await banner.getByRole("button", { name: "捨棄變更" }).click();
   }
   const rows = page.locator(".studio-list-editor__row");
   const count = await rows.count();
-  await page.getByRole("button", { name: "Add clause" }).click();
+  await page.getByRole("button", { name: "新增條文" }).click();
   await expect(rows).toHaveCount(count + 1);
   // Backups are written at most every 2 s while the form is dirty.
   await page.waitForTimeout(2100);
@@ -490,26 +489,24 @@ test("a local backup restores added clauses", async ({ page }) => {
 
   await page
     .locator(".studio-topbar__crumb")
-    .getByRole("link", { name: "Terms" })
+    .getByRole("link", { name: "條款" })
     .click();
-  const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
-  await dialog.getByRole("button", { name: "Discard" }).click();
+  const dialog = page.getByRole("dialog", { name: "不儲存就離開嗎？" });
+  await dialog.getByRole("button", { name: "捨棄變更" }).click();
   await expect(page).toHaveURL(new RegExp(`${TERMS_INDEX}$`));
 
   await openStudio(page, PRIVACY_EN);
   await expect(rows).toHaveCount(count);
-  await banner.getByRole("button", { name: "Restore" }).click();
+  await banner.getByRole("button", { name: "還原" }).click();
   await expect(rows).toHaveCount(count + 1);
   await expect(page.locator(`input[name="clauses.${count}.key"]`)).toHaveValue(
     key,
   );
   await expect(page.locator(".studio-topbar .studio-save-state")).toHaveText(
-    "UNSAVED CHANGES",
+    "尚未儲存的變更",
   );
   // The checkbox is never restored.
   await expect(
-    page.getByLabel(
-      "A qualified legal professional has reviewed this version.",
-    ),
+    page.getByLabel("已由合格的法律專業人士審閱此版本。"),
   ).not.toBeChecked();
 });

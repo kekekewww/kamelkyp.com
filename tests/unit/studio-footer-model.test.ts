@@ -69,54 +69,48 @@ describe("normalizeFooterUrl", () => {
 
 describe("footerUrlProblem", () => {
   it.each([
-    ["", "Enter an address."],
-    ["http://x.example", "Use an https:// address"],
-    ["https://user:secret@example.com", "Remove the user name and password"],
-    ["//x.example", "Link to a public page of the site."],
-    ["/\\x.example", "Link to a public page of the site."],
-    ["/a b", "Link to a public page of the site."],
-    ["mailto:nobody", "Use an https:// address"],
-    [`https://example.com/${"a".repeat(2049)}`, "This address is too long."],
-    ["/studio", "Link to a public page of the site."],
-    ["/studio/settings/footer", "Link to a public page of the site."],
-    ["/api/studio/session", "Link to a public page of the site."],
-    ["/admin", "Link to a public page of the site."],
-    ["/admin?x=1", "Link to a public page of the site."],
-    ["javascript:alert(1)", "Use an https:// address"],
+    ["", "請輸入網址。"],
+    ["http://x.example", "請使用 https:// 開頭的網址"],
+    ["https://user:secret@example.com", "請移除網址中的使用者名稱與密碼"],
+    ["//x.example", "請連到網站的公開頁面。"],
+    ["/\\x.example", "請連到網站的公開頁面。"],
+    ["/a b", "請連到網站的公開頁面。"],
+    ["mailto:nobody", "請使用 https:// 開頭的網址"],
+    [`https://example.com/${"a".repeat(2049)}`, "網址太長。"],
+    ["/studio", "請連到網站的公開頁面。"],
+    ["/studio/settings/footer", "請連到網站的公開頁面。"],
+    ["/api/studio/session", "請連到網站的公開頁面。"],
+    ["/admin", "請連到網站的公開頁面。"],
+    ["/admin?x=1", "請連到網站的公開頁面。"],
+    ["javascript:alert(1)", "請使用 https:// 開頭的網址"],
     // Dot segments climb out of the locale prefix: /en/../studio is /studio.
-    ["/../studio", "Link to a public page of the site."],
-    ["/%2e%2e/studio", "Link to a public page of the site."],
-    ["/.%2E/admin", "Link to a public page of the site."],
-    ["/works/../../api/x", "Link to a public page of the site."],
-    ["/works/./about", "Link to a public page of the site."],
+    ["/../studio", "請連到網站的公開頁面。"],
+    ["/%2e%2e/studio", "請連到網站的公開頁面。"],
+    ["/.%2E/admin", "請連到網站的公開頁面。"],
+    ["/works/../../api/x", "請連到網站的公開頁面。"],
+    ["/works/./about", "請連到網站的公開頁面。"],
     // The site's own Studio, API and legacy admin as absolute addresses.
-    ["https://kamelkyp.com/studio", "Link to a public page of the site."],
-    [
-      "https://www.kamelkyp.com/admin?x=1",
-      "Link to a public page of the site.",
-    ],
-    [
-      "https://KAMELKYP.com/works/../api/x",
-      "Link to a public page of the site.",
-    ],
+    ["https://kamelkyp.com/studio", "請連到網站的公開頁面。"],
+    ["https://www.kamelkyp.com/admin?x=1", "請連到網站的公開頁面。"],
+    ["https://KAMELKYP.com/works/../api/x", "請連到網站的公開頁面。"],
     // The same host written with its root dot (or dots) is the same site.
-    ["https://kamelkyp.com./studio", "Link to a public page of the site."],
-    ["https://WWW.kamelkyp.com../api/x", "Link to a public page of the site."],
-    ["https://kamelkyp。com。/studio", "Link to a public page of the site."],
+    ["https://kamelkyp.com./studio", "請連到網站的公開頁面。"],
+    ["https://WWW.kamelkyp.com../api/x", "請連到網站的公開頁面。"],
+    ["https://kamelkyp。com。/studio", "請連到網站的公開頁面。"],
     // The Worker's own workers.dev hosts (production and PR previews).
     [
       "https://kamelkyp-com-pr-12.example-team.workers.dev/studio",
-      "Link to a public page of the site.",
+      "請連到網站的公開頁面。",
     ],
     [
       "https://kamelkyp-com.example-team.workers.dev./admin",
-      "Link to a public page of the site.",
+      "請連到網站的公開頁面。",
     ],
     // A browser reads these as paths on this site, not as other sites.
-    ["https:/example.com", "Use an https:// address"],
-    ["https:example.com", "Use an https:// address"],
-    ["https:\\\\example.com", "Use an https:// address"],
-    ["https:///example.com", "Use an https:// address"],
+    ["https:/example.com", "請使用 https:// 開頭的網址"],
+    ["https:example.com", "請使用 https:// 開頭的網址"],
+    ["https:\\\\example.com", "請使用 https:// 開頭的網址"],
+    ["https:///example.com", "請使用 https:// 開頭的網址"],
   ])("refuses %s", (url, message) => {
     expect(footerUrlProblem(url)).toContain(message);
   });
@@ -145,7 +139,7 @@ describe("footerUrlProblem", () => {
       "kamelkyp.com/studio",
     ]) {
       expect(footerUrlProblem(normalizeFooterUrl(raw)), raw).toBe(
-        "Link to a public page of the site.",
+        "請連到網站的公開頁面。",
       );
     }
   });
@@ -178,7 +172,7 @@ describe("footerGroupIssues", () => {
         locale: "en",
         code: "required_locale",
         severity: "error",
-        message: "Label is required in EN.",
+        message: "英文群組名稱為必填。",
       }),
     ]);
     expect(
@@ -200,10 +194,35 @@ describe("footerGroupIssues", () => {
           field: "links.0.label",
           locale: "zh",
           code: "required_locale",
+          message: "中文連結文字為必填。",
         }),
-        expect.objectContaining({ field: "links.0.url", code: "invalid_url" }),
+        expect.objectContaining({
+          field: "links.0.url",
+          code: "invalid_url",
+          message:
+            "請使用 https:// 開頭的網址、電子郵件地址，或網站路徑（例如 /works）。",
+        }),
       ]),
     );
+  });
+
+  it("keeps the label limits in Chinese", () => {
+    expect(
+      footerGroupIssues(
+        draft({ label: text("作品", "x".repeat(61)) }),
+        "custom",
+      ),
+    ).toEqual([
+      expect.objectContaining({ message: "群組名稱請在 60 個字元以內。" }),
+    ]);
+    expect(
+      footerGroupIssues(
+        draft({ links: [link(text("x".repeat(81), "GitHub"))] }),
+        "custom",
+      ),
+    ).toEqual([
+      expect.objectContaining({ message: "連結文字請在 80 個字元以內。" }),
+    ]);
   });
 
   it.each([
@@ -243,7 +262,7 @@ describe("footerGroupIssues", () => {
         field: "links.0.label",
         locale: "zh",
         code: "price_forbidden",
-        message: "Footer links never show prices. Remove the amount.",
+        message: "頁尾連結不能顯示價格，請移除金額。",
       }),
     ]);
   });
@@ -284,7 +303,7 @@ describe("footerGroupIssues", () => {
         field: "label",
         locale: "zh",
         code: "todo_content",
-        message: "Sample text cannot appear on the public site.",
+        message: "示範文字不能出現在公開網站上。",
       }),
     ]);
   });
@@ -311,7 +330,7 @@ describe("footerGroupIssues", () => {
       expect.objectContaining({
         field: "links",
         code: "invalid_value",
-        message: "At most 50 links in a group.",
+        message: "每個群組最多 50 個連結。",
       }),
     ]);
   });
@@ -370,7 +389,7 @@ describe("pairFooterLinkRows", () => {
   it("keeps a one-locale row as its own link with a note", () => {
     const [only] = pairFooterLinkRows([row("x-zh", "zh", "只有中文", 0)]);
     expect(only?.label).toEqual({ zh: "只有中文", en: "" });
-    expect(only?.notes).toEqual(["EN label missing; add it before saving."]);
+    expect(only?.notes).toEqual(["缺少英文連結文字，請在儲存前補上。"]);
     expect(only?.rows).toEqual({
       zh: { id: "x-zh", url: "https://example.com/a", enabled: true },
     });
@@ -391,8 +410,8 @@ describe("pairFooterLinkRows", () => {
       en: { id: "x-en", url: "https://example.com/en", enabled: false },
     });
     expect(pair?.notes).toEqual([
-      "ZH and EN pointed to different addresses; saving keeps the ZH address.",
-      "Shown in one language only; saving applies one setting to both.",
+      "中文與英文原本指向不同網址；儲存時會保留中文的網址。",
+      "原本只在一種語言顯示；儲存時兩種語言會套用同一個設定。",
     ]);
   });
 
@@ -472,7 +491,7 @@ describe("footer screen model with a legacy pair that disagrees", () => {
   });
 
   it("counts a link shown in either language", () => {
-    expect(shownLinksSummary(group)).toBe("2 of 2 links shown");
+    expect(shownLinksSummary(group)).toBe("顯示 2 / 2 個連結");
     expect(isLeftOut(group, sources)).toBe(false);
     const hidden = {
       ...group,
@@ -484,7 +503,7 @@ describe("footer screen model with a legacy pair that disagrees", () => {
         },
       })),
     };
-    expect(shownLinksSummary(hidden)).toBe("0 of 2 links shown");
+    expect(shownLinksSummary(hidden)).toBe("顯示 0 / 2 個連結");
     expect(isLeftOut(hidden, sources)).toBe(true);
   });
 });

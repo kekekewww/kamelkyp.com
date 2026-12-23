@@ -5,13 +5,14 @@
  * not translate. Field names: `<name>.zh`, `<name>.en`.
  */
 import { useId, useRef, useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { LocalizedText } from "../../../lib/cms/types";
 
 type Kind = "input" | "textarea";
 
 const LOCALES = [
-  { key: "zh", label: "ZH", lang: "zh-Hant" },
-  { key: "en", label: "EN", lang: "en" },
+  { key: "zh", label: LOCALE_NAME.zh, lang: "zh-Hant" },
+  { key: "en", label: LOCALE_NAME.en, lang: "en" },
 ] as const;
 
 function LocalizedControl({
@@ -63,7 +64,7 @@ function LocalizedControl({
       <legend className="studio-field__head">
         <span className="studio-field__label">{label}</span>
         {required ? (
-          <span className="studio-field__required">Required to publish</span>
+          <span className="studio-field__required">發布前必填</span>
         ) : null}
       </legend>
       <div className="studio-localized__pair">
@@ -80,6 +81,9 @@ function LocalizedControl({
               kind === "input"
                 ? "studio-input"
                 : "studio-input studio-textarea",
+            // One string with the fill state: a visually-hidden span after
+            // the visible tag would read as its own chunk ("中文 （已填寫）").
+            "aria-label": `${locale.label}${filled[locale.key] ? "（已填寫）" : "（未填寫）"}`,
             "aria-invalid": error ? true : undefined,
             "aria-describedby": error ? `${inputId}-error` : undefined,
             readOnly: linked && locale.key === "en",
@@ -96,9 +100,6 @@ function LocalizedControl({
               <label className="studio-localized__tag" htmlFor={inputId}>
                 <span className="studio-localized__marker" aria-hidden="true" />
                 {locale.label}
-                <span className="visually-hidden">
-                  {filled[locale.key] ? " (filled)" : " (empty)"}
-                </span>
               </label>
               {kind === "input" ? (
                 <input
@@ -143,7 +144,7 @@ function LocalizedControl({
               }
             }}
           />
-          Same in both
+          中英文相同
         </label>
       ) : null}
       {hint ? (

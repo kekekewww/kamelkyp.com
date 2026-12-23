@@ -34,7 +34,7 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
   transition: color var(--dur-1) var(--ease-standard);
 }
 
@@ -68,7 +68,7 @@
 
 .studio .studio-blocks__count {
   color: var(--color-text-meta);
-  letter-spacing: 0.04em;
+  letter-spacing: min(0.04em, var(--studio-tracking-cap));
 }
 
 .studio .studio-blocks__list {
@@ -107,7 +107,7 @@
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
   text-transform: uppercase;
 }
 

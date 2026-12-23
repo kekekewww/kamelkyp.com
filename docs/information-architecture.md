@@ -75,7 +75,7 @@ Notes:
   `/manifest.webmanifest`, `/favicon.ico`, `/apple-touch-icon.png`,
   `/icons/*.png` and `/og/kamel-default.png` are static files. Indexable
   public pages carry an absolute canonical and hreflang alternates (`zh-Hant`,
-  `en`, `x-default` → `en`). Unlisted detail pages,
+  `en`, `x-default` → `zh` with the Chinese-first switch on, `en` while off (`app/lib/i18n/chinese-first.ts`)). Unlisted detail pages,
   `/:lang/commission/:category`, `/:lang/commission/:category/:service`,
   `/:lang/commission/success` and error pages carry
   `<meta name="robots" content="noindex">` and no canonical. Preview

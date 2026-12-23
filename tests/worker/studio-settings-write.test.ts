@@ -111,6 +111,25 @@ describe("saveBrandSettings", () => {
     expect(issueFields(error)).toEqual(
       expect.arrayContaining(["brandName", "primaryCta.href", "contactEmail"]),
     );
+    const issues = (error.details as { issues: Array<Record<string, unknown>> })
+      .issues;
+    expect(issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "brandName",
+          message: "這個欄位不能空白。",
+        }),
+        expect.objectContaining({
+          field: "primaryCta.href",
+          code: "invalid_url",
+          message: "請使用網站路徑（例如 /commission）或 https:// 開頭的網址。",
+        }),
+        expect.objectContaining({
+          field: "contactEmail",
+          message: "請輸入有效的電子郵件地址。",
+        }),
+      ]),
+    );
   });
 
   it("refuses public text with a personal-name variant", async () => {
@@ -132,6 +151,7 @@ describe("saveBrandSettings", () => {
         field: "tagline",
         code: "brand_name",
         locale: "en",
+        message: `公開文字只能使用 Kamel 品牌，請移除「${DENIED}」。`,
       }),
     );
   });
@@ -153,6 +173,20 @@ describe("saveBrandSettings", () => {
     );
     expect(issueFields(error)).toEqual(
       expect.arrayContaining(["portraitId", "logoId"]),
+    );
+    expect(
+      (error.details as { issues: Array<Record<string, unknown>> }).issues,
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "portraitId",
+          message: "這個媒體檔案已不存在，請選擇其他檔案。",
+        }),
+        expect.objectContaining({
+          field: "logoId",
+          message: "請在這裡選擇圖片。",
+        }),
+      ]),
     );
   });
 
@@ -340,7 +374,7 @@ describe("site settings", () => {
 
   it("refuses duplicate navigation items", async () => {
     const current = await getSiteSettings(env.DB);
-    await expectCmsError(
+    const error = await expectCmsError(
       patchSiteSettings(
         env.DB,
         current.revision,
@@ -355,6 +389,11 @@ describe("site settings", () => {
         now,
       ),
       "invalid_content",
+    );
+    expect(
+      (error.details as { issues: Array<Record<string, unknown>> }).issues,
+    ).toContainEqual(
+      expect.objectContaining({ message: "每個導覽項目只能出現一次。" }),
     );
   });
 
@@ -429,7 +468,10 @@ describe("settings screen actions", () => {
       intent: "save",
       now,
     });
-    expect(body(result)).toMatchObject({ ok: true });
+    expect(body(result)).toMatchObject({
+      ok: true,
+      message: "已儲存。正式網站已更新。",
+    });
     const saved = (await getBrandSettings(env.DB)).value;
     expect(saved.tagline.en).toBe("New tagline");
     expect(saved.portraitId).toBeNull();
@@ -450,7 +492,10 @@ describe("settings screen actions", () => {
       intent: "confirm-contact-email",
       now,
     });
-    expect(body(result).ok).toBe(true);
+    expect(body(result)).toMatchObject({
+      ok: true,
+      message: "已確認聯絡信箱",
+    });
     const saved = (await getBrandSettings(env.DB)).value;
     expect(saved.tagline.en).toBe("Kept edit");
     expect(saved.contactEmail).toBe(brand.value.contactEmail);
@@ -465,7 +510,10 @@ describe("settings screen actions", () => {
       intent: "acknowledge-redesign-copy",
       now,
     });
-    expect(body(result).ok).toBe(true);
+    expect(body(result)).toMatchObject({
+      ok: true,
+      message: "已將文案標記為已審閱",
+    });
     expect(
       (await getBrandSettings(env.DB)).value.redesignCopyAcknowledgedAt,
     ).toBe(now.toISOString());
@@ -493,6 +541,83 @@ describe("settings screen actions", () => {
     expect(body(invalid).issues).toEqual(
       expect.arrayContaining([expect.objectContaining({ field: "brandName" })]),
     );
+  });
+
+  // Review Focus #4: an address the brand form refuses comes back as 422
+  // with the issue in Chinese, for the main and the second CTA alike.
+  it.each([
+    ["primaryCta.href", "javascript:alert(1)"],
+    ["primaryCta.href", "http://example.com/start"],
+    ["secondaryCta.href", "//evil.example/works"],
+    ["secondaryCta.href", "https://user:secret@example.com"],
+  ])("answers 422 with a Chinese issue for %s = %s", async (field, href) => {
+    const brand = await getBrandSettings(env.DB);
+    const result = await handleBrandSettingsAction({
+      db: env.DB,
+      formData: form({
+        expectedRevision: String(brand.revision),
+        "secondaryCtaEnabled:bool": "true",
+        "secondaryCta.label.zh": "作品",
+        "secondaryCta.label.en": "Work",
+        "secondaryCta.href": "/works",
+        [field]: href,
+      }),
+      intent: "save",
+      now,
+    });
+    expect(status(result)).toBe(422);
+    expect(body(result)).toMatchObject({
+      ok: false,
+      code: "invalid_content",
+      message: "部分欄位無法儲存。",
+    });
+    expect(body(result).issues).toEqual([
+      {
+        field,
+        code: "invalid_url",
+        severity: "error",
+        message: "請使用網站路徑（例如 /commission）或 https:// 開頭的網址。",
+      },
+    ]);
+    // Nothing was written.
+    expect((await getBrandSettings(env.DB)).revision).toBe(brand.revision);
+  });
+
+  it("answers the site form's refusals in Chinese", async () => {
+    const site = await getSiteSettings(env.DB);
+    const result = await handleSiteSettingsAction({
+      db: env.DB,
+      formData: form({
+        expectedRevision: String(site.revision),
+        "homepage.writingCount:number": "13",
+        "homepage.recognitionCount:number": "x",
+      }),
+      intent: "save",
+      now,
+    });
+    expect(status(result)).toBe(422);
+    expect(body(result).issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "homepage.writingCount",
+          message: "請使用不大於 12 的數字。",
+        }),
+        expect.objectContaining({
+          field: "homepage.recognitionCount",
+          message: "請輸入整數。",
+        }),
+      ]),
+    );
+    const saved = await handleSiteSettingsAction({
+      db: env.DB,
+      formData: form({ expectedRevision: String(site.revision) }),
+      intent: "save",
+      now,
+    });
+    expect(body(saved)).toMatchObject({
+      ok: true,
+      message: "已儲存。正式網站已更新。",
+    });
   });
 
   it("saves the site form including navigation order and visibility", async () => {

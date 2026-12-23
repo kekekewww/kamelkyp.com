@@ -3,12 +3,13 @@
  * live version, a draft marker and commission form availability.
  */
 import { Link } from "react-router";
+import { LOCALE_NAME, studioLabel } from "../../../lib/cms/localized";
 import type {
   TermLocaleState,
   TermsIndexData,
 } from "../../../lib/cms/repositories/terms.server";
 import type { Locale } from "../../../lib/cms/types";
-import { formatTaipei } from "../../../lib/time/taipei";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import { CommissionReadinessTable } from "../pricing/commission-readiness";
 import { ScrollRegion } from "../pricing/scroll-region";
 import { StudioPage } from "../shell/studio-page";
@@ -25,27 +26,37 @@ function LocaleCell({
   label: string;
 }) {
   const { live, draft } = state;
+  const effective = live
+    ? state.liveEffective
+      ? `${studioDateTime(live.effectiveFrom ?? live.createdAt)} 起生效`
+      : `尚未生效（${studioDateTime(live.effectiveFrom ?? live.createdAt)}）`
+    : null;
+  const liveText = live ? `v${live.versionNumber} · ${effective}` : "尚未發布";
+  const draftText = draft
+    ? `草稿 · 編輯於 ${studioDateTime(draft.updatedAt)}`
+    : null;
   return (
-    <Link className="studio-terms-cell" to={href}>
-      <span className="visually-hidden">{`${label}: `}</span>
+    // One string for the name: a visually-hidden label before the visible
+    // lines would read as its own chunk ("…（中文）： v1").
+    <Link
+      className="studio-terms-cell"
+      to={href}
+      aria-label={`${label}：${liveText}${draftText ? `，${draftText}` : ""}`}
+    >
       {live ? (
         <span className="studio-terms-cell__live">
           {`v${live.versionNumber} · `}
           {state.liveEffective ? (
-            `live since ${formatTaipei(live.effectiveFrom ?? live.createdAt)}`
+            effective
           ) : (
-            <span className="studio-terms-cell__future">
-              {`Not yet effective (${formatTaipei(live.effectiveFrom ?? live.createdAt)})`}
-            </span>
+            <span className="studio-terms-cell__future">{effective}</span>
           )}
         </span>
       ) : (
-        <span className="studio-terms-cell__none">Not published</span>
+        <span className="studio-terms-cell__none">{liveText}</span>
       )}
-      {draft ? (
-        <span className="studio-terms-cell__draft">
-          {`Draft · edited ${formatTaipei(draft.updatedAt)}`}
-        </span>
+      {draftText ? (
+        <span className="studio-terms-cell__draft">{draftText}</span>
       ) : null}
     </Link>
   );
@@ -55,24 +66,22 @@ export function TermsIndex({ data }: { data: TermsIndexData }) {
   const names = Object.fromEntries(
     Object.entries(data.serviceNames).map(([id, name]) => [
       id,
-      name?.en.trim() || id,
+      studioLabel(name, id),
     ]),
   );
   return (
-    <StudioPage title="Terms" width="narrow">
+    <StudioPage title="條款" width="narrow">
       <p className="studio-hint">
-        Legal texts per language. Published versions never change: editing
-        creates a draft, and each publish adds a new version that applies to new
-        commissions only.
+        各語言的法律文件。已發布的版本不會再變更：編輯會建立草稿，每次發布都會新增一個版本，且只適用於新的委託。
       </p>
-      <ScrollRegion label="Legal documents">
+      <ScrollRegion label="法律文件">
         <table className="studio-table studio-terms-table">
-          <caption className="studio-table__caption">Legal documents</caption>
+          <caption className="studio-table__caption">法律文件</caption>
           <thead>
             <tr>
-              <th scope="col">Document</th>
-              <th scope="col">ZH</th>
-              <th scope="col">EN</th>
+              <th scope="col">文件</th>
+              <th scope="col">中文</th>
+              <th scope="col">英文</th>
             </tr>
           </thead>
           <tbody>
@@ -89,7 +98,7 @@ export function TermsIndex({ data }: { data: TermsIndexData }) {
                     <LocaleCell
                       state={document.locales[locale]}
                       href={`/studio/services/terms/${document.id}/${locale}`}
-                      label={`${document.label} ${locale.toUpperCase()}`}
+                      label={`${document.label}（${LOCALE_NAME[locale]}）`}
                     />
                   </td>
                 ))}

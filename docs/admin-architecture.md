@@ -6,8 +6,9 @@ Status: design, 2026-09-24. Companions: `docs/content-architecture.md` (system, 
 `app/styles/tokens.css`, `docs/design-system.md`, `docs/motion-system.md`.
 
 "The public site is expressive; the Studio is precise." The Studio is a custom React Router surface: same
-tokens, higher density, visible controls, almost no motion, keyboard first. Studio chrome is English; content
-fields are zh + en.
+tokens, higher density, visible controls, almost no motion, keyboard first. The Studio interface is Traditional
+Chinese in Taiwan usage; the glossary and wording rules are in `docs/superpowers/specs/2026-10-29-chinese-first-design.md`.
+the owner's content keeps its zh and en fields.
 
 ---
 
@@ -382,7 +383,8 @@ Desktop (≥ 1024 px): fixed sidebar (15 rem) + main column; top bar inside the 
 - Nav groups are mono XS labels; items are Body·S links with `aria-current="page"`; counts: attention on HOME,
   pending review on Commissions.
 - "Preview site" → `/studio/preview/home?drafts=1` (new tab); "Live site" → `/zh` (new tab).
-- Skip link to main content; `<title>`: `<Page> — KAMEL STUDIO`; `<html lang="en">` on Studio routes.
+- Skip link to main content; `<title>`: `<Page> — KAMEL STUDIO`; `<html lang="zh-Hant">` on Studio routes (preview
+  routes follow the previewed locale: `en` for `?locale=en`, otherwise `zh-Hant`).
 
 ### 4.2 Studio home (§26–27)
 

@@ -11,22 +11,22 @@ test("a music entry goes from quick create to published homepage showreel", asyn
 }) => {
   const title = `E2E reel ${Date.now()}`;
   await openStudio(page, "/studio/music/new");
-  await page.getByRole("textbox", { name: /ZH/ }).first().fill(title);
-  await page.getByRole("textbox", { name: /EN/ }).first().fill(title);
-  await page.getByRole("button", { name: "Create and edit" }).click();
+  await page.getByRole("textbox", { name: /中文/ }).first().fill(title);
+  await page.getByRole("textbox", { name: /英文/ }).first().fill(title);
+  await page.getByRole("button", { name: "建立並編輯" }).click();
   await expect(page).toHaveURL(/\/studio\/music\/[0-9a-f-]{36}$/);
   await expect(
     page.getByRole("heading", { level: 1, name: title }),
   ).toBeVisible();
 
   // Publishing without a playable source saves, then lists what is missing.
-  await page.getByRole("button", { name: "Publish" }).first().click();
+  await page.getByRole("button", { name: "發布" }).first().click();
   await expect(
-    page.getByText("Saved as a draft. Fix the checklist"),
+    page.getByText("已儲存為草稿。請先修正檢查清單中的問題"),
   ).toBeVisible();
   await expect(
     page.getByText(
-      "Add preview audio, full audio or a Spotify, YouTube or SoundCloud link.",
+      "請加入試聽音訊、完整音訊，或 Spotify、YouTube、SoundCloud 連結。",
     ),
   ).toBeVisible();
 
@@ -34,26 +34,24 @@ test("a music entry goes from quick create to published homepage showreel", asyn
   await page
     .getByRole("textbox", { name: "YouTube" })
     .fill("https://www.youtube.com/watch?v=e2eReel01");
-  await expect(page.getByRole("status").first()).toHaveText("UNSAVED CHANGES");
+  await expect(page.getByRole("status").first()).toHaveText("尚未儲存的變更");
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page.getByRole("status").first()).toHaveText(
-    /^SAVED \d{2}:\d{2}$/,
+    /^已儲存 [上下]午 \d{1,2}:\d{2}$/,
   );
 
-  await page.getByRole("button", { name: "Publish" }).first().click();
-  await expect(
-    page.getByText("Published", { exact: true }).first(),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "發布" }).first().click();
+  await expect(page.getByText("已發布", { exact: true }).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Make homepage showreel" }).click();
+  await page.getByRole("button", { name: "設為主頁 Showreel" }).click();
   await expect(
-    page.getByRole("button", { name: "Remove from homepage showreel" }),
+    page.getByRole("button", { name: "取消主頁 Showreel" }),
   ).toBeVisible();
 
   await openStudio(page, "/studio/music");
-  const slot = page.getByRole("region", { name: "Homepage showreel" });
+  const slot = page.getByRole("region", { name: "主頁 Showreel" });
   await expect(slot.getByRole("link", { name: title })).toBeVisible();
-  await expect(slot.getByText("Never autoplays")).toBeVisible();
+  await expect(slot.getByText("不會自動播放")).toBeVisible();
   expect(await page.locator("audio[autoplay], video[autoplay]").count()).toBe(
     0,
   );
@@ -64,34 +62,37 @@ test("the media library registers a URL, edits alt text and deletes an unused as
 }) => {
   const file = `e2e-${Date.now()}.jpg`;
   await openStudio(page, "/studio/media");
-  await expect(page.getByText("Uploads off")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "媒體庫" }),
+  ).toBeVisible();
+  await expect(page.getByText("上傳功能已關閉")).toBeVisible();
 
-  await page.getByRole("button", { name: "Register URL" }).click();
+  await page.getByRole("button", { name: "加入 URL" }).click();
   await page
-    .getByRole("textbox", { name: "Address (https://)" })
+    .getByRole("textbox", { name: "網址（https://）" })
     .fill(`https://images.example.com/${file}`);
-  await page.getByRole("button", { name: "Register", exact: true }).click();
-  await expect(page.getByText(`Registered ${file}`)).toBeVisible();
+  await page.getByRole("button", { name: "加入", exact: true }).click();
+  await expect(page.getByText(`已加入 ${file}`)).toBeVisible();
 
   await page.getByRole("link", { name: file }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: file }),
   ).toBeVisible();
-  await page.getByRole("textbox", { name: /ZH/ }).nth(1).fill("測試圖片");
-  await page.getByRole("textbox", { name: /EN/ }).nth(1).fill("Test image");
-  await page.getByRole("button", { name: "Save" }).first().click();
-  await expect(page.getByRole("status").first()).toHaveText(/^SAVED/);
-  // Scoped: the closed delete dialog also says "It is not used anywhere."
+  await page.getByRole("textbox", { name: /中文/ }).nth(1).fill("測試圖片");
+  await page.getByRole("textbox", { name: /英文/ }).nth(1).fill("Test image");
+  await page.getByRole("button", { name: "儲存" }).first().click();
+  await expect(page.getByRole("status").first()).toHaveText(/^已儲存/);
+  // Scoped: the closed delete dialog also says it is not used anywhere.
   await expect(
     page
-      .getByRole("region", { name: "Used in" })
-      .getByText("Not used anywhere"),
+      .getByRole("region", { name: "使用位置" })
+      .getByText("沒有任何地方使用，可以放心刪除。"),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Delete…" }).click();
-  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await page.getByRole("button", { name: "刪除…" }).click();
+  await page.getByRole("button", { name: "永久刪除" }).click();
   await expect(page).toHaveURL(/\/studio\/media\?deleted=/);
-  await expect(page.getByText(`Deleted ${file}`)).toBeVisible();
+  await expect(page.getByText(`已刪除 ${file}`)).toBeVisible();
 });
 
 test("the upload API answers 503 uploads_not_configured without a base URL", async ({

@@ -27,7 +27,7 @@ export function footerGroupName(group: StudioFooterGroup): string {
   if (en || zh) return en || zh;
   return isFooterSystemKey(group.key)
     ? FOOTER_SYSTEM_GROUPS[group.key].label.en
-    : "Untitled group";
+    : "未命名群組";
 }
 
 /** The ZH name shown next to the EN one (stored, else the default). */
@@ -40,12 +40,12 @@ export function footerGroupZhName(group: StudioFooterGroup): string {
 }
 
 export const FOOTER_KIND_TAGS: Readonly<Record<FooterGroupKind, string>> = {
-  navigate: "Site navigation",
-  services: "Service areas",
-  find_me: "From Social links",
-  contact: "From Brand",
-  legal: "Legal pages",
-  custom: "Custom links",
+  navigate: "網站導覽",
+  services: "服務領域",
+  find_me: "來自社群連結",
+  contact: "來自品牌設定",
+  legal: "條款頁面",
+  custom: "自訂連結",
 };
 
 /** Where a built-in group's links come from, with the screen that edits them. */
@@ -53,37 +53,37 @@ export const FOOTER_SOURCE_NOTES: Readonly<
   Record<FooterSystemKey, { text: string; href: string; linkLabel: string }>
 > = {
   navigate: {
-    text: "Links follow the header navigation (order and visibility) in Settings → Site.",
+    text: "連結依照「設定 → 網站設定」中的頁首導覽（順序與顯示）。",
     href: "/studio/settings/site",
-    linkLabel: "Open Settings → Site",
+    linkLabel: "開啟「設定 → 網站設定」",
   },
   services: {
-    text: "Links are the service areas named in Settings → Site → Service pages, plus Start a project.",
+    text: "連結是「設定 → 網站設定 → 服務頁面」中的服務領域，再加上「開始合作」。",
     href: "/studio/settings/site",
-    linkLabel: "Open Settings → Site",
+    linkLabel: "開啟「設定 → 網站設定」",
   },
   find_me: {
-    text: "Links are the social links switched to Shown. The group is left out when none is shown.",
+    text: "連結是設為「顯示」的社群連結。沒有顯示中的連結時，這個群組不會列出。",
     href: "/studio/social",
-    linkLabel: "Open Social links",
+    linkLabel: "開啟社群連結",
   },
   contact: {
-    text: "The link is the brand contact email. The group is left out when no address is set. Hiding this group does not remove the email under the footer's lead line; that comes from Settings → Brand.",
+    text: "連結是品牌的聯絡信箱。沒有設定信箱時，這個群組不會列出。隱藏這個群組不會移除頁尾開頭文字下方的信箱；那個信箱來自「設定 → 品牌」。",
     href: "/studio/settings/brand",
-    linkLabel: "Open Settings → Brand",
+    linkLabel: "開啟「設定 → 品牌」",
   },
   legal: {
-    text: "Terms and Privacy pages. This group is always shown.",
+    text: "條款與隱私權頁面。這個群組一律顯示。",
     href: "/studio/services/terms",
-    linkLabel: "Open Terms",
+    linkLabel: "開啟條款",
   },
 };
 
-/** "Default: 導覽 / Navigate." for a built-in group's label hint. */
+/** "預設：導覽 / Navigate。" for a built-in group's label hint. */
 export function defaultLabelHint(key: string): string {
   if (!isFooterSystemKey(key)) return "";
   const { zh, en } = FOOTER_SYSTEM_GROUPS[key].label;
-  return ` Default: ${zh} / ${en}.`;
+  return `預設：${zh} / ${en}。`;
 }
 
 const LINK_FIELD = /^links\.(\d+)\.(.+)$/;
@@ -121,11 +121,10 @@ function isLinkShown(link: StudioFooterLink): boolean {
   return rows.length > 0 ? rows.some((row) => row?.enabled) : link.enabled;
 }
 
-/** "N of M links shown" for a custom group. */
+/** "顯示 N / M 個連結" for a custom group. */
 export function shownLinksSummary(group: StudioFooterGroup): string {
   const shown = group.links.filter(isLinkShown).length;
-  const total = group.links.length;
-  return `${shown} of ${total} ${total === 1 ? "link" : "links"} shown`;
+  return `顯示 ${shown} / ${group.links.length} 個連結`;
 }
 
 /**

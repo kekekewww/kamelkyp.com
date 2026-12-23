@@ -5,34 +5,33 @@ import { StudioPage } from "../shell/studio-page";
 const SCREENS = [
   {
     to: "/studio/settings/brand",
-    title: "Brand",
-    body: "Name, tagline, hero text and buttons, about copy, capabilities, contact email, portrait and logo.",
+    title: "品牌",
+    body: "名稱、標語、主視覺文字與按鈕、「關於」文案、能力範圍、聯絡信箱、肖像照與標誌。",
   },
   {
     to: "/studio/settings/site",
-    title: "Site",
-    body: "Titles and descriptions, social images, navigation, footer, availability, homepage sections and service page copy.",
+    title: "網站設定",
+    body: "標題與說明、社群分享圖片、導覽、頁尾、接案狀態、主頁區塊與服務頁面文案。",
   },
   {
     to: "/studio/settings/taxonomies",
-    title: "Taxonomies",
-    body: "Project categories, recognition types, service groups and writing categories.",
+    title: "分類與標籤",
+    body: "作品類別、獲獎與肯定類型、服務群組與文章類別。",
   },
   {
     to: "/studio/settings/footer",
-    title: "Footer",
-    body: "Order, visibility and labels of the footer groups, and custom link groups.",
+    title: "頁尾",
+    body: "頁尾群組的順序、顯示與名稱，以及自訂連結群組。",
   },
 ];
 
 export function SettingsIndex() {
   return (
-    <StudioPage title="Settings" width="narrow">
+    <StudioPage title="設定" width="narrow">
       <p className="studio-hint">
-        Settings apply to the live site as soon as you save them. There is no
-        draft step.
+        設定儲存後立即套用到正式網站，沒有草稿階段。
       </p>
-      <ul className="studio-settings-index" aria-label="Settings screens">
+      <ul className="studio-settings-index" aria-label="設定頁面">
         {SCREENS.map((screen) => (
           <li className="studio-settings-index__row" key={screen.to}>
             <Link className="studio-settings-index__link" to={screen.to}>

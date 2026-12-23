@@ -6,6 +6,7 @@ import {
   isComplete,
   localize,
   parseLocalizedText,
+  studioLabel,
 } from "../../app/lib/cms/localized";
 import {
   fallbackSlug,
@@ -60,6 +61,15 @@ describe("localized text", () => {
   it("localizes without cross-locale fallback", () => {
     expect(localize({ zh: "標題", en: "" }, "en")).toBe("");
     expect(localize({ zh: "標題", en: "Title" }, "zh")).toBe("標題");
+  });
+
+  it("labels Studio rows zh first, then en, then 未命名", () => {
+    expect(studioLabel({ zh: " 標題 ", en: "Title" })).toBe("標題");
+    expect(studioLabel({ zh: "", en: "Title" })).toBe("Title");
+    expect(studioLabel({ zh: "", en: "  " })).toBe("未命名");
+    expect(studioLabel(null)).toBe("未命名");
+    // Callers can still name their own fallback.
+    expect(studioLabel(null, "未命名曲目")).toBe("未命名曲目");
   });
 
   it("parses stored JSON defensively", () => {

@@ -17,6 +17,7 @@ import {
   useRevalidator,
 } from "react-router";
 import type { ValidationIssue } from "../../../lib/cms/types";
+import { studioTime } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import {
   backupKey,
@@ -102,14 +103,6 @@ function sectionLabel(id: string) {
   return PROJECT_SECTIONS.find((section) => section.id === id)?.label ?? id;
 }
 
-function clock(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(iso));
-}
-
 const isError = (issue: ValidationIssue) => issue.severity === "error";
 
 /** The preview column exists from 1200 px (admin-architecture §4.4). */
@@ -163,7 +156,7 @@ export function ProjectEditor({
   const liveTimer = useRef(0);
 
   const title = content.title.zh.trim() || content.title.en.trim();
-  const displayTitle = title || "Untitled project";
+  const displayTitle = title || "未命名作品";
   const pendingIntent =
     fetcher.state !== "idle"
       ? ((fetcher.formData?.get("intent") as string | null) ?? null)
@@ -319,7 +312,7 @@ export function ProjectEditor({
     if (!result.ok) {
       toast.show({
         tone: "error",
-        message: result.message ?? "Undo failed.",
+        message: result.message ?? "復原失敗。",
       });
     }
   });
@@ -357,30 +350,30 @@ export function ProjectEditor({
         if (result.published) {
           const slug = result.meta?.publishedSlug;
           toast.show({
-            message: "Published",
+            message: "已發布",
             action: slug
-              ? { label: "View live", href: `/en/works/${slug}` }
+              ? { label: "查看正式網站", href: `/en/works/${slug}` }
               : undefined,
           });
         } else {
           const count = (result.issues ?? []).filter(isError).length;
           toast.show({
             tone: "info",
-            message: `Saved as a draft. Publishing needs ${count} ${count === 1 ? "fix" : "fixes"}.`,
+            message: `已儲存為草稿。還有 ${count} 個問題需要修正才能發布。`,
           });
           window.requestAnimationFrame(openChecklist);
         }
         break;
       case "unpublish":
         toast.show({
-          message: "Unpublished. It is no longer on the public site.",
+          message: "已取消發布，公開網站上不會再顯示。",
         });
         break;
       case "archive":
         toast.show({
-          message: "Archived",
+          message: "已封存",
           action: {
-            label: "Undo",
+            label: "復原",
             onAction: () =>
               undo.submit({
                 intent: "restore",
@@ -392,23 +385,21 @@ export function ProjectEditor({
       case "restore":
         toast.show({
           message:
-            result.status === "published"
-              ? "Restored and published"
-              : "Restored to draft",
+            result.status === "published" ? "已還原並發布" : "已還原為草稿",
         });
         break;
       case "revert":
-        toast.show({ message: "Reverted to the published version" });
+        toast.show({ message: "已還原為已發布版本" });
         // Remount on the revision the revert produced, not now: this can
         // run before the revalidated loader data commits (fetcher-settle.ts).
         onReload?.(result.meta);
         break;
       case "duplicate":
-        toast.show({ message: "Duplicated. You are editing the copy." });
+        toast.show({ message: "已複製，現在編輯的是副本。" });
         setPendingNav(result.redirectTo ?? null);
         break;
       case "delete":
-        toast.show({ message: "Deleted permanently" });
+        toast.show({ message: "已永久刪除" });
         setPendingNav(result.redirectTo ?? "/studio/projects");
         break;
       default:
@@ -469,7 +460,7 @@ export function ProjectEditor({
             field: "slug",
             code: "slug_taken",
             severity: "error",
-            message: failure.message ?? "Another entry already uses this slug.",
+            message: failure.message ?? "已有其他項目使用這個網址代稱。",
           },
         ]
       : failure?.issues,
@@ -485,10 +476,9 @@ export function ProjectEditor({
   const canPublish =
     !archived &&
     (meta.status === "draft" || meta.hasUnpublishedChanges || editor.dirty);
-  const publishBase =
-    meta.status === "published" ? "Publish changes" : "Publish";
+  const publishBase = meta.status === "published" ? "發布變更" : "發布";
   const publishLabel = blocking
-    ? `${publishBase} · ${blocking} ${blocking === 1 ? "issue" : "issues"}`
+    ? `${publishBase} · ${blocking} 個問題`
     : publishBase;
   const previewUrl = previewSrc(data.urls.preview, "zh");
   const sections = PROJECT_SECTIONS.map((section) => ({
@@ -503,7 +493,7 @@ export function ProjectEditor({
       title={displayTitle}
       breadcrumb={
         <Link className="studio-link" to="/studio/projects">
-          Projects
+          作品
         </Link>
       }
       status={
@@ -523,7 +513,7 @@ export function ProjectEditor({
             onClick={previewChanges}
             aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
           >
-            Preview changes
+            預覽變更
           </button>
           {!previewOpen ? (
             <button
@@ -531,7 +521,7 @@ export function ProjectEditor({
               className="studio-btn studio-btn--ghost studio-btn--compact projects-editor__show-preview"
               onClick={() => setPreviewOpen(true)}
             >
-              Show preview
+              顯示預覽
             </button>
           ) : null}
           <IntentButton
@@ -539,10 +529,10 @@ export function ProjectEditor({
             intent="save"
             variant="secondary"
             pending={pendingIntent === "save"}
-            pendingLabel="Saving…"
+            pendingLabel="儲存中…"
             aria-keyshortcuts="Control+S Meta+S"
           >
-            Save
+            儲存
           </IntentButton>
           {canPublish ? (
             <IntentButton
@@ -551,7 +541,7 @@ export function ProjectEditor({
               variant="primary"
               disabled={meta.todoContent}
               pending={pendingIntent === "publish"}
-              pendingLabel="Publishing…"
+              pendingLabel="發布中…"
             >
               {publishLabel}
             </IntentButton>
@@ -563,7 +553,7 @@ export function ProjectEditor({
         <div className="projects-banner projects-banner--error" role="alert">
           <p className="projects-banner__text">
             {failure?.code === "invalid_content"
-              ? "Some fields cannot be saved. They are marked below."
+              ? "有些欄位無法儲存，已在下方標示。"
               : editor.state.message}
           </p>
           {failure?.code === "stale_revision" ? (
@@ -572,11 +562,11 @@ export function ProjectEditor({
               className="studio-btn studio-btn--secondary studio-btn--compact"
               onClick={() => void reloadLatest()}
             >
-              Reload latest
+              載入最新版本
             </button>
           ) : (
             <IntentButton form={FORM_ID} intent="save" compact>
-              Retry
+              重試
             </IntentButton>
           )}
         </div>
@@ -585,22 +575,21 @@ export function ProjectEditor({
       {editor.backup ? (
         <div className="projects-banner" role="status">
           <p className="projects-banner__text">
-            Unsaved changes from {clock(editor.backup.savedAt)} were found in
-            this tab.
+            在這個分頁找到 {studioTime(editor.backup.savedAt)} 尚未儲存的變更。
           </p>
           <button
             type="button"
             className="studio-btn studio-btn--secondary studio-btn--compact"
             onClick={restoreBackup}
           >
-            Restore
+            還原
           </button>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={editor.discardBackup}
           >
-            Discard
+            捨棄變更
           </button>
         </div>
       ) : null}
@@ -608,9 +597,7 @@ export function ProjectEditor({
       {meta.hasUnpublishedChanges && data.changedSections.length > 0 ? (
         <p className="projects-changes">
           <span className="projects-changes__mark" aria-hidden="true" />
-          Unpublished changes in{" "}
-          {data.changedSections.map(sectionLabel).join(", ")}. The live page
-          still shows the published version.
+          {`尚未發布的變更：${data.changedSections.map(sectionLabel).join("、")}。正式網站仍顯示已發布的版本。`}
         </p>
       ) : null}
 
@@ -633,7 +620,7 @@ export function ProjectEditor({
                     setLivePreview(event.currentTarget.checked)
                   }
                 />
-                Update as I type
+                輸入時即時更新
               </label>
             </div>
           ) : undefined
@@ -647,7 +634,7 @@ export function ProjectEditor({
           onSubmit={guardPublish}
           noValidate
           className="projects-editor-form"
-          aria-label={`Edit ${displayTitle}`}
+          aria-label={`編輯「${displayTitle}」`}
         >
           <input type="hidden" name="expectedRevision" value={meta.revision} />
           <BasicSection meta={meta} content={content} errors={errors} />
@@ -686,13 +673,13 @@ export function ProjectEditor({
               intent="save"
               variant="primary"
               pending={pendingIntent === "save"}
-              pendingLabel="Saving…"
+              pendingLabel="儲存中…"
             >
-              Save
+              儲存
             </IntentButton>
             <details className="projects-editor__more">
               <summary className="studio-btn studio-btn--secondary">
-                More
+                更多
               </summary>
               <div className="projects-editor__more-panel">
                 {canPublish ? (
@@ -705,12 +692,12 @@ export function ProjectEditor({
                   </IntentButton>
                 ) : null}
                 {meta.status === "published" ? (
-                  <IntentButton intent="unpublish">Unpublish</IntentButton>
+                  <IntentButton intent="unpublish">取消發布</IntentButton>
                 ) : null}
                 {archived ? (
-                  <IntentButton intent="restore">Restore to draft</IntentButton>
+                  <IntentButton intent="restore">還原為草稿</IntentButton>
                 ) : (
-                  <IntentButton intent="archive">Archive</IntentButton>
+                  <IntentButton intent="archive">封存</IntentButton>
                 )}
                 <a
                   className="studio-btn studio-btn--ghost"
@@ -718,7 +705,7 @@ export function ProjectEditor({
                   target="_blank"
                   rel="noopener"
                 >
-                  Preview
+                  預覽
                 </a>
               </div>
             </details>
@@ -737,7 +724,7 @@ export function ProjectEditor({
 
       <ConfirmDialog
         open={editor.blocker.state === "blocked"}
-        title="Leave without saving?"
+        title="不儲存就離開嗎？"
         onClose={() => {
           if (blockerRef.current.state === "blocked")
             blockerRef.current.reset();
@@ -749,7 +736,7 @@ export function ProjectEditor({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => blockerRef.current.reset?.()}
             >
-              Stay
+              繼續編輯
             </button>
             <button
               type="button"
@@ -757,7 +744,7 @@ export function ProjectEditor({
               aria-busy={leaveAfterSave || undefined}
               onClick={saveAndLeave}
             >
-              {leaveAfterSave ? "Saving…" : "Save and leave"}
+              {leaveAfterSave ? "儲存中…" : "儲存後離開"}
             </button>
             <button
               type="button"
@@ -767,12 +754,12 @@ export function ProjectEditor({
                 blockerRef.current.proceed?.();
               }}
             >
-              Discard changes
+              捨棄變更
             </button>
           </>
         }
       >
-        <p>Your edits to "{displayTitle}" are not saved yet.</p>
+        <p>「{displayTitle}」的變更尚未儲存。</p>
       </ConfirmDialog>
     </StudioPage>
   );

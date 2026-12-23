@@ -6,6 +6,7 @@
  * otherwise archive (hidden from pickers and public filters).
  */
 import { formDataToObject, readString } from "../forms";
+import { studioLabel } from "../localized";
 import {
   isVocabulary,
   type Term,
@@ -33,10 +34,10 @@ import type { LocalizedText } from "../types";
 export type TaxonomyTermRow = Term & { usage: number };
 
 const VOCABULARY_LABELS: Record<Vocabulary, string> = {
-  project_category: "Project categories",
-  recognition_type: "Recognition types",
-  service_group: "Service groups",
-  writing_category: "Writing categories",
+  project_category: "作品類別",
+  recognition_type: "獲獎與肯定類型",
+  service_group: "服務群組",
+  writing_category: "文章類別",
 };
 
 function parseVocabulary(value: string | null | undefined): Vocabulary {
@@ -117,7 +118,10 @@ export async function handleTaxonomyAction({
           },
           now,
         );
-        return actionOk({ term, message: `Added “${term.label.en}”` });
+        return actionOk({
+          term,
+          message: `已新增「${studioLabel(term.label, term.slug)}」`,
+        });
       }
       case "update": {
         const slug = readString(data, "slug");
@@ -131,25 +135,23 @@ export async function handleTaxonomyAction({
           },
           now,
         );
-        return actionOk({ term, message: "Saved" });
+        return actionOk({ term, message: "已儲存" });
       }
       case "archive":
         await archiveTerm(db, id, now);
-        return actionOk({
-          message: "Archived: hidden from pickers and filters",
-        });
+        return actionOk({ message: "已封存：不會出現在選單與篩選中" });
       case "restore":
         await restoreTerm(db, id);
-        return actionOk({ message: "Restored" });
+        return actionOk({ message: "已還原" });
       case "delete":
         await deleteTerm(db, id);
-        return actionOk({ message: "Deleted" });
+        return actionOk({ message: "已刪除" });
       case "reorder": {
         const ids = readIds(data);
         if (!ids) {
           return actionError("invalid_content", {
             status: 422,
-            message: "The new order could not be read.",
+            message: "無法讀取新的順序。",
           });
         }
         await reorderTerms(
@@ -157,7 +159,7 @@ export async function handleTaxonomyAction({
           parseVocabulary(readString(data, "vocabulary")),
           ids,
         );
-        return actionOk({ message: "Order saved" });
+        return actionOk({ message: "已儲存順序" });
       }
       default:
         return unknownIntent(intent);

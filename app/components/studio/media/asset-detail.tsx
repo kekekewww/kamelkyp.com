@@ -15,7 +15,12 @@ import {
 } from "../../../lib/cms/media/summary";
 import { focalClasses } from "../../../lib/cms/media/urls";
 import type { MediaDetailData } from "../../../lib/cms/repositories/media-library.server";
+import {
+  MEDIA_KIND_LABELS,
+  type MediaProvider,
+} from "../../../lib/cms/schemas/media-asset";
 import type { ActionResult } from "../../../lib/cms/studio/responses";
+import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { SaveStateIndicator } from "../ui/badges";
 import { ConfirmDialog } from "../ui/confirm-dialog";
@@ -32,16 +37,17 @@ import { LeaveGuard } from "./leave-guard";
 import { groupUsages, usageHref, usageTypeLabel } from "./usage";
 
 const FOCAL_STEPS = [0, 0.25, 0.5, 0.75, 1] as const;
-const FORM_ID = "asset-form";
 
-const KIND_LABEL = {
-  image: "Image",
-  audio: "Audio",
-  video: "Video",
-  document: "Document",
-  embed: "Embed",
-  link: "Link",
-} as const;
+/** Where a registered URL points; the provider codes stay as stored. */
+const PROVIDER_LABEL: Record<MediaProvider, string> = {
+  r2: "已上傳",
+  youtube: "YouTube",
+  google_drive: "Google Drive",
+  github_raw: "GitHub",
+  direct: "檔案 URL",
+  external_link: "連結",
+};
+const FORM_ID = "asset-form";
 
 function quantize(value: number | null): number | null {
   if (value === null) return null;
@@ -73,7 +79,7 @@ function FocalPoint({
   const classes = focalClasses({ focalX: point.x, focalY: point.y });
   return (
     <fieldset className="studio-focal" aria-describedby={`${id}-hint`}>
-      <legend className="studio-field__label">Focal point</legend>
+      <legend className="studio-field__label">焦點</legend>
       <input
         type="hidden"
         name="focalX:number"
@@ -112,7 +118,7 @@ function FocalPoint({
                     onChange={() => setPoint({ x, y })}
                   />
                   <span className="visually-hidden">
-                    {`Focus ${stepPercent(x)}% from the left, ${stepPercent(y)}% from the top`}
+                    {`焦點：距左 ${stepPercent(x)}%、距上 ${stepPercent(y)}%`}
                   </span>
                 </label>
               );
@@ -136,8 +142,8 @@ function FocalPoint({
       </div>
       <p className="studio-hint" id={`${id}-hint`}>
         {point.x === null
-          ? "Centered. Choose the part of the image that must stay visible when covers crop it."
-          : `Crops keep ${stepPercent(point.x)}% from the left, ${stepPercent(point.y ?? 0.5)}% from the top.`}{" "}
+          ? "置中。請選擇封面裁切時一定要保留的部分。"
+          : `裁切時保留距左 ${stepPercent(point.x)}%、距上 ${stepPercent(point.y ?? 0.5)}% 的位置。`}
         {point.x !== null ? (
           <button
             type="button"
@@ -153,7 +159,7 @@ function FocalPoint({
               form?.dispatchEvent(new Event("input", { bubbles: true }));
             }}
           >
-            Reset to center
+            重設為置中
           </button>
         ) : null}
       </p>
@@ -166,7 +172,7 @@ function Preview({ data }: { data: MediaDetailData }) {
   if (!publicUrl) {
     return (
       <div className="studio-asset__missing">
-        No public address: MEDIA_PUBLIC_BASE_URL is not configured.
+        沒有公開網址：尚未設定 MEDIA_PUBLIC_BASE_URL。
       </div>
     );
   }
@@ -205,7 +211,7 @@ function Preview({ data }: { data: MediaDetailData }) {
         target="_blank"
         rel="noopener noreferrer"
       >
-        Open {asset.provider === "youtube" ? "on YouTube" : "the file"}
+        {asset.provider === "youtube" ? "在 YouTube 開啟" : "開啟檔案"}
       </a>
     </p>
   );
@@ -217,21 +223,20 @@ function Facts({ data }: { data: MediaDetailData }) {
   return (
     <dl className="studio-facts studio-facts--wide">
       <div>
-        <dt>Type</dt>
+        <dt>類型</dt>
         <dd>
-          {KIND_LABEL[asset.kind]}
-          {asset.mimeType ? ` · ${asset.mimeType}` : ""}
+          {`${MEDIA_KIND_LABELS[asset.kind]}${asset.mimeType ? ` · ${asset.mimeType}` : ""}`}
         </dd>
       </div>
       {asset.sizeBytes ? (
         <div>
-          <dt>Size</dt>
+          <dt>大小</dt>
           <dd>{formatBytes(asset.sizeBytes)}</dd>
         </div>
       ) : null}
       {asset.width && asset.height ? (
         <div>
-          <dt>Dimensions</dt>
+          <dt>尺寸</dt>
           <dd>
             {asset.width} × {asset.height}
           </dd>
@@ -239,21 +244,21 @@ function Facts({ data }: { data: MediaDetailData }) {
       ) : null}
       {duration ? (
         <div>
-          <dt>Duration</dt>
+          <dt>長度</dt>
           <dd>{duration}</dd>
         </div>
       ) : null}
       <div>
-        <dt>Source</dt>
+        <dt>來源</dt>
         <dd>
           {asset.source === "r2"
-            ? "Uploaded"
-            : `External · ${asset.provider.replace("_", " ")}`}
+            ? "已上傳"
+            : `外部 · ${PROVIDER_LABEL[asset.provider]}`}
         </dd>
       </div>
       <div>
-        <dt>Added</dt>
-        <dd>{asset.createdAt.slice(0, 10)}</dd>
+        <dt>加入日期</dt>
+        <dd>{studioDate(asset.createdAt)}</dd>
       </div>
     </dl>
   );
@@ -264,12 +269,10 @@ function Usages({ data }: { data: MediaDetailData }) {
   return (
     <section className="studio-asset__section" aria-labelledby="asset-usages">
       <h2 className="studio-section-label" id="asset-usages">
-        Used in
+        使用位置
       </h2>
       {groups.length === 0 ? (
-        <p className="studio-hint">
-          Not used anywhere. It can be deleted safely.
-        </p>
+        <p className="studio-hint">沒有任何地方使用，可以放心刪除。</p>
       ) : (
         <ul className="studio-usages">
           {groups.map((group) => (
@@ -281,16 +284,14 @@ function Usages({ data }: { data: MediaDetailData }) {
                 {group.usage.label}
               </Link>
               <span className="studio-usages__fields">
-                {group.fields.join(", ")}
+                {group.fields.join("、")}
               </span>
               {group.live ? (
                 <span className="studio-badge studio-badge--published">
-                  Live
+                  已上線
                 </span>
               ) : (
-                <span className="studio-badge studio-badge--draft">
-                  Draft only
-                </span>
+                <span className="studio-badge studio-badge--draft">僅草稿</span>
               )}
             </li>
           ))}
@@ -320,9 +321,9 @@ function DangerZone({ data }: { data: MediaDetailData }) {
   useFetcherSettled(archiveFetcher, {
     onSettled: (result) => {
       if (result?.ok) {
-        if (result.intent === "archive") toast.show({ message: "Archived" });
+        if (result.intent === "archive") toast.show({ message: "已封存" });
         else if (result.intent === "restore") {
-          toast.show({ message: "Restored" });
+          toast.show({ message: "已還原" });
         }
       } else if (result) {
         toast.show({ tone: "error", message: result.message });
@@ -338,7 +339,7 @@ function DangerZone({ data }: { data: MediaDetailData }) {
   return (
     <section className="studio-asset__section" aria-labelledby="asset-danger">
       <h2 className="studio-section-label" id="asset-danger">
-        Archive and delete
+        封存與刪除
       </h2>
       <StudioForm fetcher={archiveFetcher} className="studio-asset__archive">
         <input type="hidden" name="id" value={asset.id} />
@@ -348,19 +349,19 @@ function DangerZone({ data }: { data: MediaDetailData }) {
           value={asset.archivedAt ? "restore" : "archive"}
           className="studio-btn studio-btn--secondary studio-btn--compact"
         >
-          {asset.archivedAt ? "Restore" : "Archive"}
+          {asset.archivedAt ? "還原" : "封存"}
         </button>
         <span className="studio-hint">
           {asset.archivedAt
-            ? "Archived: hidden from pickers; entries that use it keep working."
-            : "Archiving hides it from pickers; entries that use it keep working."}
+            ? "已封存：不會出現在選擇器中；使用它的項目仍可正常運作。"
+            : "封存後不會出現在選擇器中；使用它的項目仍可正常運作。"}
         </span>
       </StudioForm>
       {live.length > 0 ? (
         <p className="studio-asset__blocked">
-          {`Published content uses this asset. Unpublish or replace it in: ${live
+          {`已發布的內容正在使用這個檔案。請先在這些項目中取消發布或替換：${live
             .map((group) => group.usage.label)
-            .join(", ")}.`}
+            .join("、")}。`}
         </p>
       ) : (
         <>
@@ -369,12 +370,12 @@ function DangerZone({ data }: { data: MediaDetailData }) {
             className="studio-btn studio-btn--danger studio-btn--compact"
             onClick={() => setConfirming(true)}
           >
-            Delete…
+            刪除…
           </button>
           <ConfirmDialog
             open={confirming}
             tone="danger"
-            title={`Delete ${asset.filename}?`}
+            title={`要刪除「${asset.filename}」嗎？`}
             onClose={() => setConfirming(false)}
             actions={
               <>
@@ -383,7 +384,7 @@ function DangerZone({ data }: { data: MediaDetailData }) {
                   className="studio-btn studio-btn--ghost studio-btn--compact"
                   onClick={() => setConfirming(false)}
                 >
-                  Cancel
+                  取消
                 </button>
                 <StudioForm fetcher={deleteFetcher}>
                   <input type="hidden" name="id" value={asset.id} />
@@ -400,9 +401,7 @@ function DangerZone({ data }: { data: MediaDetailData }) {
                     className="studio-btn studio-btn--danger-filled"
                     aria-busy={deleteFetcher.state !== "idle" || undefined}
                   >
-                    {deleteFetcher.state !== "idle"
-                      ? "Deleting…"
-                      : "Delete permanently"}
+                    {deleteFetcher.state !== "idle" ? "刪除中…" : "永久刪除"}
                   </button>
                 </StudioForm>
               </>
@@ -411,25 +410,23 @@ function DangerZone({ data }: { data: MediaDetailData }) {
             {drafts.length > 0 ? (
               <>
                 <p>
-                  Drafts use this asset. Deleting clears these references; the
-                  drafts keep everything else:
+                  有草稿使用這個檔案。刪除會清除這些參照，草稿的其他內容不受影響：
                 </p>
                 <ul className="studio-usages studio-usages--compact">
                   {drafts.map((group) => (
                     <li key={group.key}>
-                      {usageTypeLabel(group.usage)} · {group.usage.label} (
-                      {group.fields.join(", ")})
+                      {`${usageTypeLabel(group.usage)} · ${group.usage.label}（${group.fields.join("、")}）`}
                     </li>
                   ))}
                 </ul>
               </>
             ) : (
-              <p>It is not used anywhere.</p>
+              <p>沒有任何地方使用它。</p>
             )}
             <p>
               {asset.source === "r2"
-                ? "The file is removed from storage. This cannot be undone."
-                : "The link is removed from the library. This cannot be undone."}
+                ? "檔案會從儲存空間移除，且無法復原。"
+                : "連結會從媒體庫移除，且無法復原。"}
             </p>
             {deleteError ? (
               <p className="studio-field__error" role="alert">
@@ -456,7 +453,7 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
   const toast = useToast();
   useFetcherSettled(fetcher, {
     onSettled: (result) => {
-      if (result?.ok) toast.show({ message: "Saved" });
+      if (result?.ok) toast.show({ message: "已儲存" });
     },
   });
 
@@ -477,14 +474,12 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
   return (
     <StudioPage
       title={asset.filename}
-      breadcrumb={<Link to="/studio/media">Media</Link>}
+      breadcrumb={<Link to="/studio/media">媒體庫</Link>}
       status={
         <>
           <SaveStateIndicator state={editor.state} />
           {asset.archivedAt ? (
-            <span className="studio-badge studio-badge--archived">
-              Archived
-            </span>
+            <span className="studio-badge studio-badge--archived">已封存</span>
           ) : null}
         </>
       }
@@ -497,9 +492,9 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
             variant="primary"
             compact
             pending={editor.state.kind === "saving"}
-            pendingLabel="Saving…"
+            pendingLabel="儲存中…"
           >
-            Save
+            儲存
           </IntentButton>
         </>
       }
@@ -516,7 +511,7 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           {data.publicUrl ? (
             <div className="studio-asset__url">
               <label className="studio-field__label" htmlFor="asset-url">
-                Public URL
+                公開 URL
               </label>
               <input
                 id="asset-url"
@@ -533,12 +528,12 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
               aria-labelledby="asset-analysis"
             >
               <h2 className="studio-section-label" id="asset-analysis">
-                Audio analysis
+                音訊分析
               </h2>
               <p className="studio-hint">
                 {data.analysable
-                  ? "On: the public player reads live levels from this file."
-                  : "Off: this file plays without level analysis. Its host is not in the CORS list."}
+                  ? "已開啟：公開播放器會即時讀取這個檔案的音量。"
+                  : "已關閉：這個檔案播放時不會分析音量。它的主機不在 CORS 清單中。"}
               </p>
               <CorsTest
                 url={data.publicUrl}
@@ -566,7 +561,7 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           ) : null}
           <LocalizedTextField
             name="title"
-            label="Title"
+            label="標題"
             defaultValue={asset.title}
             maxLength={300}
             errors={localeErrors("title")}
@@ -575,8 +570,8 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           {asset.kind === "image" ? (
             <LocalizedTextArea
               name="alt"
-              label="Alt text"
-              hint="What the image shows, for people who cannot see it. Required in both languages before a published entry can use it."
+              label="替代文字"
+              hint="為看不到圖片的人描述圖片內容。已發布的項目要使用這張圖片前，中英文都必填。"
               required
               rows={2}
               defaultValue={asset.alt}
@@ -586,7 +581,7 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           ) : null}
           <LocalizedTextArea
             name="caption"
-            label="Caption"
+            label="圖說"
             rows={2}
             defaultValue={asset.caption}
             maxLength={1000}
@@ -594,8 +589,8 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           />
           <TextInput
             name="credit"
-            label="Credit"
-            hint="For example: Photo: Kamel."
+            label="署名"
+            hint="例如：攝影：Kamel。"
             defaultValue={asset.credit ?? ""}
             maxLength={200}
             error={errorFor("credit")}
@@ -604,13 +599,13 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
             <div className="studio-asset__range">
               <NumberInput
                 name="previewStartSeconds"
-                label="Preview starts (seconds)"
+                label="試聽開始（秒）"
                 min={0}
                 defaultValue={asset.previewStartSeconds}
               />
               <NumberInput
                 name="previewEndSeconds"
-                label="Preview ends (seconds)"
+                label="試聽結束（秒）"
                 min={1}
                 defaultValue={asset.previewEndSeconds}
                 error={errorFor("previewEndSeconds")}
@@ -619,8 +614,8 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
           ) : null}
           <TagInput
             name="tags"
-            label="Tags"
-            hint="For finding it in the library. Not shown publicly."
+            label="標籤"
+            hint="用於在媒體庫中搜尋，不會公開顯示。"
             defaultValue={asset.tags}
             max={20}
           />
@@ -630,9 +625,9 @@ export function MediaDetailView({ data }: { data: MediaDetailData }) {
               variant="primary"
               compact
               pending={editor.state.kind === "saving"}
-              pendingLabel="Saving…"
+              pendingLabel="儲存中…"
             >
-              Save
+              儲存
             </IntentButton>
           </div>
         </StudioForm>

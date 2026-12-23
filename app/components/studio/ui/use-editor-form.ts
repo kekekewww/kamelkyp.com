@@ -171,7 +171,7 @@ export function useEditorForm({
       if (result && result.ok === false) {
         dispatch({
           type: "failure",
-          message: result.message ?? "The save failed. Try again.",
+          message: result.message ?? "儲存失敗，請再試一次。",
         });
       } else if (result?.ok) {
         baseline.current = snapshot();

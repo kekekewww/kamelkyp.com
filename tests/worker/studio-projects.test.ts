@@ -315,6 +315,9 @@ describe("homepage placement from the list", () => {
     const response = await listAction("reorder", { ids: "not json" });
     expect(response.data.ok).toBe(false);
     expect(response.init?.status).toBe(422);
+    expect(response.data.message).toBe(
+      "無法讀取新的順序。請重新載入後再試一次。",
+    );
     const wrongField = await listAction("reorder", {
       ids: "[]",
       field: "created_at",
@@ -630,7 +633,11 @@ describe("editor actions", () => {
       editorForm(0, { "title.en": "Second tab" }),
     );
     expect(stale.init?.status).toBe(409);
-    expect(stale.data).toMatchObject({ ok: false, code: "stale_revision" });
+    expect(stale.data).toMatchObject({
+      ok: false,
+      code: "stale_revision",
+      message: "這個項目已在其他地方被修改。",
+    });
   });
 
   it("returns structural issues inline and saves nothing", async () => {
@@ -659,6 +666,7 @@ describe("editor actions", () => {
     );
     expect(response.init?.status).toBe(409);
     expect(response.data.code).toBe("slug_taken");
+    expect(response.data.message).toBe("已有其他項目使用這個網址代稱。");
   });
 
   it("requires the revision field for content intents", async () => {
@@ -669,6 +677,12 @@ describe("editor actions", () => {
       form({ intent: "save", "title.en": "No revision" }),
     );
     expect(response.init?.status).toBe(422);
+    expect(response.data.issues).toEqual([
+      expect.objectContaining({
+        field: "expectedRevision",
+        message: "請重新載入頁面，再儲存一次。",
+      }),
+    ]);
   });
 
   it("does not bump the revision when an action carries an unchanged form", async () => {
@@ -856,6 +870,7 @@ describe("editor actions", () => {
       }),
     );
     expect(wrongList.init?.status).toBe(422);
+    expect(wrongList.data.message).toBe("這裡只能新增作品類別。");
   });
 
   it("answers 422 for unknown intents and 404 for unknown projects", async () => {

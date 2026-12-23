@@ -73,8 +73,8 @@ function StudentReviews({ data }: { data: CommissionsModel }) {
       toast.show({
         message:
           sent.intent === "accept-student-price"
-            ? `Student price kept for ${sent.caseId}: ${price}. Email the client with the result.`
-            : `Standard price set for ${sent.caseId}: ${price}. Email the client with the result.`,
+            ? `已保留 ${sent.caseId} 的學生價：${price}。請寄信告知客戶結果。`
+            : `已將 ${sent.caseId} 改為原價：${price}。請寄信告知客戶結果。`,
       });
     },
   );
@@ -90,15 +90,14 @@ function StudentReviews({ data }: { data: CommissionsModel }) {
         count={items.length}
         headingRef={heading}
       >
-        Student prices to check
+        待確認的學生價
       </QueueHeading>
       {items.length === 0 ? (
-        <p className="commissions-queue__empty">No student prices to check.</p>
+        <p className="commissions-queue__empty">沒有待確認的學生價。</p>
       ) : (
         <>
           <p className="studio-hint">
-            Check the student proof in the Google Form first. The site never
-            sees it.
+            請先在 Google Form 確認學生證明。網站不會看到這份證明。
           </p>
           <ul className="commissions-queue__list">
             {items.map((item) => (
@@ -130,7 +129,7 @@ function CleanupQueueItem({
   return (
     <li
       className="commissions-queue__item"
-      aria-label={`Cleanup, case ${item.caseId}`}
+      aria-label={`清理，案件 ${item.caseId}`}
     >
       <div className="commissions-queue__facts">
         <CaseIdText caseId={item.caseId} />
@@ -156,13 +155,13 @@ function CleanupQueueItem({
           aria-describedby={item.studentReviewPending ? blockedId : undefined}
           onClick={() => onOpen(item)}
         >
-          Confirm cleanup
-          <span className="visually-hidden"> for {item.caseId}</span>
+          確認清理
+          <span className="visually-hidden">{` ${item.caseId}`}</span>
         </button>
         {item.studentReviewPending ? (
           <p className="commissions-queue__blocked" id={blockedId}>
             <a className="studio-link" href={`#${STUDENT_REVIEWS_ID}`}>
-              Decide the student price first
+              請先決定學生價
             </a>
           </p>
         ) : null}
@@ -197,7 +196,7 @@ export function cleanupFeedback(
       close: inDialog,
       inlineError: null,
       toast: {
-        message: `Temporary records removed for ${sent.caseId}. The permanent record stays.`,
+        message: `已移除 ${sent.caseId} 的暫存紀錄。永久紀錄會保留。`,
       },
     };
   }
@@ -264,10 +263,10 @@ function CleanupQueue({ data }: { data: CommissionsModel }) {
         count={items.length}
         headingRef={heading}
       >
-        Cleanup due
+        待清理
       </QueueHeading>
       {items.length === 0 ? (
-        <p className="commissions-queue__empty">No cleanup due.</p>
+        <p className="commissions-queue__empty">沒有待清理的案件。</p>
       ) : (
         <ul className="commissions-queue__list">
           {items.map((item) => (

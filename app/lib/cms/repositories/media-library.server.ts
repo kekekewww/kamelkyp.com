@@ -144,8 +144,8 @@ export async function listLibrary(
 }
 
 const SETTINGS_LABEL: Record<string, string> = {
-  brand_settings: "Brand settings",
-  site_settings: "Site settings",
+  brand_settings: "品牌設定",
+  site_settings: "網站設定",
 };
 
 type UsageDbRow = {
@@ -179,11 +179,11 @@ async function describeUsages(
       .bind(JSON.stringify(ids))
       .all<{ id: string; label_json: string; status: EntryStatus }>();
     for (const row of found.results) {
-      let label = "Untitled";
+      let label = "未命名";
       try {
         label = studioLabel(JSON.parse(row.label_json));
       } catch {
-        // Keep "Untitled".
+        // Keep the untitled label.
       }
       labels.set(`${type}|${row.id}`, { label, status: row.status });
     }
@@ -195,7 +195,8 @@ async function describeUsages(
       entityId: row.entity_id,
       field: row.field,
       scope: row.scope,
-      label: SETTINGS_LABEL[row.entity_type] ?? known?.label ?? "Missing entry",
+      label:
+        SETTINGS_LABEL[row.entity_type] ?? known?.label ?? "已不存在的項目",
       status: known?.status ?? null,
     };
   });
@@ -299,7 +300,7 @@ export async function updateAssetMetadata(
         field: "previewEndSeconds",
         code: "invalid_value",
         severity: "error",
-        message: "The preview must end after it starts.",
+        message: "試聽結束時間必須晚於開始時間。",
       },
     ]);
   }
@@ -315,7 +316,7 @@ export async function updateAssetMetadata(
         field: hit.field,
         code: "brand_name",
         severity: "error",
-        message: `Public text must use the Kamel brand only; remove "${hit.term}".`,
+        message: `公開文字只能使用 Kamel 品牌，請移除「${hit.term}」。`,
         ...(hit.locale ? { locale: hit.locale } : {}),
       })),
     );
@@ -568,10 +569,10 @@ function deleteError(error: unknown) {
   if (error instanceof DraftUsageError) {
     return actionError("media_asset_in_draft_use", {
       status: 409,
-      message: `Drafts use this asset: ${error.usages
+      message: `有草稿使用這個檔案：${error.usages
         .map((usage) => usage.label)
         .filter((label, index, all) => all.indexOf(label) === index)
-        .join(", ")}. Confirm to delete it and clear those references.`,
+        .join("、")}。確認後會刪除檔案並清除這些參照。`,
       details: { usages: error.usages },
     });
   }
@@ -582,7 +583,7 @@ function deleteError(error: unknown) {
     return actionError(error.code, {
       status: 409,
       message: names.length
-        ? `Published content uses this asset. Unpublish or replace it in: ${names.join(", ")}.`
+        ? `已發布的內容正在使用這個檔案。請先在這些項目中取消發布或替換：${names.join("、")}。`
         : undefined,
       details: { usages },
     });

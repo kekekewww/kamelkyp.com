@@ -18,6 +18,15 @@ import {
   serviceName,
 } from "./format";
 
+/** Column names: the list head and each stacked cell's own label. */
+export const CASE_COLUMNS = {
+  id: "案件編號",
+  submitted: "送出日期（UTC）",
+  service: "服務",
+  price: "鎖定價格",
+  status: "狀態",
+} as const;
+
 function Cell({
   label,
   className,
@@ -78,24 +87,24 @@ export function CaseRow({
 }) {
   const markers = caseMarkers(row, now);
   return (
-    <li className="commissions-row" aria-label={`Case ${row.caseId}`}>
-      <Cell label="Case ID" className="commissions-cell--id">
+    <li className="commissions-row" aria-label={`案件 ${row.caseId}`}>
+      <Cell label={CASE_COLUMNS.id} className="commissions-cell--id">
         <CaseIdText caseId={row.caseId} />
       </Cell>
-      <Cell label="Submitted (UTC)" className="commissions-cell--date">
+      <Cell label={CASE_COLUMNS.submitted} className="commissions-cell--date">
         <time className="commissions-mono" dateTime={row.submittedAt}>
           {formatCaseDate(row.submittedAt)}
         </time>
       </Cell>
-      <Cell label="Service" className="commissions-cell--service">
+      <Cell label={CASE_COLUMNS.service} className="commissions-cell--service">
         <ServiceNameText services={services} serviceId={row.serviceId} />
       </Cell>
-      <Cell label="Locked price" className="commissions-cell--price">
+      <Cell label={CASE_COLUMNS.price} className="commissions-cell--price">
         <span className="commissions-mono">
           {formatCaseMoney(row.lockedPriceMinor, row.currency)}
         </span>
       </Cell>
-      <Cell label="Status" className="commissions-cell--status">
+      <Cell label={CASE_COLUMNS.status} className="commissions-cell--status">
         <span className="commissions-badges">
           <CaseStatusBadge status={row.status} />
           {markers.map((marker) => (

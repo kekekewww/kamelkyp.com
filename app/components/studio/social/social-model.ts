@@ -20,8 +20,8 @@ export const SOCIAL_PLATFORM_OPTIONS: ReadonlyArray<{
   { value: "soundcloud", label: "SoundCloud" },
   { value: "linkedin", label: "LinkedIn" },
   { value: "devpost", label: "Devpost" },
-  { value: "email", label: "Email" },
-  { value: "other", label: "Other" },
+  { value: "email", label: "電子郵件" },
+  { value: "other", label: "其他" },
 ];
 
 const NAME = Object.fromEntries(

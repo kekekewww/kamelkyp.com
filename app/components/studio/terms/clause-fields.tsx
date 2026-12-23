@@ -24,21 +24,21 @@ export function ClauseFields({
   const lang = locale === "zh" ? "zh-Hant" : "en";
   return (
     <fieldset className="studio-clause">
-      <legend className="studio-clause__legend">Clause {index + 1}</legend>
+      <legend className="studio-clause__legend">{`第 ${index + 1} 條`}</legend>
       <TextInput
         name={field("key")}
-        label="Key"
+        label="代號"
         className="studio-clause__key"
         defaultValue={clause.key}
         maxLength={TERM_LIMITS.key}
         autoComplete="off"
         spellCheck={false}
-        hint="Stable id for links, e.g. deposit. Keep the same key in ZH and EN."
+        hint="連結用的固定代號，例如 deposit。中文版與英文版請使用相同的代號。"
         error={errorFor(errors, `clauses.${index}.key`)}
       />
       <TextInput
         name={field("title")}
-        label="Title"
+        label="標題"
         lang={lang}
         defaultValue={clause.title}
         maxLength={TERM_LIMITS.title}
@@ -46,12 +46,12 @@ export function ClauseFields({
       />
       <TextArea
         name={field("text")}
-        label="Text"
+        label="內文"
         lang={lang}
         rows={5}
         defaultValue={clause.text}
         maxLength={TERM_LIMITS.text}
-        hint="Plain text: the page shows one paragraph per clause, so line breaks are not kept."
+        hint="純文字：頁面上每條條文會顯示為一個段落，因此不會保留換行。"
         error={errorFor(errors, `clauses.${index}.text`)}
       />
     </fieldset>

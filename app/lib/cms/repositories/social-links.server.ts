@@ -10,7 +10,7 @@
  */
 import { CmsError } from "../db/errors";
 import { formDataToObject, readString } from "../forms";
-import { parseLocalizedText } from "../localized";
+import { LOCALE_NAME, parseLocalizedText } from "../localized";
 import { FOOTER_SYSTEM_GROUPS } from "../public/footer";
 import {
   SOCIAL_PLATFORMS,
@@ -88,29 +88,29 @@ export function normalizeSocialUrl(platform: string, raw: string): string {
 function urlProblem(platform: string, url: string): string | null {
   if (!url) {
     return platform === "email"
-      ? "Enter an email address."
-      : "Enter the https:// address.";
+      ? "請輸入電子郵件地址。"
+      : "請輸入 https:// 開頭的網址。";
   }
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
     return platform === "email"
-      ? "Use an email address or a mailto: link."
-      : "Use a full https:// address.";
+      ? "請使用電子郵件地址或 mailto: 連結。"
+      : "請使用完整的 https:// 網址。";
   }
   if (platform === "email") {
     if (parsed.protocol !== "mailto:" || !parsed.pathname.includes("@")) {
-      return "Use an email address or a mailto: link.";
+      return "請使用電子郵件地址或 mailto: 連結。";
     }
     return null;
   }
   if (parsed.protocol === "mailto:") {
-    return "mailto: links belong to the Email platform.";
+    return "mailto: 連結請選擇「電子郵件」平台。";
   }
-  if (parsed.protocol !== "https:") return "Use an https:// address.";
+  if (parsed.protocol !== "https:") return "請使用 https:// 開頭的網址。";
   if (parsed.username || parsed.password) {
-    return "Remove the user name and password from the address.";
+    return "請移除網址中的使用者名稱與密碼。";
   }
   return null;
 }
@@ -133,7 +133,7 @@ export function socialLinkIssues(input: SocialLinkDraft): ValidationIssue[] {
     });
 
   if (!isPlatform(input.platform)) {
-    error("platform", "invalid_value", "Choose a platform.");
+    error("platform", "invalid_value", "請選擇平台。");
   }
   for (const locale of ["zh", "en"] as const) {
     const value = (input.label?.[locale] ?? "").trim();
@@ -141,24 +141,24 @@ export function socialLinkIssues(input: SocialLinkDraft): ValidationIssue[] {
       error(
         "label",
         "required_locale",
-        `Label is required in ${locale.toUpperCase()}.`,
+        `${LOCALE_NAME[locale]}名稱為必填。`,
         locale,
       );
     } else if (value.length > 80) {
-      error("label", "too_long", "Keep the label under 80 characters.", locale);
+      error("label", "too_long", "名稱請在 80 個字元以內。", locale);
     }
   }
   const problem = urlProblem(input.platform, input.url.trim());
   if (problem) error("url", "invalid_url", problem);
   else if (input.url.trim().length > 2048) {
-    error("url", "too_long", "This address is too long.");
+    error("url", "too_long", "網址太長。");
   }
   if ((input.username ?? "").trim().length > 100) {
-    error("username", "too_long", "Keep the username under 100 characters.");
+    error("username", "too_long", "使用者名稱請在 100 個字元以內。");
   }
   const icon = (input.icon ?? "").trim();
   if (icon && !isPlatform(icon)) {
-    error("icon", "invalid_value", "Choose an icon from the list.");
+    error("icon", "invalid_value", "請從清單中選擇圖示。");
   }
   return issues;
 }
@@ -215,7 +215,7 @@ export async function saveSocialLink(
           field: "url",
           code: "invalid_url",
           severity: "error",
-          message: "This link cannot be saved.",
+          message: "這個連結無法儲存。",
         },
       ],
     });
@@ -416,7 +416,7 @@ export async function handleSocialAction({
         const enabled = formData.getAll("enabled:bool").at(-1);
         if (typeof enabled !== "string") {
           return actionError("invalid_request", {
-            message: "Say whether the link should be shown.",
+            message: "請指定這個連結是否顯示。",
           });
         }
         const link = await setSocialLinkEnabled(
@@ -436,13 +436,13 @@ export async function handleSocialAction({
         const ids = readIdList(formData);
         if (!ids) {
           return actionError("invalid_request", {
-            message: "The new order could not be read. Reload and try again.",
+            message: "無法讀取新的順序。請重新載入後再試一次。",
           });
         }
         if (!(await reorderSocialLinks(db, ids))) {
           return actionError("stale_revision", {
             status: 409,
-            message: "The order changed elsewhere. Reload and try again.",
+            message: "順序已在其他地方被修改。請重新載入後再試一次。",
           });
         }
         return actionOk({ intent });

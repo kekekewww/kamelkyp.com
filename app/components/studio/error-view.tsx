@@ -11,19 +11,19 @@ export function studioErrorCopy(status: number): {
 } {
   if (status === 403) {
     return {
-      title: "Sign in to open the Studio",
-      body: "The Studio is protected by Cloudflare Access. Sign in with the owner account, then reload this page.",
+      title: "登入後才能開啟 Studio",
+      body: "Studio 受 Cloudflare Access 保護。請以站主帳號登入，再重新整理此頁。",
     };
   }
   if (status === 404) {
     return {
-      title: "This Studio page does not exist",
-      body: "Check the address, or go back to the Studio home.",
+      title: "找不到這個 Studio 頁面",
+      body: "請檢查網址，或回到 Studio 總覽。",
     };
   }
   return {
-    title: "Something went wrong",
-    body: "Reload the page to try again. Unsaved edits are kept in this tab.",
+    title: "發生錯誤",
+    body: "請重新整理頁面再試一次。這個分頁中未儲存的編輯會保留。",
   };
 }
 
@@ -48,11 +48,11 @@ export function StudioErrorView({
           <p className="studio-stub__body">{body}</p>
           {status === 403 ? (
             <a className="studio-link" href={signInHref}>
-              Sign in again
+              重新登入
             </a>
           ) : (
             <Link className="studio-link" to="/studio">
-              Back to Studio home
+              回到 Studio 總覽
             </Link>
           )}
         </section>

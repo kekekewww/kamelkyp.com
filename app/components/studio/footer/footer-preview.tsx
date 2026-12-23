@@ -3,6 +3,7 @@
  * `composeFooterGroups` the public layout uses (wp3 spec §4.5).
  */
 import { useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import { composeFooterGroups } from "../../../lib/cms/public/footer";
 import type {
   FooterScreenSources,
@@ -30,9 +31,9 @@ export function FooterPreview({
     >
       <div className="p3-footer-preview__head">
         <h2 className="studio-section-label" id="studio-footer-preview">
-          Public footer
+          公開頁尾
         </h2>
-        <fieldset className="studio-segmented" aria-label="Preview language">
+        <fieldset className="studio-segmented" aria-label="預覽語言">
           {(["zh", "en"] as const).map((value) => (
             <button
               key={value}
@@ -41,13 +42,13 @@ export function FooterPreview({
               aria-pressed={locale === value}
               onClick={() => setLocale(value)}
             >
-              {value.toUpperCase()}
+              {LOCALE_NAME[value]}
             </button>
           ))}
         </fieldset>
       </div>
       {composed.length === 0 ? (
-        <p className="studio-hint">No footer group is shown.</p>
+        <p className="studio-hint">沒有顯示中的頁尾群組。</p>
       ) : (
         <div className="studio-footer__preview-groups" lang={lang}>
           {composed.map((group) => (
@@ -68,7 +69,7 @@ export function FooterPreview({
         </div>
       )}
       <p className="studio-hint">
-        Shows the saved footer; unsaved edits appear after you save.
+        這裡顯示已儲存的頁尾；尚未儲存的變更會在儲存後出現。
       </p>
     </aside>
   );

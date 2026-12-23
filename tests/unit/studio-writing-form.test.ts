@@ -98,9 +98,9 @@ describe("where a writing entry goes", () => {
   });
 
   it("names platforms, including a custom one", () => {
-    expect(platformDisplay("internal", null)).toBe("Internal");
+    expect(platformDisplay("internal", null)).toBe("本站");
     expect(platformDisplay("devpost", null)).toBe("Devpost");
     expect(platformDisplay("other", "Substack")).toBe("Substack");
-    expect(platformDisplay("other", "")).toBe("Other");
+    expect(platformDisplay("other", "")).toBe("其他");
   });
 });

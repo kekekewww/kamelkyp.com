@@ -49,7 +49,7 @@ function indexData(): TermsIndexData {
       id: "common",
       kind: "common",
       serviceId: null,
-      label: "General terms",
+      label: "通用委託條款",
       publicPath: "/terms",
       locales: {
         zh: {
@@ -76,7 +76,7 @@ function indexData(): TermsIndexData {
       id: "privacy",
       kind: "privacy",
       serviceId: null,
-      label: "Privacy notice",
+      label: "隱私說明",
       publicPath: "/privacy",
       locales: {
         zh: EMPTY,
@@ -123,21 +123,23 @@ function indexData(): TermsIndexData {
 describe("TermsIndex", () => {
   it("shows the document x locale matrix with live, draft and not-published words", () => {
     const html = render(<TermsIndex data={indexData()} />);
-    expect(html).toContain("<title>Terms — KAMEL STUDIO</title>");
-    expect(html).toContain(
-      "Published versions never change: editing creates a draft",
-    );
-    expect(html).toContain("v1 · live since 2026-10-13 18:02");
-    expect(html).toContain("Draft · edited 2026-10-13 14:02");
-    expect(html).toContain("Not published");
-    expect(html).toContain("Not yet effective (2027-01-01 08:00)");
+    expect(html).toContain("<title>條款 — KAMEL STUDIO</title>");
+    expect(html).toContain("已發布的版本不會再變更：編輯會建立草稿");
+    expect(html).toContain("v1 · 2026/10/13 下午 6:02 起生效");
+    expect(html).toContain("草稿 · 編輯於 2026/10/13 下午 2:02");
+    expect(html).toContain("尚未發布");
+    expect(html).toContain("尚未生效（2027/01/01 上午 8:00）");
     expect(html).toContain('href="/studio/services/terms/common/zh"');
     expect(html).toContain('href="/studio/services/terms/privacy/en"');
-    expect(html).toContain("Commission form availability");
     expect(html).toContain(
-      "terms missing: Privacy notice (ZH), Service terms (ZH)",
+      'aria-label="通用委託條款（中文）：v1 · 2026/10/13 下午 6:02 起生效，草稿 · 編輯於 2026/10/13 下午 2:02"',
     );
-    expect(html).not.toContain("USD unavailable");
+    expect(html).toContain("法律文件");
+    expect(html).toContain('<th scope="col">文件</th>');
+    expect(html).toContain("委託表單開放狀態");
+    expect(html).toContain('<th scope="row">完整歌曲混音</th>');
+    expect(html).toContain("缺少條款：隱私說明（中文）、服務條款（中文）");
+    expect(html).not.toContain("USD 價格無法使用");
   });
 
   it("states a stale FX rate on open English cells, as Pricing does", () => {
@@ -152,7 +154,7 @@ describe("TermsIndex", () => {
     data.fx = { ...data.fx, state: "stale" };
     const html = render(<TermsIndex data={data} />);
     expect(html).toMatch(
-      /Open<\/span><span[^>]*> · USD unavailable \(FX stale\): English commissions cannot be submitted/,
+      /開放中<\/span><span[^>]*> · USD 價格無法使用（匯率已過期）：無法送出英文委託/,
     );
   });
 });
@@ -176,7 +178,7 @@ function editorData(
       id: "common",
       kind: "common",
       serviceId: null,
-      label: "General terms",
+      label: "通用委託條款",
       publicPath: "/terms",
     },
     locale,
@@ -198,7 +200,7 @@ function editorData(
 describe("TermEditor", () => {
   it("renders the ZH editor with language-tagged clause inputs and the legal gate", () => {
     const html = render(<TermEditor data={editorData("zh")} />);
-    expect(html).toContain("<title>General terms · ZH — KAMEL STUDIO</title>");
+    expect(html).toContain("<title>通用委託條款 · 中文 — KAMEL STUDIO</title>");
     expect(html).toMatch(/name="clauses\.0\.key"/);
     expect(html).toMatch(
       /lang="zh-Hant"[^>]*name="clauses\.0\.title"|name="clauses\.0\.title"[^>]*lang="zh-Hant"/,
@@ -212,25 +214,29 @@ describe("TermEditor", () => {
     expect(html).not.toMatch(
       /<input[^>]*name="legalReviewConfirmed"[^>]*checked/,
     );
-    expect(html).toContain(
-      "A qualified legal professional has reviewed this version.",
-    );
-    expect(html).toContain(
-      "This confirmation does not replace professional legal advice.",
-    );
-    expect(html).toContain("Publish ZH version");
-    expect(html).toContain("Preview changes");
+    expect(html).toContain("已由合格的法律專業人士審閱此版本。");
+    expect(html).toContain("這項確認不能取代專業的法律意見。");
+    expect(html).toContain("發布中文版");
+    expect(html).toContain("預覽變更");
     expect(html).toMatch(/name="locale"[^>]*value="zh"/);
-    expect(html).toContain("LIVE v1");
-    expect(html).toContain("Switch to EN");
+    expect(html).toContain("已上線 v1");
+    expect(html).toContain("切換到英文版");
     expect(html).toContain('href="/studio/services/terms/common/en"');
+    expect(html).toContain("將第 1 條上移");
+    expect(html).not.toMatch(/第 \d+ 條條文/);
+    expect(html).toContain("新增條文");
     // Expected outline with topics.
-    expect(html).toContain("payment_methods");
-    expect(html).toContain("Payment methods");
+    expect(html).toContain("應有的條文");
+    expect(html).toContain("<code>payment_methods</code> 付款方式");
+    expect(html).toMatch(/<code>deposit<\/code> 訂金與開工<span[^>]*>已有</);
+    expect(html).toMatch(/<code>final_payment<\/code> 尾款<span[^>]*>缺少</);
     // History with the LIVE marker.
-    expect(html).toContain("History");
-    expect(html).toMatch(/v1[\s\S]*LIVE/);
-    expect(html).toContain("Use as starting point");
+    expect(html).toContain("歷史紀錄");
+    expect(html).toMatch(/v1[\s\S]*已上線/);
+    expect(html).toMatch(/發布於 [^<]+ · 共 1 條</);
+    expect(html).toMatch(
+      /aria-label="以此版本為起點（v1）"[^>]*>以此版本為起點<\/button>/,
+    );
   });
 
   it("names the blocking issues on the Publish button", () => {
@@ -242,17 +248,15 @@ describe("TermEditor", () => {
               field: "clauses",
               code: "unchanged",
               severity: "error",
-              message: "Nothing to publish: this matches the live version.",
+              message: "沒有可發布的內容：這與已上線的版本相同。",
             },
           ],
         })}
       />,
     );
-    expect(html).toContain("Publish · 1 issue");
-    expect(html).not.toContain("Publish ZH version");
-    expect(html).toContain(
-      "Nothing to publish: this matches the live version.",
-    );
+    expect(html).toContain("發布 · 1 個問題");
+    expect(html).not.toContain("發布中文版");
+    expect(html).toContain("沒有可發布的內容：這與已上線的版本相同。");
   });
 
   it("tags EN clause inputs, offers start-over options without fixture text, and shows a draft", () => {
@@ -276,18 +280,20 @@ describe("TermEditor", () => {
     expect(html).toMatch(
       /name="clauses\.0\.title"[^>]*lang="en"|lang="en"[^>]*name="clauses\.0\.title"/,
     );
-    expect(html).toContain("NOT PUBLISHED");
-    expect(html).toContain("DRAFT");
+    expect(html).toMatch(/studio-term-status">尚未發布</);
+    expect(html).toMatch(/studio-flag--changes">草稿</);
     expect(html).toMatch(/name="expectedRevision"[^>]*value="3"/);
-    expect(html).toContain("0 changed · 1 new · 0 removed");
-    expect(html).toContain("Publish EN version");
+    expect(html).toContain("修改 0 條 · 新增 1 條 · 移除 0 條");
+    expect(html).toContain("尚未發布。發布後會建立 v1。");
+    expect(html).toContain("發布英文版");
     expect(html).toMatch(/name="locale"[^>]*value="en"/);
-    expect(html).toContain("Start blank");
-    expect(html).toContain("Copy clause keys from ZH");
-    expect(html).toContain("Start from the expected outline");
-    expect(html).toContain("Discard draft");
-    // The e2e fixture text is never offered as a starting point.
+    expect(html).toContain("從空白開始");
+    expect(html).toContain("從中文版複製條文代號（標題與內文留空）");
+    expect(html).toContain("從應有的條文大綱開始（只有代號）");
+    expect(html).toContain("捨棄草稿");
+    // The e2e fixture text is never offered as a starting point (the outline
+    // topics are Studio labels, never clause values).
     expect(html).not.toContain("接受銀行匯款或 PayPal");
-    expect(html).not.toContain("付款方式");
+    expect(html).not.toContain('value="付款方式"');
   });
 });

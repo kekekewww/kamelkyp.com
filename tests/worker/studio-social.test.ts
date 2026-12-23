@@ -66,20 +66,36 @@ describe("social link URL rules", () => {
   });
 
   it.each([
-    ["instagram", "http://instagram.com/kamel", "url"],
-    ["instagram", "javascript:alert(1)", "url"],
-    ["github", "mailto:hello@example.com", "url"],
-    ["email", "https://example.com/contact", "url"],
-    ["email", "not an address", "url"],
-    ["other", "https://user:secret@example.com", "url"],
-  ] as const)("refuses %s with %s", (platform, url, field) => {
+    ["instagram", "http://instagram.com/kamel", "請使用 https:// 開頭的網址。"],
+    ["instagram", "javascript:alert(1)", "請使用 https:// 開頭的網址。"],
+    ["instagram", "", "請輸入 https:// 開頭的網址。"],
+    ["instagram", "https://", "請使用完整的 https:// 網址。"],
+    [
+      "github",
+      "mailto:hello@example.com",
+      "mailto: 連結請選擇「電子郵件」平台。",
+    ],
+    [
+      "email",
+      "https://example.com/contact",
+      "請使用電子郵件地址或 mailto: 連結。",
+    ],
+    ["email", "not an address", "請使用電子郵件地址或 mailto: 連結。"],
+    ["email", "", "請輸入電子郵件地址。"],
+    [
+      "other",
+      "https://user:secret@example.com",
+      "請移除網址中的使用者名稱與密碼。",
+    ],
+  ] as const)("refuses %s with %s", (platform, url, message) => {
     const issues = socialLinkIssues({
       platform,
       label: label("連結", "Link"),
       url: normalizeSocialUrl(platform, url),
     });
-    expect(issues.map((issue) => issue.field)).toContain(field);
-    expect(issues.every((issue) => issue.severity === "error")).toBe(true);
+    expect(issues).toEqual([
+      { field: "url", code: "invalid_url", severity: "error", message },
+    ]);
   });
 
   it("requires the label in both locales and a known icon", () => {
@@ -91,11 +107,34 @@ describe("social link URL rules", () => {
     });
     expect(issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ field: "label", locale: "zh" }),
-        expect.objectContaining({ field: "icon" }),
+        expect.objectContaining({
+          field: "label",
+          locale: "zh",
+          message: "中文名稱為必填。",
+        }),
+        expect.objectContaining({
+          field: "icon",
+          message: "請從清單中選擇圖示。",
+        }),
       ]),
     );
     expect(issues.some((issue) => issue.locale === "en")).toBe(false);
+  });
+
+  it("names the length and platform limits in Chinese", () => {
+    const issues = socialLinkIssues({
+      platform: "myspace",
+      label: label("x".repeat(81), ""),
+      url: `https://example.com/${"a".repeat(2049)}`,
+      username: "u".repeat(101),
+    });
+    expect(issues.map((issue) => issue.message)).toEqual([
+      "請選擇平台。",
+      "名稱請在 80 個字元以內。",
+      "英文名稱為必填。",
+      "網址太長。",
+      "使用者名稱請在 100 個字元以內。",
+    ]);
   });
 });
 
@@ -378,7 +417,7 @@ describe("social links action", () => {
     expect(result.body).toMatchObject({
       ok: false,
       code: "stale_revision",
-      message: "The order changed elsewhere. Reload and try again.",
+      message: "順序已在其他地方被修改。請重新載入後再試一次。",
     });
     expect(await listSocialLinks(env.DB)).toEqual(stored);
   });
@@ -416,17 +455,21 @@ describe("social links action", () => {
     expect(result.body).toMatchObject({
       ok: false,
       code: "stale_revision",
-      message: "The order changed elsewhere. Reload and try again.",
+      message: "順序已在其他地方被修改。請重新載入後再試一次。",
     });
     expect(await listSocialLinks(env.DB)).toEqual(stored);
   });
 
   it("refuses malformed reorder lists and unknown intents", async () => {
-    expect((await act({ intent: "reorder", ids: "not json" })).status).toBe(
-      422,
+    const malformed = await act({ intent: "reorder", ids: "not json" });
+    expect(malformed.status).toBe(422);
+    expect(malformed.body.message).toBe(
+      "無法讀取新的順序。請重新載入後再試一次。",
     );
     expect((await act({ intent: "explode" })).status).toBe(422);
-    expect((await act({ intent: "toggle", id: "missing" })).status).toBe(422);
+    const unsaid = await act({ intent: "toggle", id: "missing" });
+    expect(unsaid.status).toBe(422);
+    expect(unsaid.body.message).toBe("請指定這個連結是否顯示。");
     expect(
       (await act({ intent: "toggle", id: "missing", "enabled:bool": "true" }))
         .status,

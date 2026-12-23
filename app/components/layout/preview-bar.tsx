@@ -1,10 +1,12 @@
+import { LOCALE_NAME } from "../../lib/cms/localized";
 import type { Locale } from "../../lib/i18n/locale";
 
 /**
  * Fixed bar on every Studio preview page (admin-architecture §2.4): says the
  * page is not published, switches the previewed locale (the query string is
- * kept) and closes back to the Studio. Studio chrome, so English. In-page
- * links lead to the live public site; the bar says so.
+ * kept) and closes back to the Studio. Studio chrome, so Chinese (zh-Hant)
+ * whatever locale is previewed. In-page links lead to the live public site;
+ * the bar says so.
  */
 export function PreviewBar({
   locale,
@@ -20,9 +22,9 @@ export function PreviewBar({
     return `?${params.toString()}`;
   };
   return (
-    <aside className="preview-bar" aria-label="Preview" lang="en">
-      <p className="preview-bar__status">Preview · not published</p>
-      <nav className="preview-bar__locales" aria-label="Preview language">
+    <aside className="preview-bar" aria-label="預覽" lang="zh-Hant">
+      <p className="preview-bar__status">預覽 · 尚未發布</p>
+      <nav className="preview-bar__locales" aria-label="預覽語言">
         {(["zh", "en"] as const).map((value) => (
           <a
             key={value}
@@ -30,15 +32,13 @@ export function PreviewBar({
             href={hrefFor(value)}
             aria-current={value === locale ? "page" : undefined}
           >
-            {value.toUpperCase()}
+            {LOCALE_NAME[value]}
           </a>
         ))}
       </nav>
-      <p className="preview-bar__note">
-        Links on this page open the live site.
-      </p>
+      <p className="preview-bar__note">此頁的連結會開啟正式網站。</p>
       <a className="preview-bar__close" href="/studio">
-        Close preview
+        關閉預覽
       </a>
     </aside>
   );

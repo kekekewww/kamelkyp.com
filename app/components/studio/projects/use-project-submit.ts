@@ -29,7 +29,7 @@ export function useProjectSubmit(
       onResult(
         data ?? {
           ok: false,
-          message: "The Studio did not answer. Check the connection and retry.",
+          message: "Studio 沒有回應。請檢查網路連線後再試一次。",
         },
         fields,
       );

@@ -255,8 +255,10 @@ describe("recognition list", () => {
     expect(copy.status).toBe(200);
     expect(typeof copy.body.copyId).toBe("string");
 
-    expect((await listAct({ intent: "reorder", ids: "[1,2" })).status).toBe(
-      422,
+    const unreadable = await listAct({ intent: "reorder", ids: "[1,2" });
+    expect(unreadable.status).toBe(422);
+    expect(unreadable.body.message).toBe(
+      "無法讀取新的順序。請重新載入後再試一次。",
     );
     expect((await listAct({ intent: "nope" })).status).toBe(422);
   });
@@ -379,6 +381,16 @@ describe("recognition editor", () => {
 
     const missing = await editorAct(id, { intent: "save" });
     expect(missing.status).toBe(422);
+    expect(missing.body.issues).toEqual([
+      expect.objectContaining({
+        field: "expectedRevision",
+        message: "請重新載入頁面，再儲存一次。",
+      }),
+    ]);
+
+    const revert = await editorAct(id, { intent: "revert" });
+    expect(revert.status).toBe(422);
+    expect(revert.body.message).toBe("請重新載入頁面，再還原一次。");
   });
 
   it("saves edits before archiving, then restores and deletes with DELETE", async () => {
@@ -462,6 +474,7 @@ describe("recognition editor", () => {
       "label.en": "x",
     });
     expect(refused.status).toBe(422);
+    expect(refused.body.message).toBe("這個清單無法在這裡新增項目。");
   });
 
   it("loads the editor with terms, projects, asset summaries and issues", async () => {

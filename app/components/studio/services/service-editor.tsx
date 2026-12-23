@@ -87,14 +87,14 @@ function localizedErrors(
 }
 
 function title(name: LocalizedText): string {
-  return name.zh.trim() || name.en.trim() || "Untitled service";
+  return name.zh.trim() || name.en.trim() || "未命名服務";
 }
 
 const STATE_WORD = {
-  saved: "Saved",
-  unsaved: "Unsaved changes",
-  saving: "Saving…",
-  error: "Error",
+  saved: "已儲存",
+  unsaved: "尚未儲存的變更",
+  saving: "儲存中…",
+  error: "儲存失敗",
 } as const;
 
 /**
@@ -124,9 +124,9 @@ function FormFooter({
         variant={canPublish ? "secondary" : "primary"}
         compact
         pending={pendingIntent === "save"}
-        pendingLabel="Saving…"
+        pendingLabel="儲存中…"
       >
-        Save
+        儲存
       </IntentButton>
       {canPublish ? (
         <IntentButton
@@ -135,9 +135,9 @@ function FormFooter({
           compact
           disabled={todo}
           pending={pendingIntent === "publish"}
-          pendingLabel="Publishing…"
+          pendingLabel="發布中…"
         >
-          {published ? "Publish changes" : "Publish"}
+          {published ? "發布變更" : "發布"}
         </IntentButton>
       ) : null}
     </div>
@@ -200,12 +200,12 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
   const previewPath = `/studio/preview/services/${meta.id}`;
 
   const sections = [
-    { id: "basic", label: "Basic", issues: issueCount(issues, "basic") },
-    { id: "pricing", label: "Pricing", issues: issueCount(issues, "pricing") },
-    { id: "details", label: "Details", issues: issueCount(issues, "details") },
+    { id: "basic", label: "基本資料", issues: issueCount(issues, "basic") },
+    { id: "pricing", label: "價格", issues: issueCount(issues, "pricing") },
+    { id: "details", label: "詳細資料", issues: issueCount(issues, "details") },
     {
       id: "publication",
-      label: "Publication",
+      label: "發布",
       issues: issueCount(issues, "publication"),
     },
   ];
@@ -217,7 +217,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
   return (
     <StudioPage
       title={title(content.name)}
-      breadcrumb={<Link to="/studio/services">Services</Link>}
+      breadcrumb={<Link to="/studio/services">服務</Link>}
       status={
         <>
           <StatusBadge status={meta.status} />
@@ -232,7 +232,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             target="_blank"
             rel="noopener"
           >
-            Preview
+            預覽
           </a>
           <IntentButton
             intent="save"
@@ -240,9 +240,9 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             variant={canPublish ? "secondary" : "primary"}
             compact
             pending={pendingIntent === "save"}
-            pendingLabel="Saving…"
+            pendingLabel="儲存中…"
           >
-            Save
+            儲存
           </IntentButton>
           {canPublish ? (
             <IntentButton
@@ -252,9 +252,9 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
               compact
               disabled={meta.todoContent}
               pending={pendingIntent === "publish"}
-              pendingLabel="Publishing…"
+              pendingLabel="發布中…"
             >
-              {meta.status === "published" ? "Publish changes" : "Publish"}
+              {meta.status === "published" ? "發布變更" : "發布"}
             </IntentButton>
           ) : null}
         </>
@@ -275,7 +275,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
         preview={
           <PreviewPane
             src={previewPath}
-            title={`Preview of ${title(content.name)}`}
+            title={title(content.name)}
             reloadKey={meta.revision}
           />
         }
@@ -288,7 +288,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
           onInput={editor.onInput}
           onChange={editor.onInput}
           className="studio-service-form"
-          aria-label="Service"
+          aria-label="服務"
         >
           <input
             type="hidden"
@@ -297,13 +297,13 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
           />
           <EditorSection
             id="basic"
-            label="Basic"
+            label="基本資料"
             defaultOpen
             storageKey={storageKey}
           >
             <LocalizedTextField
               name="name"
-              label="Name"
+              label="名稱"
               required
               sameInBoth
               maxLength={200}
@@ -323,17 +323,17 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <TermSelect
               name="groupTermId"
-              label="Group"
+              label="群組"
               terms={groups}
               defaultValue={content.groupTermId}
               required
-              placeholder="Choose a group"
-              hint="Groups are managed in Settings → Taxonomies."
+              placeholder="選擇群組"
+              hint="群組在「設定 → 分類與標籤」管理。"
               error={errorFor(errors, "groupTermId")}
             />
             <LocalizedTextArea
               name="shortDescription"
-              label="Short description"
+              label="簡短說明"
               rows={2}
               maxLength={280}
               defaultValue={content.shortDescription}
@@ -341,11 +341,11 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <LocalizedTextArea
               name="description"
-              label="Description"
+              label="說明"
               required
               rows={6}
               maxLength={4000}
-              hint="Blank lines start new paragraphs; lines starting with “- ” become a list."
+              hint="空一行開始新段落；以「- 」開頭的行會成為清單。"
               defaultValue={content.description}
               errors={localizedErrors(errors, "description")}
             />
@@ -353,7 +353,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
 
           <EditorSection
             id="pricing"
-            label="Pricing"
+            label="價格"
             defaultOpen
             storageKey={storageKey}
           >
@@ -372,33 +372,33 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
           </EditorSection>
 
-          <EditorSection id="details" label="Details" storageKey={storageKey}>
+          <EditorSection id="details" label="詳細資料" storageKey={storageKey}>
             <div className="studio-service-form__pair">
               <LocalizedTextField
                 name="turnaround"
-                label="Turnaround"
+                label="交件時間"
                 maxLength={200}
                 defaultValue={content.turnaround}
               />
               <LocalizedTextField
                 name="revisions"
-                label="Revisions"
+                label="修改次數"
                 maxLength={200}
                 defaultValue={content.revisions}
               />
             </div>
             <ListEditor
               name="deliverables"
-              label="Deliverables"
+              label="交付內容"
               items={content.deliverables}
               create={() => ({ zh: "", en: "" })}
-              addLabel="Add deliverable"
+              addLabel="新增交付內容"
               max={30}
-              itemLabel={(index) => `deliverable ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 項交付內容`}
               renderItem={(item, index) => (
                 <LocalizedTextField
                   name={`deliverables.${index}`}
-                  label={`Deliverable ${index + 1}`}
+                  label={`第 ${index + 1} 項交付內容`}
                   maxLength={300}
                   defaultValue={item}
                 />
@@ -406,16 +406,16 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <ListEditor
               name="requirements"
-              label="What you need from the client"
+              label="需要準備"
               items={content.requirements}
               create={() => ({ zh: "", en: "" })}
-              addLabel="Add requirement"
+              addLabel="新增資料"
               max={30}
-              itemLabel={(index) => `requirement ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 項資料`}
               renderItem={(item, index) => (
                 <LocalizedTextField
                   name={`requirements.${index}`}
-                  label={`Requirement ${index + 1}`}
+                  label={`第 ${index + 1} 項資料`}
                   maxLength={300}
                   defaultValue={item}
                 />
@@ -423,26 +423,26 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <ListEditor
               name="process"
-              label="Process"
+              label="流程"
               items={content.process}
               create={() => ({
                 title: { zh: "", en: "" },
                 body: { zh: "", en: "" },
               })}
-              addLabel="Add step"
+              addLabel="新增步驟"
               max={12}
-              itemLabel={(index) => `step ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 個步驟`}
               renderItem={(item, index) => (
                 <>
                   <LocalizedTextField
                     name={`process.${index}.title`}
-                    label={`Step ${index + 1}`}
+                    label={`第 ${index + 1} 個步驟`}
                     maxLength={200}
                     defaultValue={item.title}
                   />
                   <LocalizedTextArea
                     name={`process.${index}.body`}
-                    label="What happens"
+                    label="步驟說明"
                     rows={2}
                     maxLength={1000}
                     defaultValue={item.body}
@@ -452,20 +452,20 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <ListEditor
               name="faq"
-              label="FAQ"
+              label="常見問題"
               items={content.faq}
               create={() => ({
                 question: { zh: "", en: "" },
                 answer: { zh: "", en: "" },
               })}
-              addLabel="Add question"
+              addLabel="新增問題"
               max={30}
-              itemLabel={(index) => `question ${index + 1}`}
+              itemLabel={(index) => `第 ${index + 1} 個問題`}
               renderItem={(item, index) => (
                 <>
                   <LocalizedTextField
                     name={`faq.${index}.question`}
-                    label={`Question ${index + 1}`}
+                    label={`第 ${index + 1} 個問題`}
                     required
                     maxLength={300}
                     defaultValue={item.question}
@@ -473,7 +473,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
                   />
                   <LocalizedTextArea
                     name={`faq.${index}.answer`}
-                    label="Answer"
+                    label="回答"
                     required
                     rows={3}
                     maxLength={2000}
@@ -485,8 +485,8 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
             />
             <LocalizedTextField
               name="inquirySubject"
-              label="Inquiry email subject"
-              hint="Used for the email link on custom quote and contact services."
+              label="洽詢信件主旨"
+              hint="用於「客製報價」與「聯絡洽詢」服務的電子郵件連結。"
               maxLength={200}
               defaultValue={content.inquirySubject}
             />
@@ -494,7 +494,7 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
 
           <EditorSection
             id="publication"
-            label="Publication"
+            label="發布"
             defaultOpen
             storageKey={storageKey}
           >
@@ -512,17 +512,15 @@ export function ServiceEditor({ data }: { data: ServiceEditorData }) {
               <div className="studio-service-form__highlight">
                 <p className="studio-hint">
                   {meta.featured
-                    ? "Highlighted in the homepage services section (once published)."
-                    : "Not highlighted on the homepage."}
+                    ? "已列為主頁服務區的重點（發布後顯示）。"
+                    : "未列入主頁重點。"}
                 </p>
                 <IntentButton
                   intent={meta.featured ? "unfeature" : "feature"}
                   variant="ghost"
                   compact
                 >
-                  {meta.featured
-                    ? "Remove homepage highlight"
-                    : "Highlight on homepage"}
+                  {meta.featured ? "取消主頁重點" : "列為主頁重點"}
                 </IntentButton>
               </div>
             ) : null}

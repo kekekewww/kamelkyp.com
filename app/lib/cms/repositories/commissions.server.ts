@@ -261,43 +261,37 @@ const ERRORS = new Map<string, { status: number; message: string }>([
     "case_not_found",
     {
       status: 404,
-      message: "This case no longer exists. The list has been refreshed.",
+      message: "這個案件已不存在。列表已重新整理。",
     },
   ],
   [
     "student_review_conflict",
     {
       status: 409,
-      message:
-        "This student price was already decided. The list is up to date now.",
+      message: "這筆學生價已經決定過了。列表已更新為最新狀態。",
     },
   ],
   [
     "cleanup_checklist_incomplete",
-    { status: 422, message: "Confirm all three deletions first." },
+    { status: 422, message: "請先確認三項資料都已刪除。" },
   ],
-  [
-    "cleanup_not_due",
-    { status: 409, message: "Cleanup is not due for this case." },
-  ],
+  ["cleanup_not_due", { status: 409, message: "這個案件還不需要清理。" }],
   [
     "student_review_pending",
-    { status: 409, message: "Decide the student price before the cleanup." },
+    { status: 409, message: "請先決定學生價，再進行清理。" },
   ],
   [
     "cleanup_gateway_failed",
     {
       status: 503,
-      message:
-        "Nothing was deleted: the Apps Script ledger did not confirm. Try again in a moment.",
+      message: "沒有刪除任何資料：Apps Script 紀錄表沒有確認。請稍後再試一次。",
     },
   ],
   [
     "cleanup_failed",
     {
       status: 503,
-      message:
-        "The cleanup did not finish and nothing was marked as done. Try again in a moment.",
+      message: "清理沒有完成，也沒有標記為已完成。請稍後再試一次。",
     },
   ],
   [
@@ -305,7 +299,7 @@ const ERRORS = new Map<string, { status: number; message: string }>([
     {
       status: 500,
       message:
-        "Temporary records were removed, but the case record is missing. Check the database before anything else.",
+        "暫存紀錄已移除，但找不到案件紀錄。請先檢查資料庫，再做其他操作。",
     },
   ],
   // Not in the wp1 §4.4 table: the outcome of a cleanup whose state could
@@ -315,7 +309,7 @@ const ERRORS = new Map<string, { status: number; message: string }>([
     {
       status: 503,
       message:
-        "The Studio could not check whether the cleanup finished. Reload the page: if the case is still in Cleanup due, confirm it again.",
+        "Studio 無法確認清理是否完成。請重新載入頁面：如果案件仍在「待清理」中，請再確認一次。",
     },
   ],
 ]);
@@ -345,13 +339,11 @@ function commissionErrorResult(error: unknown) {
 // ---- Input --------------------------------------------------------------------------
 
 const FIELD_MESSAGES: Record<string, string> = {
-  caseId: "The case ID is missing or not valid.",
-  status: "Choose one of the eight case statuses.",
-  googleRecordsDeleted:
-    "Confirm that the Google Form response and its Sheet row are deleted.",
-  gmailDeleted: "Confirm that the Gmail notification is deleted.",
-  otherSensitiveCopiesDeleted:
-    "Confirm that other copies with personal data are deleted.",
+  caseId: "案件編號缺少或無效。",
+  status: "請從八種案件狀態中選擇一種。",
+  googleRecordsDeleted: "請確認已刪除 Google Form 回覆與對應的 Sheet 資料列。",
+  gmailDeleted: "請確認已刪除 Gmail 通知信。",
+  otherSensitiveCopiesDeleted: "請確認已刪除其他含個人資料的副本。",
 };
 
 /** The named form fields; an empty value counts as missing. */
@@ -382,7 +374,7 @@ function toIssues(
       field,
       code: missing ? "required" : "invalid_value",
       severity: "error",
-      message: FIELD_MESSAGES[field] ?? "This value is not valid.",
+      message: FIELD_MESSAGES[field] ?? "這個值無效。",
     });
   }
   return issues;
@@ -391,7 +383,7 @@ function toIssues(
 function invalidRequest(issues: ValidationIssue[]) {
   return actionError("invalid_request", {
     status: 422,
-    message: "This request could not be read. Reload the page and try again.",
+    message: "無法讀取這個請求。請重新載入頁面後再試一次。",
     issues,
   });
 }

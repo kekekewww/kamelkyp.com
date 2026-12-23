@@ -120,11 +120,11 @@ describe("public meta", () => {
 
   it("marks every preview page noindex,nofollow with a Studio title", () => {
     expect(previewMeta("Signal Garden")).toEqual([
-      { title: "Preview: Signal Garden — KAMEL STUDIO" },
+      { title: "預覽：Signal Garden — KAMEL STUDIO" },
       { name: "robots", content: "noindex,nofollow" },
     ]);
     expect(previewMeta("")[0]).toEqual({
-      title: "Preview: Untitled — KAMEL STUDIO",
+      title: "預覽：未命名 — KAMEL STUDIO",
     });
   });
 

@@ -56,6 +56,13 @@ describe("content counts", () => {
       "writing",
       "service",
     ]);
+    expect(home.counts.map((row) => row.label)).toEqual([
+      "作品",
+      "音樂",
+      "獲獎與肯定",
+      "文章",
+      "服務",
+    ]);
     const projects = home.counts[0];
     expect(projects?.todo).toBeGreaterThanOrEqual(6);
     expect(projects?.draft).toBeGreaterThanOrEqual(projects?.todo ?? 0);
@@ -83,10 +90,21 @@ describe("recent changes", () => {
     expect(home.recent.length).toBeLessThanOrEqual(15);
     expect(home.recent[0]).toMatchObject({
       kind: "settings",
-      label: "Brand settings",
+      label: "品牌設定",
       href: "/studio/settings/brand",
       updatedAt: now.toISOString(),
     });
+  });
+
+  it("names an untitled entry 未命名", async () => {
+    const id = await insertProject(env.DB);
+    await env.DB.prepare(
+      "UPDATE projects SET title_i18n = ?, updated_at = ? WHERE id = ?",
+    )
+      .bind(JSON.stringify({ zh: "", en: "" }), now.toISOString(), id)
+      .run();
+    const home = await getStudioHome(env.DB, now);
+    expect(home.recent.find((item) => item.id === id)?.label).toBe("未命名");
   });
 });
 
@@ -103,7 +121,34 @@ describe("needs attention", () => {
       ]),
     );
     const contact = home.attention.find((item) => item.key === "contact-email");
-    expect(contact?.href).toBe("/studio/settings/brand#contact");
+    expect(contact).toMatchObject({
+      href: "/studio/settings/brand#contact",
+      title: "確認公開的聯絡信箱",
+      detail: "請確認這個信箱，或改用 Kamel 品牌的信箱。",
+      action: "開啟品牌設定",
+    });
+    const find = (key: string) =>
+      home.attention.find((item) => item.key === key);
+    expect(find("redesign-copy")).toMatchObject({
+      title: "審閱改版時搬過來的文案",
+      action: "審閱文案",
+    });
+    expect(find("showreel-missing")).toMatchObject({
+      title: "主頁沒有 Showreel",
+      detail: "Showreel 區塊目前顯示空的播放器。",
+      action: "選擇曲目",
+    });
+    expect(find("no-featured-projects")).toMatchObject({
+      title: "沒有已發布的精選作品",
+      detail: "主頁的「精選作品」區塊會保持隱藏。",
+      action: "設定精選作品",
+    });
+    const todo = find("todo:project");
+    expect(todo?.title).toMatch(/^\d+ 件作品仍是示範內容$/);
+    expect(todo).toMatchObject({
+      detail: "標記 TODO_CONTENT 的草稿不會上線。請替換內容或封存。",
+      action: "開啟草稿",
+    });
     // Highest severity first.
     expect(home.attention[0]?.severity).toBe("high");
   });
@@ -135,11 +180,20 @@ describe("needs attention", () => {
     const change = home.attention.find(
       (item) => item.key === `changes:project:${changed}`,
     );
-    expect(change?.href).toBe(`/studio/projects/${changed}`);
+    expect(change).toMatchObject({
+      href: `/studio/projects/${changed}`,
+      title: "尚未發布的變更：Changed",
+      detail: "正式網站仍顯示上次發布的版本。",
+      action: "發布或還原",
+    });
     const locale = home.attention.find(
       (item) => item.key === `locale:project:${legacy}`,
     );
-    expect(locale?.title).toContain("EN missing");
+    expect(locale).toMatchObject({
+      title: "缺少英文：舊作品",
+      detail: "已發布，但在兩種語言的必填文字都完成前，英文網站不會顯示。",
+      action: "補上翻譯",
+    });
   });
 
   it("warns about a draft showreel and a featured list without live projects", async () => {
@@ -155,7 +209,12 @@ describe("needs attention", () => {
     const reel = home.attention.find(
       (item) => item.key === "showreel-unpublished",
     );
-    expect(reel?.href).toBe(`/studio/music/${track}`);
+    expect(reel).toMatchObject({
+      href: `/studio/music/${track}`,
+      title: "Showreel「Fixture track」尚未發布",
+      detail: "曲目發布前，訪客只會看到空的播放器。",
+      action: "開啟曲目",
+    });
     expect(keys(home)).not.toContain("showreel-missing");
     expect(home.homepage.showreel?.id).toBe(track);
   });
@@ -173,6 +232,33 @@ describe("needs attention", () => {
     const alt = home.attention.find((item) => item.key === "missing-alt");
     expect(alt?.count).toBeGreaterThanOrEqual(1);
     expect(alt?.href).toBe("/studio/media?missingAlt=1");
+    expect(alt?.title).toBe(`正式網站上有 ${alt?.count} 張圖片缺少替代文字`);
+    expect(alt).toMatchObject({
+      detail: "請在媒體庫加上中文和英文替代文字。",
+      action: "開啟媒體庫",
+    });
+  });
+
+  it("counts uploads that did not finish", async () => {
+    const id = await insertExternalAsset(env.DB);
+    await env.DB.prepare(
+      "UPDATE media_assets SET state = 'failed' WHERE id = ?",
+    )
+      .bind(id)
+      .run();
+    try {
+      const home = await getStudioHome(env.DB, now);
+      const uploads = home.attention.find((item) => item.key === "uploads");
+      expect(uploads?.title).toBe(`${uploads?.count} 個上傳沒有完成`);
+      expect(uploads).toMatchObject({
+        detail: "請在媒體庫重試或移除。",
+        action: "開啟媒體庫",
+      });
+    } finally {
+      await env.DB.prepare("DELETE FROM media_assets WHERE id = ?")
+        .bind(id)
+        .run();
+    }
   });
 
   it("surfaces commissions waiting for review", async () => {
@@ -185,8 +271,11 @@ describe("needs attention", () => {
     );
     expect(review?.count).toBe(2);
     expect(review?.href).toBe("/studio/commissions?status=pending_review");
-    expect(review?.action).toBe("Review cases");
-    expect(review?.detail).toMatch(/Gmail or the Google Form/);
+    expect(review?.title).toBe("2 件委託等待審閱");
+    expect(review?.action).toBe("審閱案件");
+    expect(review?.detail).toBe(
+      "請在 Gmail 或 Google Form 閱讀需求，再設定狀態。",
+    );
     expect(home.commissions).toMatchObject({
       pendingReview: 2,
       awaitingDeposit: 0,
@@ -207,8 +296,11 @@ describe("needs attention", () => {
     );
     expect(student?.count).toBe(1);
     expect(student?.href).toBe("/studio/commissions#student-reviews");
-    expect(student?.action).toBe("Check student prices");
-    expect(student?.detail).toMatch(/student price or charge the standard/);
+    expect(student?.title).toBe("1 筆學生優惠待確認");
+    expect(student?.action).toBe("確認學生價");
+    expect(student?.detail).toBe(
+      "請在 Google Form 確認證明，再決定保留學生價或改收原價。",
+    );
   });
 
   it("links due cleanups to their queue", async () => {
@@ -222,8 +314,11 @@ describe("needs attention", () => {
     const cleanup = home.attention.find((item) => item.key === "cleanup-due");
     expect(cleanup?.count).toBe(1);
     expect(cleanup?.href).toBe("/studio/commissions#cleanup-due");
-    expect(cleanup?.action).toBe("Confirm cleanups");
-    expect(cleanup?.detail).toMatch(/then confirm the cleanup/);
+    expect(cleanup?.title).toBe("1 件案件資料待清理");
+    expect(cleanup?.action).toBe("確認清理");
+    expect(cleanup?.detail).toBe(
+      "請刪除 Google 與 Gmail 中的紀錄，再確認清理。",
+    );
   });
 
   it("gives the sidebar the same number as the attention list", async () => {

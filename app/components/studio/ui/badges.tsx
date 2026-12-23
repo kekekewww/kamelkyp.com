@@ -7,10 +7,15 @@ import type { EntryStatus } from "../../../lib/cms/types";
 import { type SaveState, saveStateLabel } from "./editor-state";
 
 const STATUS_LABEL: Record<EntryStatus, string> = {
-  draft: "Draft",
-  published: "Published",
-  archived: "Archived",
+  draft: "草稿",
+  published: "已發布",
+  archived: "已封存",
 };
+
+/** The status name the Studio shows; an unknown value is shown as it is. */
+export function statusLabel(status: string): string {
+  return STATUS_LABEL[status as EntryStatus] ?? status;
+}
 
 export function StatusBadge({ status }: { status: EntryStatus }) {
   return (
@@ -23,17 +28,17 @@ export function StatusBadge({ status }: { status: EntryStatus }) {
 export type Flag = "CHANGES" | "TODO_CONTENT" | "FEATURED" | "SHOWREEL";
 
 const FLAG_LABEL: Record<Flag, string> = {
-  CHANGES: "Changes",
+  CHANGES: "有變更",
   TODO_CONTENT: "TODO_CONTENT",
-  FEATURED: "Featured",
+  FEATURED: "精選",
   SHOWREEL: "Showreel",
 };
 
 const FLAG_TITLE: Record<Flag, string> = {
-  CHANGES: "The working copy differs from the published version",
-  TODO_CONTENT: "Seeded sample content; cannot be published",
-  FEATURED: "Shown on the homepage",
-  SHOWREEL: "The homepage showreel",
+  CHANGES: "編輯中的版本與已發布的版本不同",
+  TODO_CONTENT: "預先填入的示範內容，無法發布",
+  FEATURED: "顯示在主頁",
+  SHOWREEL: "主頁的 Showreel",
 };
 
 export function FlagBadge({ flag }: { flag: Flag }) {
@@ -47,20 +52,14 @@ export function FlagBadge({ flag }: { flag: Flag }) {
   );
 }
 
-export function SaveStateIndicator({
-  state,
-  timeZone,
-}: {
-  state: SaveState;
-  timeZone?: string;
-}) {
+export function SaveStateIndicator({ state }: { state: SaveState }) {
   return (
     <span
       className={`studio-save-state studio-save-state--${state.kind}`}
       role="status"
       aria-live="polite"
     >
-      {saveStateLabel(state, timeZone)}
+      {saveStateLabel(state)}
     </span>
   );
 }

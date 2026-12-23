@@ -16,7 +16,7 @@ import {
 } from "../../commission/availability.server";
 import { TERM_DOCUMENT_IDS } from "../../commission/term-outline";
 import type { ServiceId } from "../../services/service-id";
-import { studioLabel } from "../localized";
+import { LOCALE_NAME, studioLabel } from "../localized";
 import {
   HOMEPAGE_SECTIONS,
   type HomepageSection,
@@ -96,8 +96,8 @@ export type StudioHomeModel = {
 type TypeInfo = {
   table: string;
   label: string;
-  /** Plural noun for sentences ("6 sample projects"). */
-  noun: [singular: string, plural: string];
+  /** Counter and noun for sentences ("6 件作品"). */
+  noun: string;
   labelColumn: string;
   base: string;
   /** Localized columns that must be complete in both locales once live. */
@@ -107,40 +107,40 @@ type TypeInfo = {
 const TYPE_INFO: Record<EntityType, TypeInfo> = {
   project: {
     table: "projects",
-    label: "Projects",
-    noun: ["project", "projects"],
+    label: "作品",
+    noun: "件作品",
     labelColumn: "title_i18n",
     base: "/studio/projects",
     required: ["title_i18n", "short_description_i18n"],
   },
   music: {
     table: "music_tracks",
-    label: "Music",
-    noun: ["music entry", "music entries"],
+    label: "音樂",
+    noun: "首曲目",
     labelColumn: "title_i18n",
     base: "/studio/music",
     required: ["title_i18n", "artist_i18n"],
   },
   recognition: {
     table: "recognitions",
-    label: "Recognition",
-    noun: ["recognition entry", "recognition entries"],
+    label: "獲獎與肯定",
+    noun: "筆獲獎與肯定",
     labelColumn: "event_i18n",
     base: "/studio/recognition",
     required: ["event_i18n"],
   },
   writing: {
     table: "writings",
-    label: "Writing",
-    noun: ["writing entry", "writing entries"],
+    label: "文章",
+    noun: "篇文章",
     labelColumn: "title_i18n",
     base: "/studio/writing",
     required: ["title_i18n"],
   },
   service: {
     table: "services",
-    label: "Services",
-    noun: ["service", "services"],
+    label: "服務",
+    noun: "項服務",
     labelColumn: "name_i18n",
     base: "/studio/services",
     required: ["name_i18n", "description_i18n"],
@@ -151,9 +151,8 @@ function editorHref(type: EntityType, id: string): string {
   return `${TYPE_INFO[type].base}/${id}`;
 }
 
-function plural(type: EntityType, count: number): string {
-  const [one, many] = TYPE_INFO[type].noun;
-  return `${count} ${count === 1 ? one : many}`;
+function counted(type: EntityType, count: number): string {
+  return `${count} ${TYPE_INFO[type].noun}`;
 }
 
 function isEntityType(value: string): value is EntityType {
@@ -300,8 +299,7 @@ const LOCALES: readonly Locale[] = ["zh", "en"];
  * document not in effect. Production starts without terms, so the row stays
  * until the general terms, the privacy notice and the service terms are
  * published in both locales. The detail names each missing document the way
- * the Terms page does ("Service terms · Vocal Mixing"), with the locales it
- * lacks.
+ * the Terms page does ("服務條款 · 完整歌曲混音"), with the locales it lacks.
  */
 function commissionClosedRow({
   readiness,
@@ -318,20 +316,20 @@ function commissionClosedRow({
       closed.some((item) => item.terms[locale].missing.includes(id)),
     );
     if (locales.length === 0) return [];
-    const tags = locales.map((locale) => locale.toUpperCase()).join(", ");
-    return [`${termDocumentInfo(id, serviceNames).label} (${tags})`];
+    const tags = locales.map((locale) => LOCALE_NAME[locale]).join("、");
+    return [`${termDocumentInfo(id, serviceNames).label}（${tags}）`];
   });
   const reasons = [
-    ...(priceMissing ? ["no active price"] : []),
-    ...(documents.length > 0 ? [`terms missing: ${documents.join(", ")}`] : []),
+    ...(priceMissing ? ["沒有生效中的價格"] : []),
+    ...(documents.length > 0 ? [`缺少條款：${documents.join("、")}`] : []),
   ];
   return {
     key: "commission-closed",
     severity: "high",
-    title: `Commission form closed: ${closed.length} ${closed.length === 1 ? "service" : "services"}`,
-    detail: reasons.join("; "),
+    title: `委託表單已關閉：${closed.length} 項服務`,
+    detail: reasons.join("；"),
     href: priceMissing ? "/studio/services/pricing" : "/studio/services/terms",
-    action: priceMissing ? "Open pricing" : "Open terms",
+    action: priceMissing ? "開啟價格" : "開啟條款",
     count: closed.length,
   };
 }
@@ -360,25 +358,23 @@ function buildAttention(
     items.push({
       key: "contact-email",
       severity: "high",
-      title: brand.contactEmail
-        ? "Review the public contact email"
-        : "Add a public contact email",
+      title: brand.contactEmail ? "確認公開的聯絡信箱" : "加入公開的聯絡信箱",
       detail: brand.contactEmail
-        ? "Confirm the address or change it to one under the Kamel brand."
-        : "Contact sections stay hidden until an address is set.",
+        ? "請確認這個信箱，或改用 Kamel 品牌的信箱。"
+        : "設定信箱前，聯絡區塊不會顯示。",
       href: "/studio/settings/brand#contact",
-      action: "Open brand settings",
+      action: "開啟品牌設定",
     });
   }
   if (!brand.redesignCopyAcknowledgedAt) {
     items.push({
       key: "redesign-copy",
       severity: "medium",
-      title: "Review copy migrated from the redesign",
+      title: "審閱改版時搬過來的文案",
       detail:
-        "About, capabilities, hero, software services and service areas went live as written.",
+        "「關於」、能力範圍、主視覺、軟體服務與服務領域的文案已照原樣上線。",
       href: "/studio/settings/brand#review",
-      action: "Review copy",
+      action: "審閱文案",
     });
   }
 
@@ -396,19 +392,19 @@ function buildAttention(
     items.push({
       key: "showreel-missing",
       severity: "medium",
-      title: "No homepage showreel",
-      detail: "The showreel section shows its empty player.",
+      title: "主頁沒有 Showreel",
+      detail: "Showreel 區塊目前顯示空的播放器。",
       href: "/studio/homepage#showreel",
-      action: "Choose a track",
+      action: "選擇曲目",
     });
   } else if (showreel.status !== "published") {
     items.push({
       key: "showreel-unpublished",
       severity: "high",
-      title: `Showreel “${showreel.label}” is not published`,
-      detail: "Visitors see the empty player until the track is published.",
+      title: `Showreel「${showreel.label}」尚未發布`,
+      detail: "曲目發布前，訪客只會看到空的播放器。",
       href: editorHref("music", showreel.id),
-      action: "Open the track",
+      action: "開啟曲目",
     });
   }
 
@@ -416,28 +412,27 @@ function buildAttention(
     items.push({
       key: "no-featured-projects",
       severity: "medium",
-      title: "No published projects are featured",
-      detail: "Selected Work stays hidden on the homepage.",
+      title: "沒有已發布的精選作品",
+      detail: "主頁的「精選作品」區塊會保持隱藏。",
       href: "/studio/homepage#featured-project",
-      action: "Feature projects",
+      action: "設定精選作品",
     });
   }
 
   for (const row of rows<LocaleRow>(localeResult)) {
     if (!isEntityType(row.type)) continue;
-    const missing = [
-      row.zh_missing ? "ZH" : null,
-      row.en_missing ? "EN" : null,
-    ].filter(Boolean);
+    const missing = LOCALES.filter((locale) =>
+      locale === "zh" ? row.zh_missing : row.en_missing,
+    ).map((locale) => LOCALE_NAME[locale]);
     items.push({
       key: `locale:${row.type}:${row.id}`,
       severity: "high",
-      title: `${missing.join(" and ")} missing: ${studioLabel(JSON.parse(row.label_json))}`,
-      detail: `Published, but hidden on the ${
-        row.en_missing && !row.zh_missing ? "English" : "Chinese"
-      } site until the required text exists in both languages.`,
+      title: `缺少${missing.join("和")}：${studioLabel(JSON.parse(row.label_json))}`,
+      detail: `已發布，但在兩種語言的必填文字都完成前，${
+        LOCALE_NAME[row.en_missing && !row.zh_missing ? "en" : "zh"]
+      }網站不會顯示。`,
       href: editorHref(row.type, row.id),
-      action: "Add the translation",
+      action: "補上翻譯",
     });
   }
 
@@ -446,10 +441,10 @@ function buildAttention(
     items.push({
       key: `changes:${row.type}:${row.id}`,
       severity: "medium",
-      title: `Unpublished changes: ${studioLabel(JSON.parse(row.label_json))}`,
-      detail: "The live page still shows the last published version.",
+      title: `尚未發布的變更：${studioLabel(JSON.parse(row.label_json))}`,
+      detail: "正式網站仍顯示上次發布的版本。",
       href: editorHref(row.type, row.id),
-      action: "Publish or revert",
+      action: "發布或還原",
     });
   }
 
@@ -458,10 +453,10 @@ function buildAttention(
     items.push({
       key: "missing-alt",
       severity: "medium",
-      title: `${altCount} ${altCount === 1 ? "image" : "images"} on live pages without alt text`,
-      detail: "Add ZH and EN alt text in the media library.",
+      title: `正式網站上有 ${altCount} 張圖片缺少替代文字`,
+      detail: "請在媒體庫加上中文和英文替代文字。",
       href: "/studio/media?missingAlt=1",
-      action: "Open media",
+      action: "開啟媒體庫",
       count: altCount,
     });
   }
@@ -471,10 +466,10 @@ function buildAttention(
     items.push({
       key: `todo:${row.type}`,
       severity: "low",
-      title: `${plural(row.type, row.n)} still sample content`,
-      detail: "TODO_CONTENT drafts never go live. Replace or archive them.",
+      title: `${counted(row.type, row.n)}仍是示範內容`,
+      detail: "標記 TODO_CONTENT 的草稿不會上線。請替換內容或封存。",
       href: `${TYPE_INFO[row.type].base}?status=draft`,
-      action: "Open drafts",
+      action: "開啟草稿",
       count: row.n,
     });
   }
@@ -485,10 +480,10 @@ function buildAttention(
     items.push({
       key: "uploads",
       severity: "low",
-      title: `${stuck} ${stuck === 1 ? "upload" : "uploads"} did not finish`,
-      detail: "Retry or remove them in the media library.",
+      title: `${stuck} 個上傳沒有完成`,
+      detail: "請在媒體庫重試或移除。",
       href: "/studio/media",
-      action: "Open media",
+      action: "開啟媒體庫",
       count: stuck,
     });
   }
@@ -513,15 +508,15 @@ function buildAttention(
     key: string,
     count: number,
     severity: AttentionSeverity,
-    one: string,
-    many: string,
+    /** Counter and phrase after the number ("件委託等待審閱"). */
+    noun: string,
     link: { href: string; action: string; detail: string },
   ) => {
     if (count > 0) {
       items.push({
         key,
         severity,
-        title: `${count} ${count === 1 ? one : many}`,
+        title: `${count} ${noun}`,
         detail: link.detail,
         href: link.href,
         action: link.action,
@@ -533,40 +528,29 @@ function buildAttention(
     "commissions-review",
     commissions.pendingReview,
     "high",
-    "commission waiting for review",
-    "commissions waiting for review",
+    "件委託等待審閱",
     {
       href: "/studio/commissions?status=pending_review",
-      action: "Review cases",
-      detail:
-        "Read the request in Gmail or the Google Form, then set the status.",
+      action: "審閱案件",
+      detail: "請在 Gmail 或 Google Form 閱讀需求，再設定狀態。",
     },
   );
   caseRow(
     "student-review",
     commissions.studentReviews,
     "high",
-    "student discount to check",
-    "student discounts to check",
+    "筆學生優惠待確認",
     {
       href: "/studio/commissions#student-reviews",
-      action: "Check student prices",
-      detail:
-        "Check the proof in the Google Form, then keep the student price or charge the standard price.",
+      action: "確認學生價",
+      detail: "請在 Google Form 確認證明，再決定保留學生價或改收原價。",
     },
   );
-  caseRow(
-    "cleanup-due",
-    commissions.cleanupDue,
-    "medium",
-    "case file cleanup due",
-    "case file cleanups due",
-    {
-      href: "/studio/commissions#cleanup-due",
-      action: "Confirm cleanups",
-      detail: "Delete the Google and Gmail records, then confirm the cleanup.",
-    },
-  );
+  caseRow("cleanup-due", commissions.cleanupDue, "medium", "件案件資料待清理", {
+    href: "/studio/commissions#cleanup-due",
+    action: "確認清理",
+    detail: "請刪除 Google 與 Gmail 中的紀錄，再確認清理。",
+  });
 
   const attention = items
     .map((item, index) => ({ item, index }))
@@ -643,8 +627,8 @@ function homeStatements(db: D1Database) {
 }
 
 const SETTINGS_LABEL: Record<string, string> = {
-  brand: "Brand settings",
-  site: "Site settings",
+  brand: "品牌設定",
+  site: "網站設定",
 };
 
 export async function getStudioHome(
@@ -722,7 +706,7 @@ export async function getStudioHome(
       return {
         kind: "settings",
         id: row.id,
-        label: SETTINGS_LABEL[row.id] ?? "Settings",
+        label: SETTINGS_LABEL[row.id] ?? "設定",
         status: null,
         updatedAt: row.updated_at,
         href: `/studio/settings/${row.id === "site" ? "site" : "brand"}`,
@@ -731,7 +715,7 @@ export async function getStudioHome(
     return {
       kind: "social",
       id: row.id,
-      label: studioLabel(JSON.parse(row.label_json ?? "{}"), "Social link"),
+      label: studioLabel(JSON.parse(row.label_json ?? "{}"), "社群連結"),
       status: null,
       updatedAt: row.updated_at,
       href: "/studio/social",

@@ -74,7 +74,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 /* A hidden section reads as switched off along the whole row. */

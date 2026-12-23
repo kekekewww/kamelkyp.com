@@ -195,7 +195,7 @@ export async function listStudioMusic(
 function distinctLabels(values: LocalizedText[]): string[] {
   const seen = new Map<string, string>();
   for (const value of values) {
-    const label = value.en.trim() || value.zh.trim();
+    const label = studioLabel(value, "");
     if (label && !seen.has(label.toLowerCase())) {
       seen.set(label.toLowerCase(), label);
     }
@@ -203,7 +203,7 @@ function distinctLabels(values: LocalizedText[]): string[] {
   return [...seen.values()].sort((a, b) => a.localeCompare(b));
 }
 
-/** Filter options: years, artists and roles in use (EN label, else ZH). */
+/** Filter options: years, artists and roles in use (ZH label, else EN). */
 export async function getMusicFacets(db: D1Database) {
   const [years, labels] = await db.batch<
     { year: number } | { artist_i18n: string; role_i18n: string }
@@ -257,7 +257,7 @@ export async function getShowreelSummary(
   if (!row) return null;
   return {
     id: row.id,
-    title: studioLabel(parseLocalizedText(row.title_i18n)),
+    title: studioLabel(parseLocalizedText(row.title_i18n), "未命名"),
     status: row.status,
     ready: Boolean(
       row.audio_preview_id || row.full_audio_id || row.youtube_url,
@@ -328,7 +328,7 @@ export function parseMusicForm(formData: FormData): {
         field: "duration",
         code: "invalid_value",
         severity: "error",
-        message: "Use minutes:seconds, for example 3:15.",
+        message: "請使用「分:秒」格式，例如 3:15。",
       });
     } else {
       raw.durationMs = durationMs;
@@ -384,7 +384,7 @@ async function assertShowreelReady(db: D1Database, id: string) {
     return actionError("invalid_state", {
       status: 409,
       message:
-        "Add preview audio, full audio or a YouTube link before making this the homepage showreel.",
+        "請先加入試聽音訊、完整音訊或 YouTube 連結，再設為主頁 Showreel。",
     });
   }
   return null;
@@ -468,7 +468,7 @@ export async function handleMusicListAction(args: MusicActionArgs) {
         if (!ids) {
           return actionError("invalid_request", {
             status: 422,
-            message: "The new order could not be read. Reload and try again.",
+            message: "無法讀取新的順序。請重新載入後再試一次。",
           });
         }
         await reorder(db, "music", ids, "sort_order");
@@ -610,7 +610,7 @@ export type MusicEditorData = Awaited<ReturnType<typeof loadMusicEditor>>;
 function missingRevision() {
   return actionError("stale_revision", {
     status: 409,
-    message: "Reload this entry, then save again.",
+    message: "請重新載入這個項目，再儲存一次。",
   });
 }
 

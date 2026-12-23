@@ -141,8 +141,8 @@ function between(html: string, start: string, end: string): string {
 describe("footer settings screen", () => {
   it("lists the groups in footer order with a switch for each but Legal", () => {
     const html = screen();
-    expect(html).toContain("<title>Footer — KAMEL STUDIO</title>");
-    const list = between(html, 'aria-label="Footer groups"', "Add a group");
+    expect(html).toContain("<title>頁尾 — KAMEL STUDIO</title>");
+    const list = between(html, 'aria-label="頁尾群組"', "新增群組");
     const positions = [
       "Navigate",
       "Services",
@@ -153,27 +153,42 @@ describe("footer settings screen", () => {
     ].map((name) => list.indexOf(`studio-footer__name"><span>${name}</span>`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    expect(html.match(/Always shown/g)).toHaveLength(1);
+    expect(html.match(/studio-footer__always">一律顯示</g)).toHaveLength(1);
     expect(html.match(/role="switch"/g)).toHaveLength(5);
-    expect(html).toContain("Every change is live when you save it.");
+    expect(html).toContain("每項變更儲存後立即上線。");
+    expect(html).toContain('studio-footer__kind">網站導覽</p>');
+    expect(html).toContain(
+      'studio-footer__kind">自訂連結 · 顯示 1 / 2 個連結</p>',
+    );
+    expect(html).toMatch(
+      /role="switch"[^>]*aria-label="顯示（頁尾的「Navigate」）"[^>]*>.*?<span class="p3-switch__label">顯示<\/span>/,
+    );
   });
 
   it("links each built-in group to the screen that edits its links", () => {
     const html = screen();
+    const nextToggle = 'visually-hidden">編輯「';
     const section = (name: string, next: string) =>
-      between(html, `Edit<span class="visually-hidden"> ${name}`, next);
-    expect(section("Navigate", "Edit<span")).toContain(
+      between(html, `visually-hidden">編輯「${name}」`, next);
+    expect(section("Navigate", nextToggle)).toContain(
       'href="/studio/settings/site"',
     );
-    expect(section("Services", "Edit<span")).toContain(
+    expect(section("Navigate", nextToggle)).toContain(
+      "開啟「設定 → 網站設定」",
+    );
+    expect(section("Services", nextToggle)).toContain(
       'href="/studio/settings/site"',
     );
-    expect(section("Find Me", "Edit<span")).toContain('href="/studio/social"');
-    expect(section("Contact", "Edit<span")).toContain(
+    expect(section("Find Me", nextToggle)).toContain('href="/studio/social"');
+    expect(section("Find Me", nextToggle)).toContain("開啟社群連結");
+    expect(section("Contact", nextToggle)).toContain(
       'href="/studio/settings/brand"',
     );
-    expect(section("Legal", "Add a group")).toContain(
+    expect(section("Legal", "新增群組")).toContain(
       'href="/studio/services/terms"',
+    );
+    expect(section("Legal", "新增群組")).toContain(
+      "條款與隱私權頁面。這個群組一律顯示。",
     );
   });
 
@@ -181,9 +196,18 @@ describe("footer settings screen", () => {
     const html = screen();
     const custom = between(
       html,
-      'aria-label="Group: Work &amp; Resources"',
+      'aria-label="群組：Work &amp; Resources"',
       "</form>",
     );
+    expect(custom).toContain('aria-label="第 1 個連結的中文連結文字"');
+    expect(custom).toContain('aria-label="第 1 個連結的英文連結文字"');
+    expect(custom).toContain('aria-label="第 2 個連結的網址"');
+    expect(custom).toContain(
+      'placeholder="https://…、name@example.com 或 /works"',
+    );
+    expect(custom).toContain("將第 2 個連結上移");
+    expect(custom).toContain("新增連結");
+    expect(custom).toContain("儲存群組");
     expect(custom).toMatch(
       /name="links\.0\.label\.zh"[^>]*lang="zh-Hant"|lang="zh-Hant"[^>]*name="links\.0\.label\.zh"/,
     );
@@ -191,35 +215,48 @@ describe("footer settings screen", () => {
     expect(custom).toContain('name="links.0.enabled:bool"');
     expect(custom).toMatch(/type="hidden" name="fingerprint" value="f{64}"/);
     expect(custom).toContain('value="save-group"');
-    const navigate = between(html, 'aria-label="Group: Navigate"', "</form>");
+    const navigate = between(html, 'aria-label="群組：Navigate"', "</form>");
     expect(navigate).toContain('value="save-group"');
     expect(navigate).not.toContain('name="links.');
-    const legal = between(html, 'aria-label="Group: Legal"', "</form>");
+    expect(navigate).toContain('studio-footer__locale-tag">中文</p>');
+    expect(navigate).toContain('studio-footer__locale-tag">英文</p>');
+    const legal = between(html, 'aria-label="群組：Legal"', "</form>");
     expect(legal).not.toContain('name="links.');
   });
 
   it("names each order handle with its position", () => {
     expect(screen()).toContain(
-      "Reorder: Work &amp; Resources, position 3 of 6",
+      "調整順序：Work &amp; Resources，第 3 個，共 6 個",
     );
   });
 
   it("previews the saved footer", () => {
     const html = screen();
     const preview = html.slice(html.indexOf("p3-footer-preview"));
+    expect(preview).toContain("公開頁尾");
     expect(preview).toContain("GitHub");
     expect(preview).not.toContain("Website repository");
     expect(preview).toContain("Legal");
-    expect(preview).toContain('aria-label="Preview language"');
+    expect(preview).toContain('aria-label="預覽語言"');
+    expect(preview).toMatch(/aria-pressed="false">中文<\/button>/);
+    expect(preview).toMatch(/aria-pressed="true">英文<\/button>/);
+    expect(preview).toContain(
+      "這裡顯示已儲存的頁尾；尚未儲存的變更會在儲存後出現。",
+    );
   });
 
   it("adds groups through save-group without an id", () => {
     const html = screen();
-    const add = between(html, "Add a group", "</section>");
+    const add = between(html, "新增群組", "</section>");
+    expect(add).toContain('aria-label="新的頁尾群組"');
     expect(add).toContain('value="save-group"');
     expect(add).not.toContain('name="id"');
     expect(add).toContain('name="enabled:bool"');
-    expect(html).toContain("1 of 2 links shown");
+    expect(add).toContain("顯示在網站上");
+    expect(add).toContain(
+      "中文與英文都必填。新群組會排在「社群」、「聯絡」與「條款與網站」之前。",
+    );
+    expect(html).toContain("顯示 1 / 2 個連結");
   });
 
   it("shows load notes of legacy rows", () => {
@@ -227,19 +264,20 @@ describe("footer settings screen", () => {
       seededGroups(
         workResources([
           link("legacy", text("只有中文", ""), "https://example.com/zh", true, [
-            "EN label missing; add it before saving.",
+            "缺少英文連結文字，請在儲存前補上。",
           ]),
         ]),
       ),
     );
-    expect(html).toContain("EN label missing; add it before saving.");
+    expect(html).toContain("缺少英文連結文字，請在儲存前補上。");
   });
 
   it("asks for both labels without the publish wording", () => {
     const html = screen();
-    expect(html).not.toContain("Required to publish");
-    expect(html).toContain("Required in ZH and EN.");
-    expect(html).toContain("Default: 導覽 / Navigate.");
+    expect(html).not.toContain("發布前必填");
+    expect(html).toContain("中文與英文都必填。");
+    expect(html).toContain("預設：導覽 / Navigate。");
+    expect(html).not.toMatch(/Required in ZH|Default: /);
   });
 
   it("flags a shown group that would render nothing", () => {
@@ -250,7 +288,7 @@ describe("footer settings screen", () => {
         ]),
       ),
     );
-    expect(html).toContain("Left out of the footer: no link to show.");
-    expect(screen()).not.toContain("Left out of the footer");
+    expect(html).toContain("頁尾不會列出：沒有可顯示的連結。");
+    expect(screen()).not.toContain("頁尾不會列出");
   });
 });

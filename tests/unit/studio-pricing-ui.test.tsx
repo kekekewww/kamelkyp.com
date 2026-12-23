@@ -140,40 +140,45 @@ const FX_OK: FxStatus = {
 describe("PricingIndex", () => {
   it("shows the active seeded prices, rates, readiness and FX with words", () => {
     const html = render(<PricingIndex data={indexData(FX_OK)} />);
-    expect(html).toContain("<title>Pricing — KAMEL STUDIO</title>");
+    expect(html).toContain("<title>價格 — KAMEL STUDIO</title>");
     expect(html).toContain("NT$8,000");
     expect(html).toContain("NT$4,000");
-    expect(html).toContain("NT$1,000");
-    expect(html).toContain("NT$200 per song after the 5th");
-    expect(html).toContain("NT$800 per song after the 5th");
-    expect(html).toContain("Student 30%");
-    expect(html).toContain("Rush 50%");
-    expect(html).toContain("Source prep 5%");
-    expect(html).toContain("Consultation 50%");
-    expect(html).toContain("since 2026-08-10 08:00 Taipei");
+    expect(html).toContain("NT$1,000，第 6 首起每首價格 NT$200");
+    expect(html).toContain("NT$4,000，第 6 首起每首價格 NT$800");
+    expect(html).toContain("學生優惠 30% · 急件 50% · 素材整理 5%");
+    expect(html).toContain("諮詢 50%");
+    expect(html).toContain("2026/08/10 上午 8:00（台北時間）起生效");
     expect(html).toContain("full-2026-08-10");
-    expect(html).toContain("No scheduled change");
+    expect(html).toContain("沒有已排程的變更");
+    // zh name first, the EN name as a secondary line.
+    expect(html).toMatch(
+      /<h2 class="studio-pricing-row__name" id="pricing-full_mix">完整歌曲混音<\/h2><span class="studio-pricing-row__secondary" lang="en">Full Song Mixing<\/span>/,
+    );
+    expect(html).toContain("變更價格");
+    expect(html).toContain("查看正式網站");
+    expect(html).toContain("編輯服務頁面");
     expect(html).toContain('href="/studio/services/pricing/full_mix"');
     expect(html).toContain('href="/studio/services/svc-full_mix"');
     expect(html).toContain('href="/zh/mixing/full"');
-    expect(html).toContain("Commission form availability");
-    expect(html).toContain("Closed");
-    expect(html).toContain("terms missing: General terms (ZH)");
+    expect(html).toContain("委託表單開放狀態");
+    expect(html).toContain('<th scope="row">完整歌曲混音</th>');
+    expect(html).toContain("已關閉");
+    expect(html).toContain("缺少條款：通用委託條款（中文）");
     expect(html).toContain("1 TWD = 0.0325 USD");
-    expect(html).toContain("rate date 2026-10-12");
-    expect(html).toContain("fetched 2026-10-13 09:15 Taipei");
-    expect(html).toContain("Current");
+    expect(html).toContain("匯率日期 2026/10/12");
+    expect(html).toContain("取得時間 2026/10/13 上午 9:15（台北時間）");
+    expect(html).toContain("已是最新");
     expect(html).toContain('value="refresh-fx"');
-    expect(html).toContain("Refresh now");
+    expect(html).toContain("立即更新");
   });
 
   it("states stale and missing FX in words and on the English readiness cells", () => {
     const stale = render(
       <PricingIndex data={indexData({ ...FX_OK, state: "stale" }, true)} />,
     );
-    expect(stale).toContain("Stale (older than 3 business days)");
-    expect(stale).toContain("USD unavailable (FX stale)");
-    expect(stale).toContain("Open");
+    expect(stale).toContain("已過期（超過 3 個工作天沒有更新）");
+    expect(stale).toContain("USD 價格無法使用（匯率已過期）：無法送出英文委託");
+    expect(stale).toContain("開放中");
     const missing = render(
       <PricingIndex
         data={indexData({
@@ -184,15 +189,16 @@ describe("PricingIndex", () => {
         })}
       />,
     );
-    expect(missing).toContain("Missing");
+    expect(missing).toContain("沒有匯率資料：英文價格會顯示為無法使用");
+    expect(missing).toContain("USD 價格無法使用（沒有匯率資料）");
   });
 
   it("says when a service has no active price and the form is closed", () => {
     const data = indexData(FX_OK);
     data.services[0] = summary("full_mix", { active: null });
     const html = render(<PricingIndex data={data} />);
-    expect(html).toContain("No active price");
-    expect(html).toContain("The commission form for this service is closed.");
+    expect(html).toContain("沒有生效中的價格。");
+    expect(html).toContain("這項服務的委託表單目前關閉。");
   });
 });
 
@@ -227,35 +233,54 @@ describe("PriceVersionEditor", () => {
     const html = render(
       <PriceVersionEditor data={editorData("full_mix", [SCHEDULED])} />,
     );
-    expect(html).toContain(
-      "<title>Full Song Mixing pricing — KAMEL STUDIO</title>",
-    );
+    expect(html).toContain("<title>完整歌曲混音 · 價格 — KAMEL STUDIO</title>");
+    expect(html).toContain("服務基價（NT$）");
+    expect(html).toContain("學生優惠（%）");
+    expect(html).toContain("日期與時間（台北時間，UTC+8）");
     expect(html).toMatch(/name="baseTwd:number"[^>]*value="8000"/);
     expect(html).toMatch(/name="studentDiscountPercent"[^>]*value="30"/);
     expect(html).toMatch(/name="rushPercent"[^>]*value="50"/);
     expect(html).toMatch(/name="sourcePrepPercent"[^>]*value="5"/);
     expect(html).not.toContain('name="perSongAfterFiveTwd:number"');
     expect(html).not.toContain('name="consultationPercent"');
-    expect(html).toContain("Not used by this service, carried over unchanged");
-    expect(html).toContain("Consultation 50%");
+    expect(html).toContain("這項服務不使用，沿用原值：");
+    expect(html).toContain("諮詢 50%");
     expect(html).not.toMatch(/placeholder="[^"]*\d/);
-    expect(html).toContain("Publish now");
+    expect(html).toContain("立即發布");
+    expect(html).toContain("服務基價 NT$8,000（不變） · 立即生效");
+    expect(html).toContain(
+      "已排程：NT$8,000，2099/01/01 上午 12:00（台北時間）起生效。",
+    );
+    expect(html).toContain(
+      "已排程的變更（NT$8,000，2099/01/01 上午 12:00 起）在這次發布後仍會生效。",
+    );
     expect(html).toMatch(/name="expectedVersionCount"[^>]*value="2"/);
     expect(html).toMatch(/name="basedOnVersionId"[^>]*value="full-2026-08-10"/);
     // The 8,680 sample (8,000 + rush 4,000 + source prep 400 − student 3,720).
     expect(html).toContain("NT$8,680");
-    expect(html).not.toContain("Save and leave");
+    expect(html).toContain(
+      '<th scope="row">服務基價 + 急件 + 素材整理 + 學生優惠</th>',
+    );
+    expect(html).toContain("範例報價（委託表單會鎖定的金額）");
+    expect(html).toMatch(
+      /請到「<a[^>]*href="\/studio\/services\/terms"[^>]*>條款<\/a>」檢查與價格相關的文字。/,
+    );
+    expect(html).not.toContain("儲存後離開");
   });
 
   it("renders the history with state words and a separate cancel form per scheduled change", () => {
     const html = render(
       <PriceVersionEditor data={editorData("full_mix", [SCHEDULED])} />,
     );
-    expect(html).toContain("Price history for Full Song Mixing");
-    expect(html).toContain("Active");
-    expect(html).toContain("Scheduled");
-    expect(html).toContain("Replace…");
-    expect(html).toContain("Cancel scheduled change");
+    expect(html).toContain("價格紀錄：完整歌曲混音");
+    expect(html).toContain("生效中");
+    expect(html).toContain("已排程");
+    expect(html).toContain(
+      '替換…<span class="visually-hidden"> 2099/01/01 上午 12:00 的變更</span>',
+    );
+    expect(html).toMatch(
+      /aria-label="取消排程（2099\/01\/01 上午 12:00）"[^>]*>取消排程<\/button>/,
+    );
     expect(html).toContain('value="cancel-scheduled"');
     expect(html).toMatch(/name="versionId"[^>]*value="v-scheduled"/);
     // No <form> is nested inside another.
@@ -291,12 +316,12 @@ describe("PriceVersionEditor", () => {
         data={editorData("full_mix", [cancellation, cancelled])}
       />,
     );
-    expect(html).toContain("Cancellation");
-    expect(html).toContain("Cancels the change of 2099-01-01 00:00");
-    expect(html).toContain("Cancelled (never active)");
-    expect(html).not.toContain("Cancel scheduled change");
-    expect(html).not.toContain("Replace…");
-    expect(html).not.toContain("Scheduled:");
+    expect(html).toContain("取消紀錄");
+    expect(html).toContain("取消 2099/01/01 上午 12:00 的變更");
+    expect(html).toContain("已取消（從未生效）");
+    expect(html).not.toContain("取消排程");
+    expect(html).not.toContain("替換…");
+    expect(html).not.toContain("已排程：");
   });
 
   it("shows every input for simple transitions", () => {
@@ -313,6 +338,8 @@ describe("PriceVersionEditor", () => {
     ]) {
       expect(html).toContain(`name="${name}"`);
     }
-    expect(html).not.toContain("carried over unchanged");
+    expect(html).not.toContain("沿用原值");
+    expect(html).toContain("第 6 首起每首價格（NT$）");
+    expect(html).toContain('<th scope="row">8 首 + 諮詢 + 急件</th>');
   });
 });

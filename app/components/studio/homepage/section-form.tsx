@@ -34,7 +34,7 @@ export function SectionForm({
 }: {
   id: string;
   intent: string;
-  /** Accessible name of the form, e.g. "Hero". */
+  /** Accessible name of the form, e.g. "主視覺"; the button reads "儲存主視覺". */
   label: string;
   revision: number;
   updatedAt: string | null;
@@ -78,7 +78,7 @@ export function SectionForm({
       if (result && result.ok === false) {
         dispatch({
           type: "failure",
-          message: result.message ?? "The save failed. Try again.",
+          message: result.message ?? "儲存失敗，請再試一次。",
         });
       } else if (result?.ok) {
         baseline.current = snapshot();
@@ -113,16 +113,16 @@ export function SectionForm({
             {state.message}
           </span>
         ) : null}
-        <span className="studio-hint">Save — goes live immediately</span>
+        <span className="studio-hint">儲存後立即上線</span>
         <IntentButton
           intent={intent}
           variant={dirty ? "primary" : "secondary"}
           compact
           pending={pending}
-          pendingLabel="Saving…"
+          pendingLabel="儲存中…"
           data-save=""
         >
-          Save {label.toLowerCase()}
+          {`儲存${label}`}
         </IntentButton>
       </div>
     </fetcher.Form>

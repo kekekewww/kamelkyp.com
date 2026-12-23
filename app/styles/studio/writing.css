@@ -19,7 +19,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
   text-transform: uppercase;
 }
 

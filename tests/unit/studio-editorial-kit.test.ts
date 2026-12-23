@@ -3,13 +3,14 @@ import {
   countIssuesBySection,
   groupByYear,
   issueFieldError,
+  issuePlace,
   mergeIssues,
-  relativeTime,
   tieGroups,
 } from "../../app/components/studio/recognition/kit/editorial";
 import type { ValidationIssue } from "../../app/lib/cms/types";
+import { studioRelative } from "../../app/lib/time/studio-display";
 
-const now = new Date("2026-09-24T12:00:00Z");
+const now = "2026-09-24T12:00:00Z"; // Taipei 20:00
 
 function issue(
   field: string,
@@ -28,14 +29,14 @@ function issue(
 
 describe("relative time", () => {
   it.each([
-    ["2026-09-24T11:59:40Z", "just now"],
-    ["2026-09-24T11:55:00Z", "5 min ago"],
-    ["2026-09-24T09:00:00Z", "3 h ago"],
-    ["2026-09-22T12:00:00Z", "2 d ago"],
-    ["2026-08-01T12:00:00Z", "2026-08-01"],
+    ["2026-09-24T11:59:40Z", "剛剛"],
+    ["2026-09-24T11:55:00Z", "5 分鐘前"],
+    ["2026-09-24T09:00:00Z", "3 小時前"],
+    ["2026-09-22T12:00:00Z", "2 天前"],
+    ["2026-08-01T12:00:00Z", "8月1日"],
     ["not a date", ""],
   ])("describes %s as %s", (iso, expected) => {
-    expect(relativeTime(iso, now)).toBe(expected);
+    expect(studioRelative(iso, now)).toBe(expected);
   });
 });
 
@@ -107,6 +108,29 @@ describe("issues", () => {
         sectionOf,
       ),
     ).toEqual({ basic: 2, content: 1 });
+  });
+
+  it("names a structural issue by its section in Chinese, never by its field key", () => {
+    const sections = [
+      { id: "basic", label: "基本資料" },
+      { id: "content", label: "內容" },
+    ];
+    const sectionOf = (field: string) =>
+      field.startsWith("content") ? "content" : "basic";
+    expect(
+      issuePlace(
+        issue("title", "too_long", "error", "zh"),
+        sections,
+        sectionOf,
+      ),
+    ).toBe("基本資料（中文）");
+    expect(
+      issuePlace(issue("content.3", "invalid_value"), sections, sectionOf),
+    ).toBe("內容");
+    // A field outside every section still reads as a word, not a key.
+    expect(issuePlace(issue("title", "invalid_value"), [], sectionOf)).toBe(
+      "這個欄位",
+    );
   });
 
   it("finds the message for one field and locale", () => {

@@ -69,7 +69,7 @@ export function requestSave(form: SaveForm, submitter?: HTMLElement): boolean {
 /** The dialog's line when the browser kept the save from starting. */
 export function unsentMessage(label: string | null | undefined): string {
   const name = label?.trim();
-  return `${name ? `“${name}”` : "A field"} has a value this form cannot save. Stay to correct it, or discard the changes.`;
+  return `${name ? `「${name}」` : "有一個欄位"}的值無法儲存。請繼續編輯修正，或捨棄變更。`;
 }
 
 /** The label of the first field the browser refuses to submit. */
@@ -126,7 +126,7 @@ export function LeaveGuard({
   return (
     <ConfirmDialog
       open={blocker.state === "blocked"}
-      title="Leave without saving?"
+      title="不儲存就離開嗎？"
       onClose={() => {
         if (blocker.state === "blocked" && !saving) blocker.reset();
       }}
@@ -140,7 +140,7 @@ export function LeaveGuard({
               blocker.reset?.();
             }}
           >
-            Stay
+            繼續編輯
           </button>
           <button
             type="button"
@@ -158,7 +158,7 @@ export function LeaveGuard({
               }
             }}
           >
-            {saving ? "Saving…" : "Save and leave"}
+            {saving ? "儲存中…" : "儲存後離開"}
           </button>
           <button
             type="button"
@@ -168,12 +168,12 @@ export function LeaveGuard({
               blocker.proceed?.();
             }}
           >
-            Discard
+            捨棄變更
           </button>
         </>
       }
     >
-      <p>Your changes have not been saved.</p>
+      <p>這個頁面的變更尚未儲存。</p>
       {unsent ? (
         <p className="studio-field__error" role="alert">
           {unsent}

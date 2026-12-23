@@ -19,17 +19,15 @@ export function FeatureToggle({
     if (!result.ok) {
       toast.show({
         tone: "error",
-        message: result.message ?? "The homepage was not updated.",
+        message: result.message ?? "主頁沒有更新。",
       });
       return;
     }
     const featured = sent.intent === "feature";
     toast.show({
-      message: featured
-        ? "Featured on the homepage"
-        : "Removed from the homepage",
+      message: featured ? "已設為主頁精選" : "已從主頁移除",
       action: {
-        label: "Undo",
+        label: "復原",
         onAction: () =>
           action.submit({ intent: featured ? "unfeature" : "feature" }),
       },
@@ -39,24 +37,22 @@ export function FeatureToggle({
   if (meta.status === "archived") {
     return (
       <div className="projects-feature">
-        <p className="studio-field__label">Homepage</p>
-        <p className="studio-hint">
-          Archived projects cannot be featured. Restore it first.
-        </p>
+        <p className="studio-field__label">主頁</p>
+        <p className="studio-hint">已封存的作品無法設為精選，請先還原。</p>
       </div>
     );
   }
 
   const state = meta.featured
     ? meta.status === "published"
-      ? "Featured in Selected work. Order it from the Projects list."
-      : "Featured, but not on the homepage until it is published."
-    : `Not featured. The homepage shows up to ${limit} featured projects.`;
+      ? "已列入「精選作品」。順序請在「作品」清單調整。"
+      : "已設為精選，但要發布後才會出現在主頁。"
+    : `未設為精選。主頁最多顯示 ${limit} 個精選作品。`;
 
   return (
     <div className="projects-feature">
       <div className="projects-feature__text">
-        <p className="studio-field__label">Homepage</p>
+        <p className="studio-field__label">主頁</p>
         <p className="studio-hint">{state}</p>
       </div>
       <button
@@ -68,9 +64,9 @@ export function FeatureToggle({
           action.submit({ intent: meta.featured ? "unfeature" : "feature" })
         }
       >
-        {meta.featured ? "Remove from homepage" : "Feature on homepage"}
+        {meta.featured ? "從主頁移除" : "設為主頁精選"}
       </button>
-      <p className="projects-feature__live">Applies immediately</p>
+      <p className="projects-feature__live">立即生效</p>
     </div>
   );
 }
