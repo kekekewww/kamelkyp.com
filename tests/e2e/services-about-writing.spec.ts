@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectNoPersonalName } from "./helpers/brand";
+import { expectClosedWizard } from "./helpers/commission";
 
 test("services overview lists the three groups with real starting prices", async ({
   page,
@@ -34,6 +35,7 @@ test("service page price = active price rule = wizard quote", async ({
   expect(pagePrice).toBe("NT$4,000");
 
   await page.addInitScript(() => localStorage.clear());
+  if (await expectClosedWizard(page, "/zh/commission/mixing/vocal")) return;
   await page.goto("/zh/commission/mixing/vocal");
   await page.locator('[data-draft-ready="true"]').waitFor();
   const quote = page.locator(".quote-summary");

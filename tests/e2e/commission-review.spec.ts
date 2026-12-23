@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectClosedWizard } from "./helpers/commission";
 
 async function fillFullMix(page: Page) {
   await page.getByLabel("Preferred name").fill("Artist K");
@@ -21,6 +22,7 @@ async function fillFullMix(page: Page) {
 test("full mix can be reviewed and edited before validation", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page, "/en/commission/mixing/full")) return;
   await page.goto("/en/commission/mixing/full");
   await fillFullMix(page);
   await page.getByRole("button", { name: "Next" }).click();
@@ -42,6 +44,7 @@ test("full mix can be reviewed and edited before validation", async ({
 test("refresh restores the valid draft but not term acceptance", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page, "/en/commission/mixing/full")) return;
   await page.goto("/en/commission/mixing/full");
   await page.evaluate(() => localStorage.clear());
   await fillFullMix(page);

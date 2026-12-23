@@ -4,13 +4,19 @@
  * immutable, so no other home test would see a fresh database again.
  */
 import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { getStudioHome } from "../../app/lib/cms/repositories/studio-home.server";
 import { getStudioCounts } from "../../app/lib/cms/studio/attention.server";
 import {
   TERM_DOCUMENT_IDS,
   type TermDocumentId,
 } from "../../app/lib/commission/term-outline";
+
+beforeAll(async () => {
+  await env.DB.prepare(
+    "UPDATE site_switch SET commission_enabled = 1 WHERE id = 1",
+  ).run();
+});
 
 // Seeded prices are active from 2026-08-10.
 const NOW = new Date("2026-10-28T00:00:00.000Z");

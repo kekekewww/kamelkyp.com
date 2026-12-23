@@ -1,4 +1,16 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+
+// The shared preview must stay closed even while legal fixtures are active.
+// The isolated local run explicitly opts in to exercise the complete wizard.
+export async function expectClosedWizard(
+  page: Page,
+  path = "/en/commission/mixing/full",
+) {
+  if (process.env.E2E_LOOPBACK === "1") return false;
+  expect((await page.goto(path))?.status()).toBe(404);
+  await expect(page.locator("[data-draft-ready]")).toHaveCount(0);
+  return true;
+}
 
 export async function installTurnstileMock(page: Page) {
   await page.route("**/turnstile/v0/api.js?render=explicit", (route) =>

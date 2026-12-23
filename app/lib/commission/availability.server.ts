@@ -1,9 +1,9 @@
 /**
  * Commission availability (wp2 §4.6). One definition of "open" for the public
  * category chooser, the wizard and the Studio readiness tables: a commission
- * service accepts commissions in a locale when it has an active price rule
- * and the common terms, the privacy notice and its own service terms are
- * published and effective in that locale. Missing rows close the form
+ * service accepts commissions only with explicit opt-in, an active price rule
+ * and effective publications for the common terms, privacy notice and
+ * service terms in that locale. Missing rows close the form
  * gracefully (404 / empty state), never with a 500.
  */
 import { getCommissionServiceNames } from "../cms/public/services.server";
@@ -21,7 +21,32 @@ import {
   type PublishedTermDocument,
 } from "./terms-repository.server";
 
+/** The publishing workflow never changes this independent switch. */
+export async function isCommissionEnabled(db: D1Database): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT commission_enabled FROM site_switch WHERE id = 1")
+    .first<{ commission_enabled: number }>();
+  return row?.commission_enabled === 1;
+}
+
+export function commissionClosedResponse(locale: Locale) {
+  return Response.json(
+    {
+      ok: false,
+      error: {
+        code: "commission_closed",
+        message:
+          locale === "zh"
+            ? "目前未開放線上委託。"
+            : "Online commissions are closed.",
+      },
+    },
+    { status: 403, headers: { "cache-control": "no-store" } },
+  );
+}
+
 export type CommissionReadiness = {
+  enabled: boolean;
   serviceId: ServiceId;
   /** Status of the marketing row (`services`), null when it is missing. */
   serviceStatus: EntryStatus | null;
@@ -56,7 +81,7 @@ export async function getCommissionReadiness(
   now: Date,
 ): Promise<CommissionReadiness[]> {
   const at = now.toISOString();
-  const [statusRows, pointerRows, prices] = await Promise.all([
+  const [statusRows, pointerRows, prices, enabled] = await Promise.all([
     db
       .prepare(
         "SELECT commission_service_id AS id, status FROM services WHERE commission_service_id IS NOT NULL",
@@ -69,6 +94,7 @@ export async function getCommissionReadiness(
       .bind(at)
       .all<{ document_id: TermDocumentId; locale: Locale }>(),
     Promise.all(SERVICE_IDS.map((id) => activePrice(db, id, at))),
+    isCommissionEnabled(db),
   ]);
   const statuses = new Map(
     statusRows.results.map((row) => [row.id, row.status]),
@@ -91,10 +117,11 @@ export async function getCommissionReadiness(
         (documentId) => !effective.has(`${documentId}:${locale}`),
       );
       terms[locale] = { ready: missing.length === 0, missing };
-      open[locale] = rule !== null && missing.length === 0;
+      open[locale] = enabled && rule !== null && missing.length === 0;
     }
     return {
       serviceId,
+      enabled,
       serviceStatus: statuses.get(serviceId) ?? null,
       price: rule ? { versionId: rule.versionId, baseTwd: rule.baseTwd } : null,
       terms,
@@ -119,6 +146,7 @@ export async function loadCommissionWizard(
   serviceName: string;
   fxSnapshot: FxSnapshot | null;
 } | null> {
+  if (!(await isCommissionEnabled(db))) return null;
   const at = now.toISOString();
   let priceRule: PriceRule;
   let terms: PublishedTermDocument[];

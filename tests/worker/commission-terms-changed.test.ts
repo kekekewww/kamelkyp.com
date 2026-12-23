@@ -38,6 +38,9 @@ const draft = {
 };
 
 beforeAll(async () => {
+  await env.DB.prepare(
+    "UPDATE site_switch SET commission_enabled = 1 WHERE id = 1",
+  ).run();
   for (const locale of ["zh", "en"] as const) {
     for (const documentId of ["common", "privacy", "full-mix"]) {
       const id = `changed-${documentId}-${locale}-v2`;

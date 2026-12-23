@@ -3,6 +3,7 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 import {
   cleanupFixtures,
   E2E_DATABASE,
+  executeFixture,
   seedFixtures,
 } from "./e2e-fixtures.mjs";
 
@@ -68,6 +69,13 @@ try {
     ...localDatabase,
   ]);
   seedFixtures(localDatabase, testEnvironment);
+  // Only this isolated local D1 exercises the old opt-in workflow. Never
+  // include this fixture in the common list applied to a shared preview.
+  executeFixture(
+    "tests/fixtures/commission-loopback.sql",
+    localDatabase,
+    testEnvironment,
+  );
   run(
     process.execPath,
     [
@@ -80,6 +88,16 @@ try {
   );
 } finally {
   // The runner is ephemeral; a failed cleanup must not mask the test failure.
+  try {
+    executeFixture(
+      "tests/fixtures/commission-loopback-cleanup.sql",
+      localDatabase,
+      testEnvironment,
+    );
+  } catch {
+    console.error("Local commission fixture cleanup failed.");
+    process.exitCode = 1;
+  }
   cleanupFixtures(localDatabase, testEnvironment);
   await Promise.all([
     rm(generatedConfig, { force: true }),

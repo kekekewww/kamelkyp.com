@@ -295,10 +295,8 @@ const LOCALES: readonly Locale[] = ["zh", "en"];
 
 /**
  * A single row for the commission forms that are closed in a locale while
- * their service page is published (wp2 §4.6): no active price, or a term
- * document not in effect. Production starts without terms, so the row stays
- * until the general terms, the privacy notice and the service terms are
- * published in both locales. The detail names each missing document the way
+ * their service page is published (wp2 §4.6): disabled, no active price, or a term
+ * document not in effect. The detail names each missing document the way
  * the Terms page does ("服務條款 · 完整歌曲混音"), with the locales it lacks.
  */
 function commissionClosedRow({
@@ -322,6 +320,7 @@ function commissionClosedRow({
   const reasons = [
     ...(priceMissing ? ["沒有生效中的價格"] : []),
     ...(documents.length > 0 ? [`缺少條款：${documents.join("、")}`] : []),
+    ...(!closed[0]?.enabled ? ["線上委託開關已關閉"] : []),
   ];
   return {
     key: "commission-closed",

@@ -106,6 +106,7 @@ function indexData(): TermsIndexData {
           zh: { ready: false, missing: ["privacy", "full-mix"] },
           en: { ready: false, missing: ["common", "privacy", "full-mix"] },
         },
+        enabled: true,
         open: { zh: false, en: false },
       },
     ],

@@ -1,6 +1,6 @@
 /**
  * Commission form availability per service and locale (wp2 §4.6), shared by
- * the Pricing and Terms indexes. A form is open when the service has an
+ * the Pricing and Terms indexes. A form is open when enabled and the service has an
  * active price and the general terms, the privacy notice and its service
  * terms are in effect in that locale. Status is always a word.
  */
@@ -21,6 +21,7 @@ const FX_PROBLEM: Record<Exclude<FxStatus["state"], "ok">, string> = {
 
 function closedReason(item: CommissionReadiness, locale: Locale): string {
   const reasons: string[] = [];
+  if (!item.enabled) reasons.push("線上委託開關已關閉");
   if (!item.price) reasons.push("沒有生效中的價格");
   const missing = item.terms[locale].missing;
   if (missing.length > 0) {
