@@ -25,7 +25,7 @@ async function removeStaleRows(
 ): Promise<number> {
   const rows = await db
     .prepare(
-      `SELECT id, storage_key FROM media_assets
+      `SELECT id FROM media_assets
        WHERE state <> 'ready' AND created_at < ?1
          AND NOT EXISTS (
            SELECT 1 FROM media_usages u WHERE u.asset_id = media_assets.id AND u.scope = 'published'
@@ -33,15 +33,22 @@ async function removeStaleRows(
        ORDER BY created_at LIMIT ?2`,
     )
     .bind(cutoff, ROW_BATCH)
-    .all<{ id: string; storage_key: string | null }>();
+    .all<{ id: string }>();
   if (rows.results.length === 0) return 0;
-  await db
+  // Only objects whose row this statement really removed may be deleted: an
+  // upload can turn `ready` between the SELECT above and here.
+  const deleted = await db
     .prepare(
-      "DELETE FROM media_assets WHERE state <> 'ready' AND id IN (SELECT value FROM json_each(?))",
+      `DELETE FROM media_assets
+       WHERE state <> 'ready' AND id IN (SELECT value FROM json_each(?))
+         AND NOT EXISTS (
+           SELECT 1 FROM media_usages u WHERE u.asset_id = media_assets.id AND u.scope = 'published'
+         )
+       RETURNING storage_key`,
     )
     .bind(JSON.stringify(rows.results.map((row) => row.id)))
-    .run();
-  const keys = rows.results
+    .all<{ storage_key: string | null }>();
+  const keys = deleted.results
     .map((row) => row.storage_key)
     .filter((key): key is string => Boolean(key));
   if (bucket && keys.length > 0) {
@@ -51,7 +58,7 @@ async function removeStaleRows(
       // Left as orphans; the orphan pass retries them next time.
     }
   }
-  return rows.results.length;
+  return deleted.results.length;
 }
 
 async function referencedKeys(
