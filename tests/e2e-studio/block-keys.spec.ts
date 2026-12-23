@@ -53,7 +53,9 @@ test("a freshly loaded editor keeps its block keys through moves", async ({
       await paragraphs.last().fill(text);
     }
     await page.keyboard.press("ControlOrMeta+s");
-    await expect(topSaveState(page)).toHaveText(/^已儲存 [上下]午 \d{1,2}:\d\d$/);
+    await expect(topSaveState(page)).toHaveText(
+      /^已儲存 [上下]午 \d{1,2}:\d\d$/,
+    );
 
     // Two fresh loads: the first one renders the blocks on the server once
     // more, as another request in the same isolate would.
