@@ -1,0 +1,295 @@
+import { base64url, decodeProtectedHeader, jwtVerify, SignJWT } from "jose";
+import { z } from "zod";
+import {
+  canonicalMimeType,
+  checkUploadDeclaration,
+  matchesSignature,
+  SIGNATURE_BYTES,
+} from "../cms/media/signatures";
+import type { Env } from "../env.server";
+
+type Storage = Pick<Env, "DB" | "MEDIA">;
+type CanPlay = (trackId: string, audioId: string) => Promise<boolean>;
+
+const analysis = z.object({
+  durationMs: z.number().int().positive().max(3600000),
+  waveform: z.array(z.number().min(0).max(1)).min(1).max(36000),
+  volume: z.number().min(0).max(1),
+});
+
+// Storage format: independently authenticated 512 KiB blocks with 16-byte tags.
+// Fresh AES and ticket-signing keys per upload. A block number is unique for
+// its AES key because the entire object is written once and never overwritten.
+const BLOCK = 512 * 1024;
+const TAG = 16;
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
+function fail(status: number): never {
+  throw new Response(null, { status, headers: NO_STORE });
+}
+
+function algorithm(index: number) {
+  const iv = new Uint8Array(12);
+  new DataView(iv.buffer).setUint32(8, index);
+  return { name: "AES-GCM", iv };
+}
+
+function aesKey(keys: Uint8Array) {
+  return crypto.subtle.importKey("raw", keys.slice(0, 32), "AES-GCM", false, [
+    "encrypt",
+    "decrypt",
+  ]);
+}
+
+async function encryptUpload(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  output: FixedLengthStream,
+  key: CryptoKey,
+  size: number,
+  pending: Uint8Array[],
+) {
+  const writer = output.writable.getWriter();
+  let index = 0;
+  let seen = 0;
+  let used = 0;
+  const block = new Uint8Array(BLOCK);
+  try {
+    for (;;) {
+      const { value, done } = pending.length
+        ? { value: pending.shift() as Uint8Array, done: false }
+        : await reader.read();
+      if (done) break;
+      seen += value.byteLength;
+      if (seen > size) fail(422);
+      let offset = 0;
+      while (offset < value.byteLength) {
+        const n = Math.min(BLOCK - used, value.byteLength - offset);
+        block.set(value.subarray(offset, offset + n), used);
+        offset += n;
+        used += n;
+        if (used === BLOCK || (seen === size && offset === value.byteLength)) {
+          const bytes = block.subarray(0, used);
+          await writer.write(
+            await crypto.subtle.encrypt(algorithm(index++), key, bytes),
+          );
+          used = 0;
+        }
+      }
+    }
+    if (seen !== size) fail(422);
+    await writer.close();
+  } catch (error) {
+    await writer.abort().catch(() => {});
+    await reader.cancel().catch(() => {});
+    throw error;
+  }
+}
+
+/** Owner authorization and CSRF checks must precede this raw-body upload. */
+export async function uploadAudio(
+  env: Storage,
+  request: Request,
+  metadata: z.input<typeof analysis>,
+) {
+  if (!env.MEDIA) fail(503);
+  const parsed = analysis.safeParse(metadata);
+  if (!parsed.success || !request.body) fail(422);
+  const length = request.headers.get("Content-Length");
+  if (!length || !/^\d{1,12}$/.test(length)) fail(411);
+  const size = Number(length);
+  const mime = canonicalMimeType(request.headers.get("Content-Type"), "");
+  const check = checkUploadDeclaration(
+    { sizeBytes: size, mimeType: mime },
+    "audio",
+  );
+  if (!check.ok) fail(check.status);
+
+  // Validate before opening an R2 write, even for split signatures.
+  const reader = request.body.getReader();
+  const pending: Uint8Array[] = [];
+  const head = new Uint8Array(Math.min(size, SIGNATURE_BYTES));
+  let filled = 0;
+  while (filled < head.length) {
+    const { value, done } = await reader.read();
+    if (done) fail(422);
+    if (!value.length) continue;
+    pending.push(value);
+    const part = value.subarray(0, head.length - filled);
+    head.set(part, filled);
+    filled += part.length;
+  }
+  if (!matchesSignature(mime, head)) {
+    await reader.cancel().catch(() => {});
+    fail(415);
+  }
+  const id = crypto.randomUUID();
+  const path = `deck/${crypto.randomUUID()}`;
+  const keys = crypto.getRandomValues(new Uint8Array(64));
+  const sizeEncrypted = size + Math.ceil(size / BLOCK) * TAG;
+  const pipe = new FixedLengthStream(sizeEncrypted);
+  const key = await aesKey(keys);
+  const [encrypted, stored] = await Promise.allSettled([
+    encryptUpload(reader, pipe, key, size, pending),
+    env.MEDIA.put(path, pipe.readable, {
+      httpMetadata: {
+        contentType: "application/octet-stream",
+        cacheControl: "no-store",
+      },
+    }),
+  ]);
+  if (encrypted.status === "rejected" && encrypted.reason instanceof Response) {
+    throw encrypted.reason;
+  }
+  if (
+    encrypted.status === "rejected" ||
+    stored.status === "rejected" ||
+    stored.value.size !== sizeEncrypted
+  ) {
+    fail(502);
+  }
+  const { durationMs, waveform, volume } = parsed.data;
+  await env.DB.prepare(
+    `INSERT INTO deck_audio
+     (id, storage_key, key_bytes, mime_type, size_bytes, duration_ms, waveform_json, volume, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(
+      id,
+      path,
+      base64url.encode(keys),
+      mime,
+      size,
+      durationMs,
+      JSON.stringify(waveform),
+      volume,
+      new Date().toISOString(),
+    )
+    .run();
+  return { id };
+}
+
+async function loadAudio(env: Storage, id: string) {
+  const audio = await env.DB.prepare(
+    "SELECT storage_key, key_bytes, mime_type, size_bytes FROM deck_audio WHERE id = ?",
+  )
+    .bind(id)
+    .first<{
+      storage_key: string;
+      key_bytes: string;
+      mime_type: string;
+      size_bytes: number;
+    }>();
+  if (!audio) fail(404);
+  return { ...audio, keys: base64url.decode(audio.key_bytes) };
+}
+
+export async function issueTicket(
+  env: Storage,
+  trackId: string,
+  audioId: string,
+  canPlay: CanPlay,
+  now = Date.now(),
+) {
+  if (!env.MEDIA) fail(503);
+  if (!(await canPlay(trackId, audioId))) fail(403);
+  const audio = await loadAudio(env, audioId);
+  const exp = Math.floor(now / 1000) + 180;
+  const token = await new SignJWT({})
+    .setProtectedHeader({ alg: "HS256", kid: audioId })
+    .setSubject(trackId)
+    .setAudience("deck")
+    .setJti(crypto.randomUUID())
+    .setExpirationTime(exp)
+    .sign(audio.keys.subarray(32));
+  return { token, expiresAt: exp * 1000 };
+}
+
+/** A single request can fetch at most one block's worth, even with bytes=0-. */
+function rangeFor(header: string | null, size: number) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(header ?? "bytes=0-");
+  if (!match || (!match[1] && !match[2])) return null;
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Number(match[2]) : size - 1;
+  if (start >= size || end < start) return null;
+  return { start, end: Math.min(end, size - 1, start + BLOCK - 1) };
+}
+
+export async function serveAudio(
+  env: Storage,
+  request: Request,
+  token: string,
+  canPlay: CanPlay,
+) {
+  if (!env.MEDIA) fail(503);
+  if (!["GET", "HEAD"].includes(request.method)) fail(405);
+  if (!token || token.length > 2048) fail(403);
+  let id: string | undefined;
+  try {
+    id = decodeProtectedHeader(token).kid;
+  } catch {
+    fail(403);
+  }
+  if (typeof id !== "string" || id.length !== 36) fail(403);
+  const audio = await loadAudio(env, id);
+  const { payload } = await jwtVerify(token, audio.keys.subarray(32), {
+    algorithms: ["HS256"],
+    audience: "deck",
+    requiredClaims: ["exp", "sub"],
+  }).catch(() => fail(403));
+  if (typeof payload.sub !== "string" || !(await canPlay(payload.sub, id)))
+    fail(403);
+
+  const size = audio.size_bytes;
+  const headers = new Headers({
+    ...NO_STORE,
+    "Accept-Ranges": "bytes",
+    "Content-Type": audio.mime_type,
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Content-Type-Options": "nosniff",
+  });
+  const requested = request.headers.get("Range");
+  if (request.method === "HEAD" && !requested) {
+    headers.set("Content-Length", String(size));
+    return new Response(null, { headers });
+  }
+  const range = rangeFor(requested, size);
+  if (!range) {
+    headers.set("Content-Range", `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  const { start, end } = range;
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  if (request.method === "HEAD")
+    return new Response(null, { status: 206, headers });
+
+  // At most two adjacent encrypted blocks, fetched in one R2 operation.
+  const first = Math.floor(start / BLOCK);
+  const last = Math.floor(end / BLOCK);
+  const offset = first * (BLOCK + TAG);
+  const length = Math.min(size, (last + 1) * BLOCK) + (last + 1) * TAG - offset;
+  const object = await env.MEDIA.get(audio.storage_key, {
+    range: { offset, length },
+  });
+  if (!object) fail(404);
+  const encrypted = await object.arrayBuffer();
+  if (encrypted.byteLength !== length) fail(502);
+  const key = await aesKey(audio.keys);
+  const result = new Uint8Array(end - start + 1);
+  for (let index = first; index <= last; index++) {
+    const position = (index - first) * (BLOCK + TAG);
+    const bytes = encrypted.slice(position, position + BLOCK + TAG);
+    const plain = await crypto.subtle
+      .decrypt(algorithm(index), key, bytes)
+      .catch(() => fail(502));
+    const from = Math.max(start, index * BLOCK);
+    const to = Math.min(end + 1, (index + 1) * BLOCK);
+    result.set(
+      new Uint8Array(plain, from - index * BLOCK, to - from),
+      from - start,
+    );
+  }
+  return new Response(result, { status: 206, headers });
+}

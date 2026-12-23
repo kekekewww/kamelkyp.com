@@ -11,6 +11,7 @@
  * before the change.
  */
 import { expect, type Page, test } from "@playwright/test";
+import { expectClosedWizard } from "./helpers/commission";
 
 const WIDE = { width: 1440, height: 900 };
 const NARROW = { width: 390, height: 844 };
@@ -89,6 +90,7 @@ test("the legal closing line keeps its grid column and zero margins", async ({
 test("the quote summary keeps its heading size and two-column rows", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page, "/en/commission/mixing/full")) return;
   await openWizard(page, "en");
   const size = await textH3Size(page, ".quote-summary");
   const headings = page.locator(".quote-summary h2");
@@ -110,6 +112,7 @@ test("the quote summary keeps its heading size and two-column rows", async ({
 test("the zh quote summary heading keeps its size and line height", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page, "/zh/commission/mixing/full")) return;
   await openWizard(page, "zh");
   const heading = page.locator(".quote-summary h2").first();
   const size = await textH3Size(page, ".quote-summary");

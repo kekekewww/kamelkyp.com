@@ -15,6 +15,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { expectNoPersonalName } from "./helpers/brand";
+import { expectClosedWizard } from "./helpers/commission";
 import { expectOwnerGate } from "./helpers/owner-gate";
 
 test("language preference, identity and responsive introduction meet the brief", async ({
@@ -97,6 +98,7 @@ test("commission form is link-only, local-first and shows non-compounding studen
   page,
 }) => {
   await page.addInitScript(() => localStorage.clear());
+  if (await expectClosedWizard(page, "/zh/commission/mixing/full")) return;
   await page.goto("/zh/commission/mixing/full");
   await page.locator('[data-draft-ready="true"]').waitFor();
 

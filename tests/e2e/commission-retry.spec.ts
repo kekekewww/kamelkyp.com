@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import {
   completeValidFullMix,
+  expectClosedWizard,
   installTurnstileMock,
 } from "./helpers/commission";
 
 test("mail failure preserves the draft and retry Case ID", async ({ page }) => {
+  if (await expectClosedWizard(page)) return;
   await installTurnstileMock(page);
   let attempts = 0;
   await page.route("**/api/commission/submit", (route) => {

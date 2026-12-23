@@ -109,6 +109,8 @@ describe("studio route guards", () => {
       file.startsWith("routes/api/studio/"),
     );
     expect(apiFiles.map(([path]) => path).sort()).toEqual([
+      "/api/studio/deck",
+      "/api/studio/deck/audio",
       "/api/studio/media",
       "/api/studio/media-register",
       "/api/studio/media-search",

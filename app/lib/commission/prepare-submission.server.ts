@@ -8,6 +8,7 @@ import {
 } from "../pricing/fx-repository.server";
 import { getActivePriceRule } from "../pricing/price-repository.server";
 import type { QuoteBreakdown } from "../pricing/types";
+import { isCommissionEnabled } from "./availability.server";
 import { type CommissionDraft, CommissionDraftSchema } from "./schema";
 import { getActiveTerms } from "./terms-repository.server";
 
@@ -74,6 +75,9 @@ export async function prepareSubmission(input: {
    */
   retry?: boolean;
 }): Promise<PreparedSubmission> {
+  // Also guard direct callers and retries, independently of the HTTP entry points.
+  if (!(await isCommissionEnabled(input.db)))
+    throw new Error("commission_closed");
   const normalizedDraft = CommissionDraftSchema.parse(input.rawDraft);
   if (!input.termsAccepted) throw new Error("terms_not_accepted");
 

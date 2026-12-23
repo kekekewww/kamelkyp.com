@@ -117,6 +117,7 @@ function readiness(open: boolean): CommissionReadiness[] {
         : { ready: false, missing: ["common"] },
       en: { ready: true, missing: [] },
     },
+    enabled: true,
     open: { zh: open, en: true },
   }));
 }

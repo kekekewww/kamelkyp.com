@@ -32,6 +32,9 @@ const validFullMixDraft = {
 };
 
 beforeAll(async () => {
+  await env.DB.prepare(
+    "UPDATE site_switch SET commission_enabled = 1 WHERE id = 1",
+  ).run();
   const versions = [
     ["prepare-common-zh-v1", "common"],
     ["prepare-full-zh-v1", "full-mix"],

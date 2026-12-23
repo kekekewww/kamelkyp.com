@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 import {
   completeValidFullMix,
+  expectClosedWizard,
   installTurnstileMock,
 } from "./helpers/commission";
 
 test("successful submit clears draft and shows limited confirmation", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page)) return;
   await installTurnstileMock(page);
   await page.route("**/api/commission/submit", (route) =>
     route.fulfill({
@@ -56,6 +58,7 @@ test("successful submit clears draft and shows limited confirmation", async ({
 test("a pending draft autosave cannot restore the draft after submit", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page)) return;
   // Paused timers keep the 300 ms draft autosave pending through submit; the
   // success navigation is held open while time advances past the debounce.
   await page.clock.install({ time: new Date("2026-08-10T12:00:00Z") });

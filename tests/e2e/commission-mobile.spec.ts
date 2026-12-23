@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { expectClosedWizard } from "./helpers/commission";
 
 test("commission flow fits a 390px viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  if (await expectClosedWizard(page, "/zh/commission/mixing/full")) return;
   await page.goto("/zh/commission/mixing/full");
 
   expect(

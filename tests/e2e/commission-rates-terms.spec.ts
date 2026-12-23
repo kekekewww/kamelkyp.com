@@ -6,11 +6,14 @@
  * effective terms, which the loopback fixture provides).
  */
 import { expect, test } from "@playwright/test";
+import { expectClosedWizard } from "./helpers/commission";
 
 test("the simple-transition wizard labels its rates from the active rule (zh)", async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.clear());
+  if (await expectClosedWizard(page, "/zh/commission/song-transition/simple"))
+    return;
   await page.goto("/zh/commission/song-transition/simple");
   await page.locator('[data-draft-ready="true"]').waitFor();
   for (const label of [
@@ -27,6 +30,8 @@ test("the simple-transition wizard labels its rates from the active rule (en)", 
   page,
 }) => {
   await page.addInitScript(() => localStorage.clear());
+  if (await expectClosedWizard(page, "/en/commission/song-transition/simple"))
+    return;
   await page.goto("/en/commission/song-transition/simple");
   await page.locator('[data-draft-ready="true"]').waitFor();
   for (const label of [
@@ -54,6 +59,11 @@ test("the legal pages show the versions in effect", async ({ page }) => {
 test("the mixing chooser lists both open mixing services", async ({ page }) => {
   await page.goto("/zh/commission/mixing");
   const main = page.getByRole("main");
+  if (process.env.E2E_LOOPBACK !== "1") {
+    await expect(main.getByText("目前沒有開放線上委託的服務")).toBeVisible();
+    await expect(main.getByRole("link", { name: "選擇此服務" })).toHaveCount(0);
+    return;
+  }
   await expect(
     main.getByRole("heading", { name: "完整歌曲混音" }),
   ).toBeVisible();

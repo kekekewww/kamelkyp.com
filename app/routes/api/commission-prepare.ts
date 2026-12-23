@@ -1,6 +1,10 @@
 import type { ActionFunctionArgs } from "react-router";
 import { z } from "zod";
 import { cloudflareContext } from "../../lib/cloudflare/context";
+import {
+  commissionClosedResponse,
+  isCommissionEnabled,
+} from "../../lib/commission/availability.server";
 import { prepareSubmission } from "../../lib/commission/prepare-submission.server";
 import { enforceSubmissionRateLimit } from "../../lib/commission/submission-rate-limit.server";
 import { isLocale, type Locale } from "../../lib/i18n/locale";
@@ -79,6 +83,7 @@ function safeErrorCode(error: unknown): string {
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
+  const env = context.get(cloudflareContext).env;
   let locale: Locale = "zh";
   let serviceId: string | undefined;
   const rayId = request.headers.get("CF-Ray") ?? undefined;
@@ -88,6 +93,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
     const parsed = EnvelopeSchema.parse(rawEnvelope);
     if (!isLocale(parsed.locale)) throw new Error("locale_invalid");
     locale = parsed.locale;
+    if (!(await isCommissionEnabled(env.DB)))
+      return commissionClosedResponse(locale);
     if (
       typeof parsed.draft === "object" &&
       parsed.draft !== null &&
@@ -98,7 +105,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
       serviceId = parsed.draft.serviceId;
     }
 
-    const env = context.get(cloudflareContext).env;
     const requestIp = request.headers.get("CF-Connecting-IP");
     await enforceSubmissionRateLimit(env.SUBMISSION_RATE_LIMITER, requestIp);
 
@@ -135,6 +141,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
+    if (error instanceof Error && error.message === "commission_closed")
+      return commissionClosedResponse(locale);
     const code = safeErrorCode(error);
     const status = code === "submission_rate_limited" ? 429 : 400;
     console.error(JSON.stringify({ code, serviceId, rayId }));

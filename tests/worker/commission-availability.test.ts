@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import type { ActionFunctionArgs } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createCloudflareContextProvider } from "../../app/lib/cloudflare/context";
 import {
   getCommissionReadiness,
@@ -11,6 +11,12 @@ import type { Env } from "../../app/lib/env.server";
 import { action as prepareAction } from "../../app/routes/api/commission-prepare";
 import { action as submitAction } from "../../app/routes/api/commission-submit";
 import { createTestEnv } from "../helpers/test-env";
+
+beforeAll(async () => {
+  await env.DB.prepare(
+    "UPDATE site_switch SET commission_enabled = 1 WHERE id = 1",
+  ).run();
+});
 
 const NOW = new Date("2026-10-13T00:00:00.000Z");
 const BODY = '[{"key":"test","title":"Test","text":"Test terms"}]';

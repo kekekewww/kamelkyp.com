@@ -66,6 +66,9 @@ async function publish(ids: string[], at: string) {
 }
 
 beforeAll(async () => {
+  await env.DB.prepare(
+    "UPDATE site_switch SET commission_enabled = 1 WHERE id = 1",
+  ).run();
   await insertVersions(v1, 1);
   await insertVersions(v2, 2);
   await publish(v1, "2026-08-10T00:00:00Z");

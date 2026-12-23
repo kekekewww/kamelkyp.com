@@ -1,6 +1,10 @@
 import type { ActionFunctionArgs } from "react-router";
 import { z } from "zod";
 import { cloudflareContext } from "../../lib/cloudflare/context";
+import {
+  commissionClosedResponse,
+  isCommissionEnabled,
+} from "../../lib/commission/availability.server";
 import { enforceSubmissionRateLimit } from "../../lib/commission/submission-rate-limit.server";
 import { submitCommission } from "../../lib/commission/submit.server";
 import { isLocale, type Locale } from "../../lib/i18n/locale";
@@ -91,10 +95,12 @@ export async function action({ request, context }: ActionFunctionArgs) {
   let locale: Locale = "zh";
   let serviceId: string | undefined;
   try {
-    await enforceSubmissionRateLimit(env.SUBMISSION_RATE_LIMITER, requestIp);
     const parsed = EnvelopeSchema.parse(await request.json());
     if (!isLocale(parsed.locale)) throw new Error("locale_invalid");
     locale = parsed.locale;
+    if (!(await isCommissionEnabled(env.DB)))
+      return commissionClosedResponse(locale);
+    await enforceSubmissionRateLimit(env.SUBMISSION_RATE_LIMITER, requestIp);
     if (
       typeof parsed.draft === "object" &&
       parsed.draft !== null &&
@@ -154,6 +160,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
+    if (error instanceof Error && error.message === "commission_closed")
+      return commissionClosedResponse(locale);
     const code = safeCode(error);
     console.error(JSON.stringify({ code, serviceId, rayId }));
     // Terms published while the page was open: the visitor reloads to read

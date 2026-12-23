@@ -344,6 +344,9 @@ export function MusicListView({ data }: { data: MusicListData }) {
       }
     >
       <div className="studio-music">
+        <Link className="studio-link" to="/studio/music/deck">
+          前後試聽與多檔上傳
+        </Link>
         <ShowreelSlot showreel={data.showreel} submit={submit} />
         <Filters data={data} />
         <p className="visually-hidden" aria-live="assertive">

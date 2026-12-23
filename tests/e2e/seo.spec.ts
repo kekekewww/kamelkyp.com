@@ -213,7 +213,12 @@ test("commission workflow pages are noindex; the landing page is canonical", asy
 }) => {
   const origin = await siteOrigin(request);
   for (const path of ["/en/commission/mixing", "/en/commission/mixing/full"]) {
-    await page.goto(path);
+    const response = await page.goto(path);
+    if (!loopback && path.endsWith("/full")) {
+      expect(response?.status()).toBe(404);
+      expect(response?.headers()["x-robots-tag"]).toContain("noindex");
+      continue;
+    }
     await expect(
       page.locator('meta[name="robots"][content="noindex"]'),
       path,

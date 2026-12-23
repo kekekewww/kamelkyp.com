@@ -11,6 +11,7 @@
 import { expect, test } from "@playwright/test";
 import {
   completeValidFullMix,
+  expectClosedWizard,
   installTurnstileMock,
 } from "./helpers/commission";
 
@@ -27,6 +28,7 @@ interface SubmitBody {
 test("terms changed: Reload brings the new versions, resets the acceptance and keeps the draft", async ({
   page,
 }) => {
+  if (await expectClosedWizard(page)) return;
   await installTurnstileMock(page);
   const bodies: SubmitBody[] = [];
   await page.route("**/api/commission/submit", (route) => {
