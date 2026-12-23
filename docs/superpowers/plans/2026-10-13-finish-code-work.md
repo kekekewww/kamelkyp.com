@@ -251,7 +251,7 @@ Rules for wave 1:
 - Do not keep merge conflicts in the main checkout (`D:/Developing/kamelkyp.com`): build-config discovery walks up to its
   `package.json`, and a conflicted copy breaks every worktree's build.
 - Commits end with the attribution trailer. Pushing branches, opening PRs, dispatching workflows and deploying happen
-  only with Kevin's go-ahead (§7.2). Agents never merge their own PRs: Kevin merges each one, and only after he has
+  only with the owner's go-ahead (§7.2). Agents never merge their own PRs: the owner merges each one, and only after having
   accepted its deployed preview by hand (release-checklist B, A11).
 
 ### 4.3 Integration lane (serialized)
@@ -277,11 +277,11 @@ One package at a time, in the merge order of §5. For the package whose turn it 
 5. If a run ends with every remaining test at `ECONNREFUSED`, rerun once (known wrangler proxy flake). `route_404`
    `[ERROR]` lines are expected app logs.
 6. Push, open (or un-draft) the PR and wait for the required checks `ci` (jobs `quality` and `worker`), `e2e` and
-   `Cloud configuration contract`. Then hand the PR to Kevin and stop: the agent does **not** merge it (A11). Kevin
-   merges only after the `preview` workflow has deployed the PR and he has accepted that preview by hand
+   `Cloud configuration contract`. Then hand the PR to the owner and stop: the agent does **not** merge it (A11). The owner
+   merges only after the `preview` workflow has deployed the PR and they have accepted that preview by hand
    (release-checklist B); only then does the next package's step 1 start. The `preview` workflow **is** a merge
    requirement. On PR #8 it stopped at "Require trusted Preview configuration" ("required preview deployment
-   configuration is missing", run 38035004782) because the `preview` environment lacks secrets/vars; until Kevin
+   configuration is missing", run 38035004782) because the `preview` environment lacks secrets/vars; until the owner
    configures it (A10), the PR waits with that status recorded in it. A failed, skipped or missing preview never
    allows a merge without it. wp3/wp4/wp5's notes on the deployed-preview run apply. `npm run test:e2e:studio` runs
    in no workflow, so the PR body carries the lane's local Studio e2e result (suite counts).
@@ -312,7 +312,7 @@ Record the base SHA in the PR. Then:
    legacy `/admin` still live; Access paths `/studio`, `/studio/*`, `/studio.data`, `/api/studio/*` are on the
    **existing** Access application; the Studio Operations screens and the sidebar Home link are confirmed in
    production; the wp5 §8.1 read-only queries have run and any rows are handled per §7.1 D4.
-5. Kevin merges (after accepting the wp5 preview, release-checklist B, A11) and dispatches the production deploy
+5. The owner merges (after accepting the wp5 preview, release-checklist B, A11) and dispatches the production deploy
    (A8); then run wp5 §6.5 post-deploy checks; roll back by redeploying the previous Worker if they fail.
 
 ### 4.5 Timeline

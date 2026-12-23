@@ -3,6 +3,7 @@
 // @ts-expect-error Node types are not installed; Vitest runs these tests in Node.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DENY_LIST } from "../../app/lib/cms/brand-guard.server";
 
 /**
  * Brand audit (content-architecture §6.5): the only public identity is
@@ -16,26 +17,40 @@ type Term = { label: string; pattern: RegExp };
 
 /** Invisible format characters that can hide inside a name. */
 const INVISIBLE = /[\u{200B}-\u{200F}\u{2060}-\u{2064}\u{FEFF}]/gu;
-/** Separators that can split or join a name: `KevinYang`, `kevin_yang`. */
+/** Separators that can split or join a name. */
 const SEPARATORS = /[\s_\-.]/g;
+
+// Every name comes from the brand guard, so this file spells none of them.
+const LABELS = DENY_LIST.map((term) => term.label);
+const FULL = LABELS.find((label) => label.includes(" ")) as string;
+const [GIVEN, FAMILY] = FULL.split(" ") as [string, string];
+const CJK = LABELS.find((label) => /\p{Script=Han}/u.test(label)) as string;
+const given = GIVEN.toLowerCase();
+const family = FAMILY.toLowerCase();
 
 /**
  * Matched against the folded line with every separator removed, so spacing,
  * `_`, `-` or `.` cannot split these.
  */
-const JOINED: ReadonlyArray<Term> = [
-  { label: "楊子賢", pattern: /楊子賢/ },
-  { label: "子賢", pattern: /子賢/ },
-  { label: "kevinyaungputra", pattern: /kevinyaungputra/ },
-  { label: "Kevin Yang", pattern: /kevinyang|yangkevin/ },
-  { label: "Yaung", pattern: /yaung/ },
-];
+const JOINED: ReadonlyArray<Term> = LABELS.filter(
+  (label) => label !== GIVEN && label !== FAMILY,
+).map((label) => ({
+  label,
+  pattern: new RegExp(
+    label === FULL
+      ? `${given}${family}|${family}${given}`
+      : label.toLowerCase(),
+  ),
+}));
 /**
- * Matched as a whole word, separators read as spaces, so "Kevinson" passes.
- * "Yang" alone is a common surname: collaborator credits such as "Yang Ming"
- * are shown as written, so Yang is denied only next to Kevin (above).
+ * Matched as a whole word, separators read as spaces, so a longer word that
+ * starts with the given name passes. The family name alone is common:
+ * collaborator credits are shown as written, so it is denied only next to the
+ * given name (above).
  */
-const WORDS: ReadonlyArray<Term> = [{ label: "Kevin", pattern: /\bkevin\b/ }];
+const WORDS: ReadonlyArray<Term> = [
+  { label: GIVEN, pattern: new RegExp(`\\b${given}\\b`) },
+];
 
 /**
  * NFKC folds fullwidth and other compatibility forms, invisible characters
@@ -165,31 +180,35 @@ describe("brand audit", () => {
     expect(scan(staticSources)).toEqual([]);
   });
 
+  const fullwidth = (text: string) =>
+    text.replace(/[!-~]/g, (char) =>
+      String.fromCodePoint(char.charCodeAt(0) + 0xfee0),
+    );
+  const split = (text: string, mark: string) =>
+    `${text.slice(0, 2)}${mark}${text.slice(2)}`;
+  const emailLabel = LABELS[2] as string;
+  const lastLabel = LABELS[4] as string;
+
   it.each([
-    ["plain", "Kevin Yang", "Kevin Yang"],
-    ["CJK", "楊子賢", "楊子賢"],
-    ["email", "kevinyaungputra@example.com", "kevinyaungputra"],
-    ["joined", "KevinYang", "Kevin Yang"],
-    ["snake case", "kevin_yang", "Kevin Yang"],
-    ["dotted", "kevin.yang", "Kevin Yang"],
-    ["kebab case", "kevin-yang", "Kevin Yang"],
-    ["surname first", "Yang Kevin", "Kevin Yang"],
-    ["spaced CJK", "楊 子 賢", "楊子賢"],
-    // Escaped so no invisible or lookalike character sits in this file.
-    [
-      "fullwidth",
-      "\u{FF2B}\u{FF45}\u{FF56}\u{FF49}\u{FF4E} \u{FF39}\u{FF41}\u{FF4E}\u{FF47}",
-      "Kevin Yang",
-    ],
-    ["fullwidth alone", "\u{FF4B}\u{FF45}\u{FF56}\u{FF49}\u{FF4E}", "Kevin"],
-    ["ideographic space", "Kevin\u{3000}Yang", "Kevin Yang"],
-    ["zero-width space", "Ke\u{200B}vin", "Kevin"],
-    ["zero-width joiner", "Kevin\u{200D}Yang", "Kevin Yang"],
-    ["word joiner", "Kev\u{2060}in Yang", "Kevin Yang"],
-    ["invisible separator", "Kevin\u{2063}Yang", "Kevin Yang"],
-    ["byte-order mark", "\u{FEFF}kevin", "Kevin"],
-    ["right-to-left mark", "kevin\u{200F}yaung", "Yaung"],
-    ["snake-case word", "by_kevin_", "Kevin"],
+    ["plain", FULL, FULL],
+    ["CJK", CJK, CJK],
+    ["email", `${emailLabel}@example.com`, emailLabel],
+    ["joined", `${GIVEN}${FAMILY}`, FULL],
+    ["snake case", `${given}_${family}`, FULL],
+    ["dotted", `${given}.${family}`, FULL],
+    ["kebab case", `${given}-${family}`, FULL],
+    ["surname first", `${FAMILY} ${GIVEN}`, FULL],
+    ["spaced CJK", [...CJK].join(" "), CJK],
+    ["fullwidth", fullwidth(FULL), FULL],
+    ["fullwidth alone", fullwidth(given), GIVEN],
+    ["ideographic space", `${GIVEN}\u{3000}${FAMILY}`, FULL],
+    ["zero-width space", split(GIVEN, "\u{200B}"), GIVEN],
+    ["zero-width joiner", `${GIVEN}\u{200D}${FAMILY}`, FULL],
+    ["word joiner", split(FULL, "\u{2060}"), FULL],
+    ["invisible separator", `${GIVEN}\u{2063}${FAMILY}`, FULL],
+    ["byte-order mark", `\u{FEFF}${given}`, GIVEN],
+    ["right-to-left mark", `${given}\u{200F}${lastLabel}`, lastLabel],
+    ["snake-case word", `by_${given}_`, GIVEN],
   ])(
     "detects a planted variant: %s (the scanner is live)",
     (_, value, label) => {
@@ -199,12 +218,12 @@ describe("brand audit", () => {
 
   it.each([
     "Kamel",
-    // Collaborator credits are shown as written; Yang alone is a surname.
-    "Yang Ming",
-    "yang_ming",
-    "Ming Yang",
-    "楊明",
-    "Kevinson Synth",
+    // Collaborator credits are shown as written; the family name alone passes.
+    `${FAMILY} Ming`,
+    `${family}_ming`,
+    `Ming ${FAMILY}`,
+    `${CJK.slice(0, 1)}明`,
+    `${GIVEN}son Synth`,
   ])("allows %s", (value) => {
     expect(matchTerm(value)).toBeNull();
   });
@@ -212,15 +231,15 @@ describe("brand audit", () => {
   it("flags a planted variant in Markdown or the Apps Script relay", () => {
     expect(
       scan({
-        "README.md": "Built by \u{FF2B}\u{FF45}\u{FF56}\u{FF49}\u{FF4E}",
-        "integrations/apps-script/Code.gs": "// owner: kevin_yang",
-        "app/notes.md": "Ke\u{200B}vin",
-        "integrations/apps-script/README.md": "Credits: Yang Ming",
+        "README.md": `Built by ${fullwidth(given)}`,
+        "integrations/apps-script/Code.gs": `// owner: ${given}_${family}`,
+        "app/notes.md": split(GIVEN, "\u{200B}"),
+        "integrations/apps-script/README.md": `Credits: ${FAMILY} Ming`,
       }),
     ).toEqual([
-      "README.md:1 Kevin",
-      "app/notes.md:1 Kevin",
-      "integrations/apps-script/Code.gs:1 Kevin Yang",
+      `README.md:1 ${GIVEN}`,
+      `app/notes.md:1 ${GIVEN}`,
+      `integrations/apps-script/Code.gs:1 ${FULL}`,
     ]);
   });
 });
