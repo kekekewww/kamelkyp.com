@@ -144,21 +144,29 @@ describe("Keyboard shortcut help", () => {
     const html = renderToStaticMarkup(<ShortcutHelp open onClose={() => {}} />);
     expect(html).toContain('id="studio-shortcuts-title">鍵盤快捷鍵</h2>');
     expect(html).toContain(">關閉</button>");
-    const rows = [
-      ...html.matchAll(/<dt><kbd>([^<]*)<\/kbd><\/dt><dd>([^<]*)<\/dd>/g),
-    ].map((match) => [match[1], match[2]]);
+    // Key cells hold key names only; the prose 再按 sits between them.
+    const rows = [...html.matchAll(/<dt>(.*?)<\/dt><dd>([^<]*)<\/dd>/g)].map(
+      (match) => [match[1], match[2]],
+    );
     expect(rows).toEqual([
-      ["Mod + S", "儲存"],
-      ["Mod + Shift + Enter", "預覽變更（編輯器）"],
-      ["/", "移到清單的搜尋欄"],
-      ["n", "新增項目（清單頁）"],
-      ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與肯定、文章、服務"],
-      ["g 再按 l d o ,", "社群連結、媒體庫、主頁、設定"],
-      ["Alt + ↑ / ↓", "移動焦點所在的列（手動排序）"],
-      ["Space / Enter", "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動"],
-      ["Escape", "關閉面板、對話框或選單"],
-      ["?", "顯示這份說明"],
+      ["<kbd>Mod + S</kbd>", "儲存"],
+      ["<kbd>Mod + Shift + Enter</kbd>", "預覽變更（編輯器）"],
+      ["<kbd>/</kbd>", "移到清單的搜尋欄"],
+      ["<kbd>n</kbd>", "新增項目（清單頁）"],
+      [
+        "<kbd>g</kbd> 再按 <kbd>h p m r w s</kbd>",
+        "總覽、作品、音樂、獲獎與肯定、文章、服務",
+      ],
+      ["<kbd>g</kbd> 再按 <kbd>l d o ,</kbd>", "社群連結、媒體庫、主頁、設定"],
+      ["<kbd>Alt + ↑ / ↓</kbd>", "移動焦點所在的列（手動排序）"],
+      [
+        "<kbd>Space / Enter</kbd>",
+        "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動",
+      ],
+      ["<kbd>Escape</kbd>", "關閉面板、對話框或選單"],
+      ["<kbd>?</kbd>", "顯示這份說明"],
     ]);
+    expect(html).not.toMatch(/<kbd>[^<]*再按/);
     expect(html).toContain(">發布沒有快捷鍵，一定要親手點按。</p>");
   });
 

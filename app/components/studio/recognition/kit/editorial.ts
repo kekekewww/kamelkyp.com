@@ -3,6 +3,7 @@
  * list grouping and publish-issue bookkeeping. Client-safe.
  * Candidates for `app/components/studio/ui` once the parallel packages merge.
  */
+import { LOCALE_NAME } from "../../../../lib/cms/localized";
 import type { ValidationIssue } from "../../../../lib/cms/types";
 
 /** Consecutive rows with the same year (rows arrive in public order). */
@@ -79,6 +80,21 @@ export function countIssuesBySection(
     counts[section] = (counts[section] ?? 0) + 1;
   }
   return counts;
+}
+
+/**
+ * Where a structural save issue is, in Studio words: its section's label
+ * (field keys never reach the screen), plus the locale, e.g. "基本資料（中文）".
+ */
+export function issuePlace(
+  issue: ValidationIssue,
+  sections: ReadonlyArray<{ readonly id: string; readonly label: string }>,
+  sectionOf: (field: string) => string,
+): string {
+  const section = sectionOf(issue.field);
+  const label =
+    sections.find((entry) => entry.id === section)?.label ?? "這個欄位";
+  return issue.locale ? `${label}（${LOCALE_NAME[issue.locale]}）` : label;
 }
 
 /** The first blocking message for a field (and locale, when given). */

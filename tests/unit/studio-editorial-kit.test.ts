@@ -3,6 +3,7 @@ import {
   countIssuesBySection,
   groupByYear,
   issueFieldError,
+  issuePlace,
   mergeIssues,
   tieGroups,
 } from "../../app/components/studio/recognition/kit/editorial";
@@ -107,6 +108,29 @@ describe("issues", () => {
         sectionOf,
       ),
     ).toEqual({ basic: 2, content: 1 });
+  });
+
+  it("names a structural issue by its section in Chinese, never by its field key", () => {
+    const sections = [
+      { id: "basic", label: "基本資料" },
+      { id: "content", label: "內容" },
+    ];
+    const sectionOf = (field: string) =>
+      field.startsWith("content") ? "content" : "basic";
+    expect(
+      issuePlace(
+        issue("title", "too_long", "error", "zh"),
+        sections,
+        sectionOf,
+      ),
+    ).toBe("基本資料（中文）");
+    expect(issuePlace(issue("content.3", "invalid_value"), sections, sectionOf)).toBe(
+      "內容",
+    );
+    // A field outside every section still reads as a word, not a key.
+    expect(issuePlace(issue("title", "invalid_value"), [], sectionOf)).toBe(
+      "這個欄位",
+    );
   });
 
   it("finds the message for one field and locale", () => {

@@ -203,7 +203,7 @@ function distinctLabels(values: LocalizedText[]): string[] {
   return [...seen.values()].sort((a, b) => a.localeCompare(b));
 }
 
-/** Filter options: years, artists and roles in use (EN label, else ZH). */
+/** Filter options: years, artists and roles in use (ZH label, else EN). */
 export async function getMusicFacets(db: D1Database) {
   const [years, labels] = await db.batch<
     { year: number } | { artist_i18n: string; role_i18n: string }

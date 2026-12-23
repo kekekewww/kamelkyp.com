@@ -383,7 +383,8 @@ Desktop (≥ 1024 px): fixed sidebar (15 rem) + main column; top bar inside the 
 - Nav groups are mono XS labels; items are Body·S links with `aria-current="page"`; counts: attention on HOME,
   pending review on Commissions.
 - "Preview site" → `/studio/preview/home?drafts=1` (new tab); "Live site" → `/zh` (new tab).
-- Skip link to main content; `<title>`: `<Page> — KAMEL STUDIO`; `<html lang="en">` on Studio routes.
+- Skip link to main content; `<title>`: `<Page> — KAMEL STUDIO`; `<html lang="zh-Hant">` on Studio routes (preview
+  routes follow the previewed locale: `en` for `?locale=en`, otherwise `zh-Hant`).
 
 ### 4.2 Studio home (§26–27)
 

@@ -216,7 +216,7 @@ export function SiteSettingsForm({
             <LocalizedTextArea
               name="seoDescription"
               label="搜尋結果說明"
-              hint="搜尋結果預設顯示的說明（meta description）。"
+              hint="搜尋結果預設顯示的說明。"
               rows={2}
               maxLength={400}
               defaultValue={value.seoDescription}

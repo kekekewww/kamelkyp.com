@@ -4,17 +4,27 @@
  */
 import { useEffect, useRef } from "react";
 
-const STUDIO_SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
-  ["Mod + S", "儲存"],
-  ["Mod + Shift + Enter", "預覽變更（編輯器）"],
-  ["/", "移到清單的搜尋欄"],
-  ["n", "新增項目（清單頁）"],
-  ["g 再按 h p m r w s", "總覽、作品、音樂、獲獎與肯定、文章、服務"],
-  ["g 再按 l d o ,", "社群連結、媒體庫、主頁、設定"],
-  ["Alt + ↑ / ↓", "移動焦點所在的列（手動排序）"],
-  ["Space / Enter", "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動"],
-  ["Escape", "關閉面板、對話框或選單"],
-  ["?", "顯示這份說明"],
+/** `keys`, then (for a two-step shortcut) "再按" and `then`; key cells hold key names only. */
+type Shortcut = { keys: string; then?: string; action: string };
+
+const STUDIO_SHORTCUTS: readonly Shortcut[] = [
+  { keys: "Mod + S", action: "儲存" },
+  { keys: "Mod + Shift + Enter", action: "預覽變更（編輯器）" },
+  { keys: "/", action: "移到清單的搜尋欄" },
+  { keys: "n", action: "新增項目（清單頁）" },
+  {
+    keys: "g",
+    then: "h p m r w s",
+    action: "總覽、作品、音樂、獲獎與肯定、文章、服務",
+  },
+  { keys: "g", then: "l d o ,", action: "社群連結、媒體庫、主頁、設定" },
+  { keys: "Alt + ↑ / ↓", action: "移動焦點所在的列（手動排序）" },
+  {
+    keys: "Space / Enter",
+    action: "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動",
+  },
+  { keys: "Escape", action: "關閉面板、對話框或選單" },
+  { keys: "?", action: "顯示這份說明" },
 ];
 
 export function ShortcutHelp({
@@ -58,10 +68,16 @@ export function ShortcutHelp({
         </button>
       </header>
       <dl className="studio-shortcuts__list">
-        {STUDIO_SHORTCUTS.map(([keys, action]) => (
-          <div className="studio-shortcuts__row" key={keys}>
+        {STUDIO_SHORTCUTS.map(({ keys, then, action }) => (
+          <div className="studio-shortcuts__row" key={`${keys} ${then ?? ""}`}>
             <dt>
               <kbd>{keys}</kbd>
+              {then ? (
+                <>
+                  {" 再按 "}
+                  <kbd>{then}</kbd>
+                </>
+              ) : null}
             </dt>
             <dd>{action}</dd>
           </div>

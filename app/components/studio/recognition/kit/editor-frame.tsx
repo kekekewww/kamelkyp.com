@@ -14,7 +14,6 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useFetcher, useNavigate, useRevalidator } from "react-router";
-import { LOCALE_NAME } from "../../../../lib/cms/localized";
 import type { EntityMeta, ValidationIssue } from "../../../../lib/cms/types";
 import { studioTime } from "../../../../lib/time/studio-display";
 import { StudioPage } from "../../shell/studio-page";
@@ -34,7 +33,7 @@ import {
   useStudioSession,
   useToast,
 } from "../../ui";
-import { countIssuesBySection, mergeIssues } from "./editorial";
+import { countIssuesBySection, issuePlace, mergeIssues } from "./editorial";
 
 type EditorResult =
   | {
@@ -599,9 +598,7 @@ export function EntryEditorFrame({
                       focusIssueField(issue);
                     }}
                   >
-                    {issue.field}
-                    {issue.locale ? `（${LOCALE_NAME[issue.locale]}）` : ""}：
-                    {issue.message}
+                    {`${issuePlace(issue, sections, sectionOf)}：${issue.message}`}
                   </button>
                 </li>
               ))}

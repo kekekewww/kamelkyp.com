@@ -173,6 +173,8 @@ describe("SiteSettingsForm", () => {
     expect(html).toContain("<span>SEO</span>");
     expect(html).toContain("<span>服務頁面</span>");
     expect(html).toContain("網站標題");
+    expect(html).toContain(">搜尋結果預設顯示的說明。</p>");
+    expect(html).not.toContain("meta description");
     expect(html).toContain('aria-label="導覽項目（依順序）"');
     expect(html).toContain("將作品上移");
     expect(html).toContain("將文章下移");
