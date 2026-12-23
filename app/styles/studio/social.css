@@ -93,7 +93,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: min(0.08em, var(--studio-tracking-cap));
 }
 
 .studio .p3-social__row:not([data-enabled]) .studio-input {
@@ -112,7 +112,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: min(0.08em, var(--studio-tracking-cap));
 }
 
 .studio .p3-social__state[data-state="unsaved"] {
@@ -132,7 +132,7 @@
     color: var(--color-text-meta);
     font-family: var(--font-mono);
     font-size: var(--text-meta-xs);
-    letter-spacing: 0.1em;
+    letter-spacing: min(0.1em, var(--studio-tracking-cap));
     text-transform: uppercase;
   }
 
@@ -259,7 +259,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
   text-transform: uppercase;
 }
 

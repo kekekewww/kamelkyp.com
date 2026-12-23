@@ -142,12 +142,13 @@ describe("service list", () => {
   it("features and reorders services within a group", async () => {
     const first = await newDraft("First");
     const second = await newDraft("Second");
-    await handleServiceListAction({
+    const featured = await handleServiceListAction({
       db: env.DB,
       formData: form({ id: first }),
       intent: "feature",
       now,
     });
+    expect(body(featured).message).toBe("已列為主頁重點");
     expect((await getEntity(env.DB, "service", first))?.meta.featured).toBe(
       true,
     );
@@ -158,6 +159,7 @@ describe("service list", () => {
       now,
     });
     expect(body(reordered).ok).toBe(true);
+    expect(body(reordered).message).toBe("已儲存順序");
     const rows = await listStudioServices(
       env.DB,
       { groupTermId: "term-service_group-creative-technology" },
@@ -224,6 +226,7 @@ describe("service editor", () => {
     });
     expect(status(result)).toBe(422);
     expect(body(result).ok).toBe(false);
+    expect(body(result).message).toBe("請輸入中文或英文名稱。");
   });
 
   it("publishes a custom-quote service without any price", async () => {
@@ -235,7 +238,11 @@ describe("service editor", () => {
       intent: "publish",
       now,
     });
-    expect(body(result)).toMatchObject({ ok: true, published: true });
+    expect(body(result)).toMatchObject({
+      ok: true,
+      published: true,
+      message: "已發布",
+    });
     const loaded = await getEntity(env.DB, "service", id);
     expect(loaded?.meta.status).toBe("published");
     expect(loaded?.published?.priceAmount).toBeNull();
@@ -253,6 +260,9 @@ describe("service editor", () => {
     const payload = body(result);
     expect(payload.ok).toBe(true);
     expect(payload.published).toBe(false);
+    expect(String(payload.message)).toMatch(
+      /^已儲存。有 \d+ 個問題阻擋發布。$/,
+    );
     expect(payload.issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

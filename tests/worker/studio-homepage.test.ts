@@ -71,7 +71,10 @@ describe("homepage model", () => {
       .run();
     await publishViaView(env.DB, "projects", first);
 
-    await act("feature", { type: "project", id: first });
+    expect(body(await act("feature", { type: "project", id: first }))).toEqual({
+      ok: true,
+      message: "已加入主頁",
+    });
     await act("feature", { type: "project", id: second });
     let model = await getHomepageModel(env.DB);
     expect(model.featured.project.items.map((item) => item.id)).toEqual([
@@ -90,23 +93,40 @@ describe("homepage model", () => {
       type: "project",
       ids: JSON.stringify([second, first]),
     });
-    expect(body(reordered).ok).toBe(true);
+    expect(body(reordered)).toMatchObject({ ok: true, message: "已儲存順序" });
     model = await getHomepageModel(env.DB);
     expect(model.featured.project.items.map((item) => item.id)).toEqual([
       second,
       first,
     ]);
 
-    await act("unfeature", { type: "project", id: second });
+    const removed = await act("unfeature", { type: "project", id: second });
+    expect(body(removed).message).toBe("已從主頁移除");
     model = await getHomepageModel(env.DB);
     expect(model.featured.project.items.map((item) => item.id)).toEqual([
       first,
     ]);
   });
 
-  it("refuses an unknown content type", async () => {
+  it("names an untitled entry 未命名", async () => {
+    const id = await insertProject(env.DB);
+    await env.DB.prepare("UPDATE projects SET title_i18n = ? WHERE id = ?")
+      .bind(JSON.stringify({ zh: "", en: "" }), id)
+      .run();
+    const model = await getHomepageModel(env.DB);
+    const entry = model.featured.project.candidates.find(
+      (item) => item.id === id,
+    );
+    expect(entry?.label).toBe("未命名");
+  });
+
+  it("refuses an unknown content type or an unreadable order", async () => {
     const result = await act("feature", { type: "page", id: "x" });
     expect(status(result)).toBe(422);
+    expect(body(result).message).toBe("未知的內容類型。");
+    const order = await act("reorder-featured", { type: "project", ids: "x" });
+    expect(status(order)).toBe(422);
+    expect(body(order).message).toBe("無法讀取新的順序。");
   });
 });
 
@@ -125,14 +145,19 @@ describe("showreel", () => {
     expect(candidates).not.toContain(silent);
 
     const set = await act("set-showreel", { id: reel });
-    expect(body(set).ok).toBe(true);
+    expect(body(set)).toMatchObject({ ok: true, message: "已設定 Showreel" });
     model = await getHomepageModel(env.DB);
     expect(model.showreel.current?.id).toBe(reel);
     expect(model.showreel.current?.status).toBe("draft");
 
-    await act("clear-showreel", {});
+    const cleared = await act("clear-showreel", {});
+    expect(body(cleared).message).toBe("已清除 Showreel");
     model = await getHomepageModel(env.DB);
     expect(model.showreel.current).toBeNull();
+
+    const none = await act("set-showreel", { id: " " });
+    expect(status(none)).toBe(422);
+    expect(body(none).message).toBe("請選擇曲目。");
   });
 
   it("refuses an archived track", async () => {
@@ -165,6 +190,7 @@ describe("homepage settings sections", () => {
     expect(body(result)).toMatchObject({
       ok: true,
       revision: brand.revision + 1,
+      message: "已儲存。主頁已更新。",
     });
     const saved = (await getBrandSettings(env.DB)).value;
     expect(saved.brandName).toBe("Kamel");
@@ -218,7 +244,10 @@ describe("homepage settings sections", () => {
     expect(status(result)).toBe(422);
     expect(body(result).issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ field: "homepage.featuredProjectCount" }),
+        expect.objectContaining({
+          field: "homepage.featuredProjectCount",
+          message: "請使用不大於 12 的數字。",
+        }),
       ]),
     );
   });

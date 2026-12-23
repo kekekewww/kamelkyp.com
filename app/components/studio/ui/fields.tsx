@@ -40,7 +40,7 @@ export function Field({
           {label}
         </label>
         {required ? (
-          <span className="studio-field__required">Required to publish</span>
+          <span className="studio-field__required">發布前必填</span>
         ) : null}
       </div>
       {children}

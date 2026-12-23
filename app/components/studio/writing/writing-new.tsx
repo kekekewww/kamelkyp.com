@@ -43,8 +43,8 @@ export function WritingNew() {
 
   return (
     <StudioPage
-      title="New writing"
-      breadcrumb={<Link to="/studio/writing">Writing</Link>}
+      title="新增文章"
+      breadcrumb={<Link to="/studio/writing">文章</Link>}
       width="narrow"
     >
       <StudioForm className="p3-new" noValidate ref={formRef}>
@@ -55,9 +55,9 @@ export function WritingNew() {
         ) : null}
         <LocalizedTextField
           name="title"
-          label="Title"
+          label="標題"
           maxLength={200}
-          hint="The address is made from the English title; you can change it in the editor."
+          hint="網址代稱會依英文標題產生，可以在編輯器中修改。"
           errors={{
             zh: issueFieldError(issues, "title", "zh"),
             en: issueFieldError(issues, "title", "en"),
@@ -65,33 +65,33 @@ export function WritingNew() {
         />
         <div className="studio-field">
           <span className="studio-field__label" aria-hidden="true">
-            Platform
+            平台
           </span>
           <SegmentedControl
             name="platform"
-            legend="Platform"
+            legend="平台"
             value={platform}
             options={PLATFORM_OPTIONS}
             onChange={(value) => setPlatform(value as WritingPlatform)}
           />
           <p className="studio-hint">
             {platform === "internal"
-              ? "Written here: it becomes an article page on this site."
-              : "Published elsewhere: it becomes a card that links to the original post."}
+              ? "在本站撰寫：會成為本站的文章頁面。"
+              : "發表在其他平台：會成為連到原文的卡片。"}
           </p>
         </div>
         {platform === "other" ? (
           <TextInput
             name="platformLabel"
-            label="Platform name"
+            label="平台名稱"
             maxLength={60}
-            placeholder="e.g. Substack"
+            placeholder="例如 Substack"
           />
         ) : null}
         {platform !== "internal" ? (
           <TextInput
             name="externalUrl"
-            label="Link to the original post"
+            label="原文連結"
             type="url"
             inputMode="url"
             placeholder={PLATFORM_URL_HINT[platform]}
@@ -100,7 +100,7 @@ export function WritingNew() {
         ) : null}
         <DateInput
           name="date"
-          label="Date"
+          label="日期"
           error={issueFieldError(issues, "date")}
         />
         <div className="p3-new__actions">
@@ -108,12 +108,12 @@ export function WritingNew() {
             intent="create"
             variant="primary"
             pending={creating}
-            pendingLabel="Creating…"
+            pendingLabel="建立中…"
           >
-            Create draft
+            建立草稿
           </IntentButton>
           <Link className="studio-link" to="/studio/writing">
-            Cancel
+            取消
           </Link>
         </div>
       </StudioForm>

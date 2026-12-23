@@ -1,3 +1,4 @@
+import { CHINESE_FIRST } from "../i18n/chinese-first";
 /**
  * Canonical and hreflang URLs (client-safe; WP4 §4.4). Public paths start
  * with the locale (`/zh`, `/en`); the alternates of a page are the same path
@@ -16,7 +17,7 @@ export interface PublicSeoContext {
 export const HREFLANG: Record<Locale, string> = { zh: "zh-Hant", en: "en" };
 
 /** Equal to the `/` negotiation fallback (locale-cookie.server.ts). */
-export const X_DEFAULT_LOCALE: Locale = "en";
+export const X_DEFAULT_LOCALE: Locale = CHINESE_FIRST ? "zh" : "en";
 
 /**
  * The one spelling of a public path. React Router matches segments

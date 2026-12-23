@@ -46,21 +46,20 @@ function VisibilitySwitch({
   shown: boolean;
   onToggle: (enabled: boolean) => void;
 }) {
+  const state = shown ? "顯示" : "隱藏";
   return (
     <button
       type="button"
       role="switch"
       aria-checked={shown}
+      aria-label={`${state}（頁尾的「${name}」）`}
       className="p3-switch"
       onClick={() => onToggle(!shown)}
     >
       <span className="p3-switch__track" aria-hidden="true">
         <span className="p3-switch__thumb" />
       </span>
-      <span className="p3-switch__label">
-        {shown ? "Shown" : "Hidden"}
-        <span className="visually-hidden">{` in the footer: ${name}`}</span>
-      </span>
+      <span className="p3-switch__label">{state}</span>
     </button>
   );
 }
@@ -114,7 +113,7 @@ export function FooterGroupRow({
       setFailure(null);
       setSaves((count) => count + 1);
       toast.show({
-        message: `Saved “${result.group ? footerGroupName(result.group) : name}”`,
+        message: `已儲存「${result.group ? footerGroupName(result.group) : name}」`,
       });
       return;
     }
@@ -152,10 +151,8 @@ export function FooterGroupRow({
     }
     const shown = result.group?.enabled ?? false;
     toast.show({
-      message: shown
-        ? `“${name}” is shown in the footer`
-        : `“${name}” is hidden`,
-      action: { label: "Undo", onAction: () => toggle(!shown) },
+      message: shown ? `「${name}」已顯示在頁尾` : `「${name}」已隱藏`,
+      action: { label: "復原", onAction: () => toggle(!shown) },
     });
   }, [toggler.state, toggler.data, toast, toggle, name, revalidator]);
 
@@ -203,13 +200,13 @@ export function FooterGroupRow({
             {group.hideable ? (
               <VisibilitySwitch name={name} shown={shown} onToggle={toggle} />
             ) : (
-              <span className="studio-footer__always">Always shown</span>
+              <span className="studio-footer__always">一律顯示</span>
             )}
           </div>
         </div>
         {leftOut ? (
           <p className="studio-hint studio-footer__left-out">
-            Left out of the footer: no link to show.
+            頁尾不會列出：沒有可顯示的連結。
           </p>
         ) : null}
         <details
@@ -218,7 +215,10 @@ export function FooterGroupRow({
           onToggle={(event) => onOpenChange(group.id, event.currentTarget.open)}
         >
           <summary className="studio-footer__toggle">
-            Edit<span className="visually-hidden"> {name}</span>
+            {/* One hidden text node: a hidden span after the visible word
+                would read as its own chunk ("編輯 「X」"). */}
+            <span aria-hidden="true">編輯</span>
+            <span className="visually-hidden">{`編輯「${name}」`}</span>
           </summary>
           <FooterGroupEditor
             key={`${group.fingerprint}:${saves}`}
@@ -233,10 +233,10 @@ export function FooterGroupRow({
               <button
                 type="button"
                 className="studio-btn studio-btn--ghost studio-btn--compact"
+                aria-label={`刪除…「${name}」`}
                 onClick={() => setConfirming(true)}
               >
-                Delete…
-                <span className="visually-hidden"> {name}</span>
+                刪除…
               </button>
             </div>
           ) : null}
@@ -246,7 +246,7 @@ export function FooterGroupRow({
         <ConfirmDialog
           open={confirming}
           tone="danger"
-          title={`Delete “${name}”?`}
+          title={`要刪除「${name}」嗎？`}
           onClose={() => setConfirming(false)}
           actions={
             <>
@@ -255,7 +255,7 @@ export function FooterGroupRow({
                 className="studio-btn studio-btn--ghost studio-btn--compact"
                 onClick={() => setConfirming(false)}
               >
-                Cancel
+                取消
               </button>
               {shown ? (
                 <button
@@ -266,7 +266,7 @@ export function FooterGroupRow({
                     toggle(false);
                   }}
                 >
-                  Hide it instead
+                  改為隱藏
                 </button>
               ) : null}
               <button
@@ -279,14 +279,13 @@ export function FooterGroupRow({
                   setConfirming(false);
                 }}
               >
-                Delete permanently
+                永久刪除
               </button>
             </>
           }
         >
           <p>
-            Its links leave the footer at once and cannot be restored. Hiding
-            keeps the group here for later.
+            它的連結會立即從頁尾移除，且無法復原。隱藏則會保留這個群組，之後還能使用。
           </p>
         </ConfirmDialog>
       ) : null}

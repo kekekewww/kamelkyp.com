@@ -12,7 +12,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 .projects-editor__actions {
@@ -65,7 +65,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 .projects-home__empty {
@@ -117,7 +117,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 .projects-home__title {
@@ -203,7 +203,7 @@
   background: var(--color-bg);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
   line-height: 1;
   content: attr(data-cut);
   transform: translateY(-50%);
@@ -221,7 +221,7 @@
   font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
   list-style: none;
   text-transform: uppercase;
   cursor: pointer;
@@ -517,7 +517,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
 }
 
 .projects-coverage__locale {
@@ -579,7 +579,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
   text-align: end;
 }
 
@@ -631,7 +631,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
   text-overflow: ellipsis;
   white-space: nowrap;
 }

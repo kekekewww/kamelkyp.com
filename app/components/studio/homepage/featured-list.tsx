@@ -25,35 +25,34 @@ export const FEATURED_INFO: Record<
   { title: string; noun: string; base: string; empty: string }
 > = {
   project: {
-    title: "Featured projects",
-    noun: "project",
+    title: "精選作品",
+    noun: "作品",
     base: "/studio/projects",
-    empty:
-      "No featured projects. Selected work stays hidden until one is live.",
+    empty: "沒有精選作品。至少一件上線前，「精選作品」區塊會保持隱藏。",
   },
   music: {
-    title: "Featured music",
-    noun: "music entry",
+    title: "精選音樂",
+    noun: "音樂",
     base: "/studio/music",
-    empty: "No featured music.",
+    empty: "沒有精選音樂。",
   },
   recognition: {
-    title: "Featured recognition",
-    noun: "recognition entry",
+    title: "精選獲獎與肯定",
+    noun: "獲獎與肯定",
     base: "/studio/recognition",
-    empty: "No featured recognition entries.",
+    empty: "沒有精選的獲獎與肯定。",
   },
   writing: {
-    title: "Featured writing",
-    noun: "writing entry",
+    title: "精選文章",
+    noun: "文章",
     base: "/studio/writing",
-    empty: "No featured writing.",
+    empty: "沒有精選文章。",
   },
   service: {
-    title: "Service highlights",
-    noun: "service",
+    title: "重點服務",
+    noun: "服務",
     base: "/studio/services",
-    empty: "No service highlights.",
+    empty: "沒有重點服務。",
   },
 };
 
@@ -121,22 +120,20 @@ function OrderedItems({
               <span className="studio-featured__state">
                 <StatusBadge status={item.status} />
                 {item.status !== "published" ? (
-                  <span className="studio-featured__note">
-                    Not live until published
-                  </span>
+                  <span className="studio-featured__note">發布後才會上線</span>
                 ) : overLimit ? (
                   <span className="studio-featured__note">
-                    Not shown: over the limit of {limit}
+                    {`不會顯示：超過上限（${limit} 個）`}
                   </span>
                 ) : null}
               </span>
               <button
                 type="button"
                 className="studio-btn studio-btn--ghost studio-btn--compact"
+                aria-label={`移除「${item.label}」`}
                 onClick={() => submit({ intent: "unfeature", type, id })}
               >
-                Remove
-                <span className="visually-hidden"> {item.label}</span>
+                移除
               </button>
             </li>
           );
@@ -175,8 +172,7 @@ export function FeaturedList({
     <div className="studio-featured">
       {limit !== undefined ? (
         <p className="studio-hint">
-          The homepage shows the first {limit} published entries in this order.
-          Change the number under Sections.
+          {`主頁依這個順序顯示前 ${limit} 個已發布的項目。數量可在「區塊」中修改。`}
         </p>
       ) : null}
       {group.items.length === 0 ? (
@@ -193,19 +189,18 @@ export function FeaturedList({
       {group.candidates.length > 0 ? (
         <div className="studio-featured__add">
           <label className="studio-field">
-            <span className="studio-field__label">Add a {info.noun}</span>
+            <span className="studio-field__label">{`加入${info.noun}`}</span>
             <select
               className="studio-input studio-select"
               value={choice}
               onChange={(event) => setChoice(event.currentTarget.value)}
             >
-              <option value="">Choose…</option>
+              <option value="">選擇…</option>
               {group.candidates.map((candidate) => (
                 <option key={candidate.id} value={candidate.id}>
-                  {candidate.label}
                   {candidate.status === "draft"
-                    ? " (draft, not live until published)"
-                    : ""}
+                    ? `${candidate.label}（草稿，發布後才會上線）`
+                    : candidate.label}
                 </option>
               ))}
             </select>
@@ -219,7 +214,7 @@ export function FeaturedList({
               setChoice("");
             }}
           >
-            Add
+            加入
           </button>
         </div>
       ) : null}

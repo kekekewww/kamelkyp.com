@@ -221,22 +221,22 @@ describe("Studio hints (WP4 §4.12)", () => {
   it("states the share image fallbacks", () => {
     hint(
       "settings/site-form.tsx",
-      "Shown when the homepage is shared, and by pages without their own image when no default social image is set. 1200 × 630 works best. When empty, the homepage uses the default social image, then the built-in Kamel image.",
+      "分享主頁時顯示；沒有設定預設社群分享圖片時，沒有自己圖片的頁面也會使用。建議尺寸 1200 × 630。留空時，主頁會先用預設社群分享圖片，再用內建的 Kamel 圖片。",
     );
     hint(
       "settings/site-form.tsx",
-      "Used by pages that have no image of their own. When empty, the OpenGraph image is used, then the built-in Kamel image.",
+      "沒有自己圖片的頁面會使用這張。留空時，會先用 OpenGraph 圖片，再用內建的 Kamel 圖片。",
     );
   });
 
   it("states what unlisting does to the sitemap and search", () => {
     hint(
       "projects/editor-sections.tsx",
-      "Unlisted projects stay reachable by their URL but are left out of /works, the homepage and the sitemap, and ask search engines not to index them. Takes effect when you publish.",
+      "不公開列出的作品仍可透過 URL 開啟，但不會出現在 /works、主頁與網站地圖，並要求搜尋引擎不要收錄。發布後生效。",
     );
     hint(
       "writing/writing-editor.tsx",
-      "Unlisted articles stay reachable by their URL but are left out of lists, the homepage and the sitemap, and ask search engines not to index them. Takes effect when you publish.",
+      "不公開列出的文章仍可透過 URL 開啟，但不會出現在清單、主頁與網站地圖，並要求搜尋引擎不要收錄。發布後生效。",
     );
   });
 });

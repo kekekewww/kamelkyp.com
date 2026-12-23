@@ -678,6 +678,11 @@
   letter-spacing: var(--tracking-meta);
 }
 
+/* Studio chrome, always zh-Hant: Chinese keeps the CJK tracking cap. */
+.preview-bar:lang(zh) {
+  letter-spacing: var(--tracking-cjk-max);
+}
+
 .preview-bar__status {
   margin: 0;
   color: var(--color-warning);

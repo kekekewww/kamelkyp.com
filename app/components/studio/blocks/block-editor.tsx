@@ -6,6 +6,7 @@
  * themselves have no `name`.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { MediaSummary } from "../../../lib/cms/media/summary";
 import type { LocalizedBlocks } from "../../../lib/cms/types";
 import { MediaPicker, MediaThumb } from "../ui";
@@ -24,8 +25,8 @@ import {
 type Locale = "zh" | "en";
 
 const LOCALES: ReadonlyArray<{ key: Locale; label: string; lang: string }> = [
-  { key: "zh", label: "ZH", lang: "zh-Hant" },
-  { key: "en", label: "EN", lang: "en" },
+  { key: "zh", label: LOCALE_NAME.zh, lang: "zh-Hant" },
+  { key: "en", label: LOCALE_NAME.en, lang: "en" },
 ];
 
 type Patch = Partial<Omit<EditorBlock, "key" | "type">>;
@@ -98,7 +99,7 @@ function BlockFields({
         <div className="studio-block__grid studio-block__grid--heading">
           <div className="studio-block__field">
             <label className="studio-field__label" htmlFor={id("level")}>
-              Level
+              層級
             </label>
             <select
               id={id("level")}
@@ -110,21 +111,21 @@ function BlockFields({
                 })
               }
             >
-              <option value={2}>H2 section</option>
-              <option value={3}>H3 subsection</option>
+              <option value={2}>H2 章節</option>
+              <option value={3}>H3 小節</option>
             </select>
           </div>
-          {input("text", "Heading text", item.text)}
+          {input("text", "標題文字", item.text)}
         </div>
       );
     case "paragraph":
-      return textarea("text", "Paragraph", item.text);
+      return textarea("text", "段落", item.text);
     case "list":
       return (
         <div className="studio-block__grid">
           <div className="studio-block__field">
             <label className="studio-field__label" htmlFor={id("style")}>
-              Style
+              樣式
             </label>
             <select
               id={id("style")}
@@ -139,41 +140,41 @@ function BlockFields({
                 })
               }
             >
-              <option value="unordered">Bulleted</option>
-              <option value="ordered">Numbered</option>
+              <option value="unordered">項目符號</option>
+              <option value="ordered">編號</option>
             </select>
           </div>
-          {textarea("itemsText", "Items", item.itemsText, "One item per line.")}
+          {textarea("itemsText", "項目", item.itemsText, "每行一個項目。")}
         </div>
       );
     case "quote":
       return (
         <div className="studio-block__grid">
-          {textarea("text", "Quote", item.text)}
-          {input("attribution", "Attribution (optional)", item.attribution)}
+          {textarea("text", "引言", item.text)}
+          {input("attribution", "出處（選填）", item.attribution)}
         </div>
       );
     case "external_image":
       return (
         <div className="studio-block__grid">
-          {input("url", "Image address", item.url, {
+          {input("url", "圖片 URL", item.url, {
             type: "url",
             placeholder: "https://",
           })}
-          {input("alt", "Alt text", item.alt, {
-            hint: "Describe the image for people who cannot see it.",
+          {input("alt", "替代文字", item.alt, {
+            hint: "為看不到圖片的人描述圖片內容。",
           })}
-          {input("caption", "Caption (optional)", item.caption)}
+          {input("caption", "圖說（選填）", item.caption)}
         </div>
       );
     case "external_link":
       return (
         <div className="studio-block__grid">
-          {input("url", "Link address", item.url, {
+          {input("url", "連結網址", item.url, {
             type: "url",
             placeholder: "https://",
           })}
-          {input("label", "Link label", item.label)}
+          {input("label", "連結文字", item.label)}
         </div>
       );
     case "media":
@@ -187,9 +188,9 @@ function BlockFields({
                   {asset.filename}
                 </span>
               ) : item.mediaId ? (
-                <span className="studio-hint">Missing asset</span>
+                <span className="studio-hint">找不到媒體檔案</span>
               ) : (
-                <span className="studio-hint">No media chosen</span>
+                <span className="studio-hint">尚未選擇媒體</span>
               )}
             </span>
             <button
@@ -198,7 +199,7 @@ function BlockFields({
               aria-expanded={picking}
               onClick={() => setPicking((open) => !open)}
             >
-              {item.mediaId ? "Change…" : "Choose…"}
+              {item.mediaId ? "更換…" : "選擇…"}
             </button>
           </div>
           {picking ? (
@@ -216,8 +217,8 @@ function BlockFields({
     case "divider":
       return (
         <p className="studio-block__divider">
-          <span aria-hidden="true" className="studio-block__rule" />A thin rule
-          between sections.
+          <span aria-hidden="true" className="studio-block__rule" />
+          段落之間的一條細線。
         </p>
       );
   }
@@ -251,6 +252,8 @@ function LocalePanel({
   tabId: string;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
+  const otherLabel =
+    LOCALES.find((entry) => entry.key !== locale.key)?.label ?? "";
 
   useEffect(() => {
     if (!focusKey) return;
@@ -287,7 +290,7 @@ function LocalePanel({
       {items.length === 0 ? (
         <div className="studio-blocks__empty">
           <p className="studio-hint">
-            No {locale.label} blocks yet. Add a paragraph to start the article.
+            還沒有{locale.label}區塊。新增一個段落開始撰寫文章。
           </p>
           {otherCount > 0 ? (
             <button
@@ -295,8 +298,7 @@ function LocalePanel({
               className="studio-btn studio-btn--secondary studio-btn--compact"
               onClick={onCopyOther}
             >
-              Copy {otherCount} {otherCount === 1 ? "block" : "blocks"} from{" "}
-              {locale.key === "zh" ? "EN" : "ZH"} to translate
+              複製 {otherCount} 個{otherLabel}區塊來翻譯
             </button>
           ) : null}
         </div>
@@ -329,7 +331,7 @@ function LocalePanel({
                       }
                     >
                       <span className="visually-hidden">
-                        Move block {index + 1} up
+                        將第 {index + 1} 個區塊上移
                       </span>
                       <span aria-hidden="true">↑</span>
                     </button>
@@ -342,23 +344,21 @@ function LocalePanel({
                       }
                     >
                       <span className="visually-hidden">
-                        Move block {index + 1} down
+                        將第 {index + 1} 個區塊下移
                       </span>
                       <span aria-hidden="true">↓</span>
                     </button>
                     <button
                       type="button"
                       className="studio-btn studio-btn--ghost studio-btn--compact"
+                      aria-label={`移除第 ${index + 1} 個區塊`}
                       onClick={() =>
                         onChange(
                           items.filter((entry) => entry.key !== item.key),
                         )
                       }
                     >
-                      Remove
-                      <span className="visually-hidden">
-                        {` block ${index + 1}`}
-                      </span>
+                      移除
                     </button>
                   </div>
                 </div>
@@ -387,16 +387,16 @@ function LocalePanel({
         </ol>
       )}
       <fieldset className="studio-blocks__add">
-        <legend className="studio-section-label">Add block</legend>
+        <legend className="studio-section-label">新增區塊</legend>
         {BLOCK_KINDS.map((kind) => (
           <button
             key={kind.type}
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
+            aria-label={`${kind.label}（${locale.label}）`}
             onClick={() => add(kind.type)}
           >
             {kind.label}
-            <span className="visually-hidden">{` (${locale.label})`}</span>
           </button>
         ))}
       </fieldset>
@@ -409,7 +409,7 @@ export function BlockEditor({
   defaultValue,
   assets,
   onChange,
-  label = "Article content",
+  label = "文章內容",
   hint,
   errors: serverErrors,
 }: {
@@ -526,9 +526,7 @@ export function BlockEditor({
             >
               {locale.label}
               <span className="studio-blocks__count">
-                {count === 0
-                  ? " · empty"
-                  : ` · ${count} ${count === 1 ? "block" : "blocks"}`}
+                {count === 0 ? " · 空白" : ` · ${count} 個區塊`}
               </span>
             </button>
           );

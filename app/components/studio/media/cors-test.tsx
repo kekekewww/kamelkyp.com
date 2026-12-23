@@ -47,16 +47,16 @@ export function CorsTest({ url, host }: { url: string; host: string }) {
         disabled={result === "testing"}
         onClick={run}
       >
-        {result === "testing" ? "Testing…" : "Test CORS"}
+        {result === "testing" ? "測試中…" : "測試 CORS"}
       </button>
       <p className="studio-hint" role="status">
         {result === "ok"
-          ? `${host} sends CORS headers. Add it to MEDIA_CORS_HOSTS to turn on audio analysis there.`
+          ? `${host} 有傳送 CORS 標頭。把它加入 MEDIA_CORS_HOSTS，就能在那裡開啟音訊分析。`
           : result === "failed"
-            ? `${host} did not answer with CORS headers (or the file did not load). Keep analysis off until the bucket's CORS rule is in place.`
+            ? `${host} 沒有回傳 CORS 標頭（或檔案沒有載入）。在儲存空間設定好 CORS 規則前，請維持關閉分析。`
             : result === "testing"
-              ? "Loading the file's metadata with CORS…"
-              : "Checks whether this file's host allows audio analysis."}
+              ? "正在以 CORS 載入檔案的中繼資料…"
+              : "檢查這個檔案的主機是否允許音訊分析。"}
       </p>
     </div>
   );

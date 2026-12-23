@@ -12,9 +12,9 @@ import {
 } from "../../../lib/cms/validation";
 
 export const RECOGNITION_SECTIONS = [
-  { id: "basic", label: "Basic" },
-  { id: "details", label: "Details" },
-  { id: "publication", label: "Publication" },
+  { id: "basic", label: "基本資料" },
+  { id: "details", label: "詳細資料" },
+  { id: "publication", label: "發布" },
 ] as const;
 
 const DETAILS = new Set([

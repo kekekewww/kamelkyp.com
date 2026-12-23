@@ -10,18 +10,21 @@ import type { FetcherWithComponents } from "react-router";
 import type { StudioPriceVersion } from "../../../lib/cms/repositories/pricing.server";
 import { bpsToPercentLabel } from "../../../lib/pricing/percent";
 import type { PriceVersionState } from "../../../lib/pricing/price-history";
-import { formatTwd } from "../../../lib/pricing/sample-quotes";
-import { formatTaipei } from "../../../lib/time/taipei";
+import {
+  formatTwd,
+  PRICE_FIELD_LABELS,
+} from "../../../lib/pricing/sample-quotes";
+import { studioDateTime } from "../../../lib/time/studio-display";
 import { IntentButton, StudioForm } from "../ui";
 import { ScrollRegion } from "./scroll-region";
 
 const STATE_WORD: Record<PriceVersionState, string> = {
-  active: "Active",
-  scheduled: "Scheduled",
-  superseded: "Superseded",
-  replaced: "Replaced (never active)",
-  cancelled: "Cancelled (never active)",
-  retired: "Retired",
+  active: "生效中",
+  scheduled: "已排程",
+  superseded: "已被取代",
+  replaced: "已替換（從未生效）",
+  cancelled: "已取消（從未生效）",
+  retired: "已停用",
 };
 
 /** A cancellation row is a marker: the rule before its instant applies. */
@@ -29,7 +32,7 @@ function stateWord(
   version: Pick<StudioPriceVersion, "state" | "action">,
 ): string {
   return version.action === "cancel" && version.state === "cancelled"
-    ? "Cancellation"
+    ? "取消紀錄"
     : STATE_WORD[version.state];
 }
 
@@ -47,7 +50,7 @@ function PriceStateBadge({
       </span>
       {version.action === "cancel" ? (
         <span className="studio-price-state__note">
-          Cancels the change of {formatTaipei(version.effectiveFrom)}
+          {`取消 ${studioDateTime(version.effectiveFrom)} 的變更`}
         </span>
       ) : null}
     </span>
@@ -64,7 +67,7 @@ export function PriceHistoryTable({
   onCancelClick,
   onReplace,
 }: {
-  /** English service name. */
+  /** Studio service name (zh first). */
   name: string;
   history: readonly StudioPriceVersion[];
   versionCount: number;
@@ -81,28 +84,26 @@ export function PriceHistoryTable({
       ? (cancelFetcher.formData?.get("versionId") as string | null)
       : null;
   return (
-    <ScrollRegion label={`Price history for ${name}`}>
+    <ScrollRegion label={`價格紀錄：${name}`}>
       <table className="studio-table studio-price-history">
-        <caption className="studio-table__caption">
-          Price history for {name}
-        </caption>
+        <caption className="studio-table__caption">{`價格紀錄：${name}`}</caption>
         <thead>
           <tr>
-            <th scope="col">State</th>
-            <th scope="col">Effective from (Taipei)</th>
-            <th scope="col">Base</th>
-            <th scope="col">Per song after 5</th>
-            <th scope="col">Student</th>
-            <th scope="col">Rush</th>
-            <th scope="col">Consultation</th>
-            <th scope="col">Source prep</th>
-            <th scope="col">Published</th>
-            <th scope="col">Version</th>
+            <th scope="col">狀態</th>
+            <th scope="col">生效時間（台北時間）</th>
+            <th scope="col">{PRICE_FIELD_LABELS.baseTwd}</th>
+            <th scope="col">{PRICE_FIELD_LABELS.perSongAfterFiveTwd}</th>
+            <th scope="col">{PRICE_FIELD_LABELS.studentDiscountBps}</th>
+            <th scope="col">{PRICE_FIELD_LABELS.rushBps}</th>
+            <th scope="col">{PRICE_FIELD_LABELS.consultationBps}</th>
+            <th scope="col">{PRICE_FIELD_LABELS.sourcePrepBps}</th>
+            <th scope="col">發布時間</th>
+            <th scope="col">版本</th>
           </tr>
         </thead>
         <tbody>
           {history.map((version) => {
-            const when = formatTaipei(version.effectiveFrom);
+            const when = studioDateTime(version.effectiveFrom);
             return (
               <tr
                 key={version.id}
@@ -117,9 +118,9 @@ export function PriceHistoryTable({
                         className="studio-btn studio-btn--ghost studio-btn--compact"
                         onClick={() => onReplace(version)}
                       >
-                        Replace…
+                        替換…
                         <span className="visually-hidden">
-                          {` the change of ${when}`}
+                          {` ${when} 的變更`}
                         </span>
                       </button>
                       <StudioForm
@@ -141,11 +142,15 @@ export function PriceHistoryTable({
                           variant="danger"
                           compact
                           pending={pendingCancel === version.id}
-                          pendingLabel="Cancelling…"
+                          pendingLabel="取消中…"
+                          aria-label={
+                            pendingCancel === version.id
+                              ? undefined
+                              : `取消排程（${when}）`
+                          }
                           onClick={(event) => onCancelClick?.(event, version)}
                         >
-                          Cancel scheduled change
-                          <span className="visually-hidden">{` of ${when}`}</span>
+                          取消排程
                         </IntentButton>
                       </StudioForm>
                     </div>
@@ -160,7 +165,7 @@ export function PriceHistoryTable({
                 <td>{percent(version.sourcePrepBps)}</td>
                 <td>
                   {version.publishedAt
-                    ? formatTaipei(version.publishedAt)
+                    ? studioDateTime(version.publishedAt)
                     : "—"}
                 </td>
                 <td>

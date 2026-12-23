@@ -4,20 +4,27 @@
  */
 import { useEffect, useRef } from "react";
 
-const STUDIO_SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
-  ["Mod + S", "Save"],
-  ["Mod + Shift + Enter", "Preview changes (editor)"],
-  ["/", "Focus list search"],
-  ["n", "New item (list pages)"],
-  [
-    "g then h p m r w s",
-    "Home, Projects, Music, Recognition, Writing, Services",
-  ],
-  ["g then l d o ,", "Social links, Media, Homepage, Settings"],
-  ["Alt + ↑ / ↓", "Move the focused row (manual order)"],
-  ["Space / Enter on a handle", "Pick up and drop a row; arrows move it"],
-  ["Escape", "Close a panel, dialog or menu"],
-  ["?", "Show this help"],
+/** `keys`, then (for a two-step shortcut) "再按" and `next`; key cells hold key names only. */
+type Shortcut = { keys: string; next?: string; action: string };
+
+const STUDIO_SHORTCUTS: readonly Shortcut[] = [
+  { keys: "Mod + S", action: "儲存" },
+  { keys: "Mod + Shift + Enter", action: "預覽變更（編輯器）" },
+  { keys: "/", action: "移到清單的搜尋欄" },
+  { keys: "n", action: "新增項目（清單頁）" },
+  {
+    keys: "g",
+    next: "h p m r w s",
+    action: "總覽、作品、音樂、獲獎與肯定、文章、服務",
+  },
+  { keys: "g", next: "l d o ,", action: "社群連結、媒體庫、主頁、設定" },
+  { keys: "Alt + ↑ / ↓", action: "移動焦點所在的列（手動排序）" },
+  {
+    keys: "Space / Enter",
+    action: "在拖曳把手上：拿起或放下一列，拿起後用方向鍵移動",
+  },
+  { keys: "Escape", action: "關閉面板、對話框或選單" },
+  { keys: "?", action: "顯示這份說明" },
 ];
 
 export function ShortcutHelp({
@@ -49,7 +56,7 @@ export function ShortcutHelp({
     >
       <header className="studio-shortcuts__head">
         <h2 className="studio-section-label" id="studio-shortcuts-title">
-          Keyboard shortcuts
+          鍵盤快捷鍵
         </h2>
         <button
           ref={closeRef}
@@ -57,22 +64,26 @@ export function ShortcutHelp({
           className="studio-btn studio-btn--ghost studio-btn--compact"
           onClick={onClose}
         >
-          Close
+          關閉
         </button>
       </header>
       <dl className="studio-shortcuts__list">
-        {STUDIO_SHORTCUTS.map(([keys, action]) => (
-          <div className="studio-shortcuts__row" key={keys}>
+        {STUDIO_SHORTCUTS.map(({ keys, next, action }) => (
+          <div className="studio-shortcuts__row" key={`${keys} ${next ?? ""}`}>
             <dt>
               <kbd>{keys}</kbd>
+              {next ? (
+                <>
+                  {" 再按 "}
+                  <kbd>{next}</kbd>
+                </>
+              ) : null}
             </dt>
             <dd>{action}</dd>
           </div>
         ))}
       </dl>
-      <p className="studio-hint">
-        Publishing has no shortcut: it is always a deliberate click.
-      </p>
+      <p className="studio-hint">發布沒有快捷鍵，一定要親手點按。</p>
     </section>
   );
 }

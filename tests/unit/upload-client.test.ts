@@ -5,6 +5,7 @@ import {
   type UploadXhr,
   uploadFile,
 } from "../../app/components/studio/media/upload-client";
+import { SESSION_EXPIRED_MESSAGE } from "../../app/lib/cms/studio/session.client";
 
 const MB = 1024 * 1024;
 
@@ -89,20 +90,33 @@ describe("upload preflight", () => {
   it("explains refused types, sizes and kinds in plain words", () => {
     const svg = preflightUpload(sizedFile("logo.svg", "image/svg+xml", 10));
     expect(svg).toMatchObject({ ok: false });
-    expect(!svg.ok && svg.message).toMatch(/not allowed/);
+    expect(!svg.ok && svg.message).toBe(
+      "logo.svg 不是允許的檔案類型。請使用 JPEG、PNG、WebP、AVIF 或 GIF 圖片；MP3、WAV、AAC、M4A、OGG 或 FLAC 音訊；MP4 或 WebM 影片；或 PDF 文件。",
+    );
 
     const big = preflightUpload(sizedFile("mix.wav", "audio/wav", 120 * MB));
     expect(!big.ok && big.message).toBe(
-      "mix.wav is 120.0 MB; audio uploads are limited to 95 MB. Register a YouTube or SoundCloud link for longer media.",
+      "mix.wav 有 120.0 MB；音訊上傳上限為 95 MB。較長的媒體請改為加入 YouTube 或 SoundCloud 連結。",
+    );
+
+    const image = preflightUpload(sizedFile("big.png", "image/png", 30 * MB));
+    expect(!image.ok && image.message).toBe(
+      "big.png 有 30.0 MB；圖片上傳上限為 20 MB。",
     );
 
     const kind = preflightUpload(sizedFile("a.mp3", "audio/mpeg", 10), "image");
-    expect(!kind.ok && kind.message).toBe(
-      "This field needs an image. a.mp3 is audio.",
+    expect(!kind.ok && kind.message).toBe("這個欄位需要圖片。a.mp3 是音訊。");
+
+    const pdf = preflightUpload(
+      sizedFile("a.pdf", "application/pdf", 10),
+      "image",
+    );
+    expect(!pdf.ok && pdf.message).toBe(
+      "這個欄位需要圖片。a.pdf 是文件（PDF）。",
     );
 
     const empty = preflightUpload(sizedFile("a.png", "image/png", 0));
-    expect(!empty.ok && empty.message).toBe("a.png is empty.");
+    expect(!empty.ok && empty.message).toBe("a.png 是空的檔案。");
   });
 });
 
@@ -269,6 +283,64 @@ describe("streamed upload client", () => {
         signal: controller.signal,
         createXhr: () => new FakeXhr(),
       }),
-    ).rejects.toMatchObject({ code: "aborted" });
+    ).rejects.toMatchObject({ code: "aborted", message: "已取消上傳。" });
+  });
+
+  it("explains a dropped connection and an unexpected answer in Chinese", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse(201, {
+          assetId: "asset-1",
+          uploadUrl: "/api/studio/media/asset-1/content",
+        }),
+      ),
+    );
+    const input = {
+      file: sizedFile("a.png", "image/png", 10),
+      mimeType: "image/png",
+      metadata: {},
+      title: { zh: "", en: "" },
+      alt: { zh: "", en: "" },
+    };
+    FakeXhr.scripts.push((xhr) => xhr.onerror?.());
+    await expect(
+      uploadFile(input, { csrfToken: "t", createXhr: () => new FakeXhr() }),
+    ).rejects.toMatchObject({
+      code: "network_error",
+      message: "上傳時連線中斷。請檢查網路後再試一次。",
+    });
+
+    FakeXhr.scripts.push((xhr) => xhr.respond(500, {}));
+    await expect(
+      uploadFile(input, { csrfToken: "t", createXhr: () => new FakeXhr() }),
+    ).rejects.toMatchObject({
+      code: "unexpected",
+      message: "上傳失敗，請再試一次。",
+    });
+  });
+
+  it("asks the owner to sign in again once the session has ended", async () => {
+    // The declaration is refused and the token refresh fails: Access ended.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(403, {})),
+    );
+    await expect(
+      uploadFile(
+        {
+          file: sizedFile("a.png", "image/png", 10),
+          mimeType: "image/png",
+          metadata: {},
+          title: { zh: "", en: "" },
+          alt: { zh: "", en: "" },
+        },
+        { csrfToken: "t", createXhr: () => new FakeXhr() },
+      ),
+    ).rejects.toMatchObject({
+      code: "session_expired",
+      message: SESSION_EXPIRED_MESSAGE,
+    });
+    expect(SESSION_EXPIRED_MESSAGE).toBe("登入已過期。請重新登入後再試一次。");
   });
 });

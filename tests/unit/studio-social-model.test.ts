@@ -28,6 +28,9 @@ describe("social links model", () => {
       ...SOCIAL_PLATFORMS,
     ]);
     expect(socialPlatformName("soundcloud")).toBe("SoundCloud");
+    // Brand names stay as written; the two generic choices are Chinese.
+    expect(socialPlatformName("email")).toBe("電子郵件");
+    expect(socialPlatformName("other")).toBe("其他");
   });
 
   it("suggests labels and address formats per platform", () => {

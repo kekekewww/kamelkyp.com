@@ -7,8 +7,10 @@
  * `components/pricing/service-price.tsx`. (The services editor's
  * `formatMoney` treats amounts as major units, so it must not print cases.)
  *
- * Dates are UTC: the submitted date matches the case ID's date segment, and
- * server and client render the same text.
+ * Dates are UTC on purpose, unlike the rest of the Studio (Taipei time,
+ * `lib/time/studio-display.ts`): the submitted date matches the case ID's
+ * date segment (`KAM-<UTC yyyymmdd>-…`), server and client render the same
+ * text, and the screen labels these dates （UTC）.
  */
 import type {
   CommissionCaseRow,
@@ -25,34 +27,19 @@ export function formatCaseMoney(
     : `NT$${new Intl.NumberFormat("en-US").format(minor)}`;
 }
 
-/** `YYYY-MM-DD` (UTC). */
+/** `YYYY/MM/DD` (UTC), the shape of the other Studio dates. */
 export function formatCaseDate(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso.slice(0, 10)
-    : date.toISOString().slice(0, 10);
+    : date.toISOString().slice(0, 10).replaceAll("-", "/");
 }
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-/** `d Mon` (UTC), e.g. "20 Oct". */
+/** `M月D日` (UTC), e.g. "10月20日". */
 export function formatShortDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso.slice(0, 10);
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+  return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
 }
 
 function isDue(dueAt: string, now: string): boolean {
@@ -61,9 +48,7 @@ function isDue(dueAt: string, now: string): boolean {
 
 /** Badge text for a scheduled or due cleanup. */
 export function cleanupLabel(dueAt: string, now: string): string {
-  return isDue(dueAt, now)
-    ? "CLEANUP DUE"
-    : `CLEANUP ${formatShortDate(dueAt)}`;
+  return isDue(dueAt, now) ? "待清理" : `清理日 ${formatShortDate(dueAt)}`;
 }
 
 export type CaseMarker = {
@@ -80,7 +65,7 @@ export function caseMarkers(
 ): CaseMarker[] {
   const markers: CaseMarker[] = [];
   if (row.studentReviewPending) {
-    markers.push({ kind: "student", label: "STUDENT PRICE" });
+    markers.push({ kind: "student", label: "學生價待確認" });
   }
   if (row.cleanupDueAt) {
     markers.push({
@@ -89,7 +74,7 @@ export function caseMarkers(
     });
   }
   if (row.temporaryRecords === "removed") {
-    markers.push({ kind: "cleaned", label: "CLEANED" });
+    markers.push({ kind: "cleaned", label: "已清理" });
   }
   return markers;
 }
@@ -119,7 +104,7 @@ export function serviceName(
   return { primary: en || id, primaryLang: "en", secondary: null };
 }
 
-/** EN label for a filter option (Studio chrome is English). */
+/** A filter option's label: zh, then EN, then the service id. */
 export function serviceOptionLabel(service: CommissionService): string {
-  return service.name.en.trim() || service.name.zh.trim() || service.id;
+  return service.name.zh.trim() || service.name.en.trim() || service.id;
 }

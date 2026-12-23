@@ -19,10 +19,10 @@ export function CaseStatusBadge({ status }: { status: CaseStatus }) {
 }
 
 const MARKER_TITLE: Record<CaseMarker["kind"], string> = {
-  student: "A student price is waiting for your decision",
-  "cleanup-due": "Delete the Google and Gmail records, then confirm",
-  "cleanup-scheduled": "Date the temporary records can be cleaned up (UTC)",
-  cleaned: "Temporary records removed; the permanent record stays",
+  student: "學生價等你決定",
+  "cleanup-due": "請刪除 Google 與 Gmail 中的紀錄，再確認清理",
+  "cleanup-scheduled": "可以清理暫存紀錄的日期（UTC）",
+  cleaned: "暫存紀錄已移除，永久紀錄仍保留",
 };
 
 export function CaseMarkerBadge({ marker }: { marker: CaseMarker }) {

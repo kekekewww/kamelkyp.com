@@ -18,12 +18,12 @@ import {
 describe("save state", () => {
   it("is always exactly one of saved, unsaved, saving or error", () => {
     let state = initialSaveState(null);
-    expect(saveStateLabel(state)).toBe("NO CHANGES");
+    expect(saveStateLabel(state)).toBe("沒有變更");
     state = saveStateReducer(state, { type: "change", dirty: true });
     expect(state.kind).toBe("unsaved");
-    expect(saveStateLabel(state)).toBe("UNSAVED CHANGES");
+    expect(saveStateLabel(state)).toBe("尚未儲存的變更");
     state = saveStateReducer(state, { type: "submit" });
-    expect(saveStateLabel(state)).toBe("SAVING…");
+    expect(saveStateLabel(state)).toBe("儲存中…");
     state = saveStateReducer(state, { type: "change", dirty: true });
     expect(state.kind).toBe("saving");
     state = saveStateReducer(state, {
@@ -34,15 +34,16 @@ describe("save state", () => {
       kind: "saved",
       lastSavedAt: "2026-09-24T14:02:00Z",
     });
-    expect(saveStateLabel(state, "UTC")).toBe("SAVED 14:02");
+    // 14:02 UTC is 22:02 in Taipei.
+    expect(saveStateLabel(state)).toBe("已儲存 下午 10:02");
   });
 
   it("keeps an error visible until the next successful save", () => {
     let state = saveStateReducer(initialSaveState("2026-09-24T10:00:00Z"), {
       type: "failure",
-      message: "This entry changed elsewhere.",
+      message: "這個項目已在其他地方被修改。",
     });
-    expect(saveStateLabel(state)).toBe("ERROR — RETRY");
+    expect(saveStateLabel(state)).toBe("儲存失敗，請重試");
     state = saveStateReducer(state, { type: "change", dirty: true });
     expect(state.kind).toBe("error");
     state = saveStateReducer(state, { type: "change", dirty: false });
@@ -288,10 +289,16 @@ describe("ordering", () => {
 
   it("announces pick-ups and positions", () => {
     expect(reorderAnnouncement("picked", "Signal Garden", 2, 12)).toBe(
-      "Picked up Signal Garden, position 3 of 12.",
+      "已拿起「Signal Garden」，目前在第 3 個，共 12 個。",
+    );
+    expect(reorderAnnouncement("moved", "Signal Garden", 3, 12)).toBe(
+      "「Signal Garden」已移到第 4 個，共 12 個。",
     );
     expect(reorderAnnouncement("dropped", "Signal Garden", 0, 12)).toBe(
-      "Signal Garden dropped at position 1 of 12.",
+      "「Signal Garden」已放在第 1 個，共 12 個。",
+    );
+    expect(reorderAnnouncement("cancelled", "Signal Garden", 1, 12)).toBe(
+      "已取消調整順序。「Signal Garden」回到第 2 個，共 12 個。",
     );
   });
 });

@@ -156,11 +156,16 @@ describe("music form parsing", () => {
       caught = error;
     }
     expect(caught).toMatchObject({ code: "invalid_content" });
-    const fields = (
-      caught as { details: { issues: Array<{ field: string }> } }
-    ).details.issues.map((issue) => issue.field);
-    expect(fields).toEqual(
+    const issues = (
+      caught as {
+        details: { issues: Array<{ field: string; message: string }> };
+      }
+    ).details.issues;
+    expect(issues.map((issue) => issue.field)).toEqual(
       expect.arrayContaining(["duration", "previewEndSeconds"]),
+    );
+    expect(issues.find((issue) => issue.field === "duration")?.message).toBe(
+      "請使用「分:秒」格式，例如 3:15。",
     );
   });
 });
@@ -194,6 +199,8 @@ describe("music list", () => {
     expect(await ids({ artist: "guest artist" })).toEqual([b]);
     expect(await ids({ year: 2024 })).toEqual([a]);
     expect(await ids({ role: "Mixing" })).toEqual([a]);
+    // The filter offers zh labels first (studioLabel); either locale matches.
+    expect(await ids({ role: "混音" })).toEqual([a]);
     expect(await ids({ featured: true })).toEqual([b]);
     expect(await ids({ status: "published" })).toEqual([]);
 
@@ -202,7 +209,7 @@ describe("music list", () => {
     expect(facets.artists).toEqual(
       expect.arrayContaining(["Kamel", "Guest Artist"]),
     );
-    expect(facets.roles).toEqual(expect.arrayContaining(["Mixing"]));
+    expect(facets.roles).toEqual(expect.arrayContaining(["混音"]));
   });
 
   it("reorders, archives, restores and duplicates from the list", async () => {
@@ -320,7 +327,12 @@ describe("homepage showreel", () => {
       now,
     })) as unknown as Result;
     expect(refused.init?.status).toBe(409);
-    expect(refused.data).toMatchObject({ ok: false, code: "invalid_state" });
+    expect(refused.data).toMatchObject({
+      ok: false,
+      code: "invalid_state",
+      message:
+        "請先加入試聽音訊、完整音訊或 YouTube 連結，再設為主頁 Showreel。",
+    });
 
     const archived = await track("Archived reel", {
       youtubeUrl: "https://youtu.be/archived1",
@@ -433,6 +445,22 @@ describe("music editor", () => {
     })) as unknown as Result;
     expect(stale.init?.status).toBe(409);
     expect(stale.data.code).toBe("stale_revision");
+
+    const withoutRevision = form(fullForm());
+    withoutRevision.delete("expectedRevision");
+    const missing = (await handleMusicEditorAction({
+      db: env.DB,
+      env: testEnv(),
+      params: { id },
+      formData: withoutRevision,
+      intent: "save",
+      now,
+    })) as unknown as Result;
+    expect(missing.init?.status).toBe(409);
+    expect(missing.data).toMatchObject({
+      code: "stale_revision",
+      message: "請重新載入這個項目，再儲存一次。",
+    });
   });
 
   it("loads the editor with asset summaries, project options and issues", async () => {

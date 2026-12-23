@@ -58,7 +58,7 @@ export function CaseStatusControl({
       }}
     >
       <label className="visually-hidden" htmlFor={id}>
-        Status for {caseId}
+        {`${caseId} 的狀態`}
       </label>
       <select
         id={id}
@@ -83,8 +83,8 @@ export function CaseStatusControl({
         aria-disabled={hydrated && (unchanged || busy) ? true : undefined}
         aria-busy={busy || undefined}
       >
-        {busy ? "Updating…" : "Update"}
-        <span className="visually-hidden"> status of {caseId}</span>
+        {busy ? "更新中…" : "更新"}
+        <span className="visually-hidden">{` ${caseId} 的狀態`}</span>
       </button>
     </form>
   );

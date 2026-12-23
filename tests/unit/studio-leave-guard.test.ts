@@ -122,14 +122,14 @@ describe("Save and leave: the save request (requestSave)", () => {
 
 describe("Save and leave: the unsent message", () => {
   it("names the field the browser refused", () => {
-    expect(unsentMessage(" Preview starts (seconds) ")).toBe(
-      "“Preview starts (seconds)” has a value this form cannot save. Stay to correct it, or discard the changes.",
+    expect(unsentMessage(" 試聽開始（秒） ")).toBe(
+      "「試聽開始（秒）」的值無法儲存。請繼續編輯修正，或捨棄變更。",
     );
   });
 
   it("still explains when the field has no label", () => {
     expect(unsentMessage(null)).toBe(
-      "A field has a value this form cannot save. Stay to correct it, or discard the changes.",
+      "有一個欄位的值無法儲存。請繼續編輯修正，或捨棄變更。",
     );
     expect(unsentMessage("  ")).toBe(unsentMessage(null));
   });

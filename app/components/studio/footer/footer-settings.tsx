@@ -110,7 +110,7 @@ function FooterGroupList({
         onCommit={onCommit}
         onChange={setReorder}
       />
-      <ol className="studio-footer__list" aria-label="Footer groups">
+      <ol className="studio-footer__list" aria-label="頁尾群組">
         {ordered.map((group, index) => (
           <FooterGroupRow
             key={group.id}
@@ -171,7 +171,7 @@ function AddGroup({
     handled.current = result;
     if (result.ok && result.group) {
       onDirty("new", false);
-      toast.show({ message: `Added “${footerGroupName(result.group)}”` });
+      toast.show({ message: `已新增「${footerGroupName(result.group)}」` });
       setEpoch((value) => value + 1);
     } else if (!result.ok && !result.issues?.length) {
       toast.show({ tone: "error", message: result.message });
@@ -196,11 +196,11 @@ function AddGroup({
   return (
     <section className="studio-footer__add" aria-labelledby="studio-footer-add">
       <h2 className="studio-section-label" id="studio-footer-add">
-        Add a group
+        新增群組
       </h2>
       {full ? (
         <p className="studio-hint">
-          The footer holds at most 20 custom groups.
+          {`頁尾最多只能有 ${FOOTER_LIMITS.customGroups} 個自訂群組。`}
         </p>
       ) : (
         <StudioForm
@@ -209,7 +209,7 @@ function AddGroup({
           ref={formRef}
           className="studio-footer__add-form"
           data-footer-group=""
-          aria-label="New footer group"
+          aria-label="新的頁尾群組"
           noValidate
           onInput={(event) =>
             onDirty(
@@ -221,10 +221,10 @@ function AddGroup({
         >
           <LocalizedTextField
             name="label"
-            label="Group label"
+            label="群組名稱"
             maxLength={FOOTER_LIMITS.groupLabel}
             errors={errors as Partial<Record<"zh" | "en", string>> | undefined}
-            hint="Required in ZH and EN. New groups go before Find Me, Contact and Legal. A group appears in the footer once it has a shown link."
+            hint="中文與英文都必填。新群組會排在「社群」、「聯絡」與「條款與網站」之前。群組有顯示中的連結後才會出現在頁尾。"
           />
           <div className="studio-footer__actions">
             <label className="studio-footer__enable">
@@ -235,7 +235,7 @@ function AddGroup({
                 value="true"
                 defaultChecked
               />
-              Show on the site
+              顯示在網站上
             </label>
             <button
               type="submit"
@@ -244,7 +244,7 @@ function AddGroup({
               className="studio-btn studio-btn--primary studio-btn--compact"
               aria-busy={adding || undefined}
             >
-              {adding ? "Adding…" : "Add group"}
+              {adding ? "新增中…" : "新增群組"}
             </button>
           </div>
         </StudioForm>
@@ -311,7 +311,7 @@ export function FooterSettings({
       return;
     }
     reordered.current = result;
-    if (result.ok) toast.show({ message: "Order saved" });
+    if (result.ok) toast.show({ message: "已儲存順序" });
     else {
       toast.show({ tone: "error", message: result.message });
       setResetKey((value) => value + 1);
@@ -337,7 +337,7 @@ export function FooterSettings({
     removed.current = result;
     toast.show(
       result.ok
-        ? { message: `Deleted “${removing.current}”` }
+        ? { message: `已刪除「${removing.current}」` }
         : { tone: "error", message: result.message },
     );
     // Gone elsewhere: show the current list.
@@ -389,10 +389,9 @@ export function FooterSettings({
   const customCount = groups.filter((group) => group.kind === "custom").length;
 
   return (
-    <StudioPage title="Footer">
+    <StudioPage title="頁尾">
       <p className="p3-intro">
-        Every change is live when you save it. Groups appear in the site footer
-        in this order; hidden groups and groups without links are left out.
+        每項變更儲存後立即上線。群組會依這個順序出現在網站頁尾；隱藏的群組與沒有連結的群組不會列出。
       </p>
       <div className="studio-footer">
         <div className="studio-footer__main">
@@ -413,7 +412,7 @@ export function FooterSettings({
       </div>
       <ConfirmDialog
         open={blocker.state === "blocked"}
-        title="Leave without saving?"
+        title="不儲存就離開嗎？"
         onClose={() => blocker.reset?.()}
         actions={
           <>
@@ -422,21 +421,20 @@ export function FooterSettings({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => blocker.reset?.()}
             >
-              Stay
+              繼續編輯
             </button>
             <button
               type="button"
               className="studio-btn studio-btn--danger studio-btn--compact"
               onClick={() => blocker.proceed?.()}
             >
-              Discard changes
+              捨棄變更
             </button>
           </>
         }
       >
         <p>
-          {dirtyRows.size} {dirtyRows.size === 1 ? "group has" : "groups have"}{" "}
-          unsaved edits. Save each group, or leave and lose them.
+          {`有 ${dirtyRows.size} 個群組尚未儲存。請逐一儲存，或離開並捨棄這些變更。`}
         </p>
       </ConfirmDialog>
     </StudioPage>

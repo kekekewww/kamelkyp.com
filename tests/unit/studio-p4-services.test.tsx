@@ -112,7 +112,10 @@ describe("PriceFields", () => {
     expect(html).toContain("NT$4,321");
     expect(html).toContain("v-test");
     expect(html).toContain('href="/studio/services/pricing/full_mix"');
-    expect(html).toContain("Change in Pricing");
+    expect(html).toContain("到「價格」頁修改");
+    expect(html).toContain("網站上顯示的價格");
+    expect(html).toContain("NT$4,321 起");
+    expect(html).toContain("與委託表單報價使用的規則相同。");
     expect(html).not.toContain('name="priceAmount:number"');
     expect(html).not.toContain('name="priceMode"');
   });
@@ -127,7 +130,8 @@ describe("PriceFields", () => {
         defaultCurrency={null}
       />,
     );
-    expect(html).toContain("No active price");
+    expect(html).toContain("沒有生效中的價格");
+    expect(html).toContain("發布價格版本後，訪客才能開始委託。");
   });
 
   it("asks for no number in custom quote mode", () => {
@@ -144,7 +148,12 @@ describe("PriceFields", () => {
       /<input[^>]*(checked=""[^>]*value="custom_quote"|value="custom_quote"[^>]*checked="")/,
     );
     expect(html).not.toContain('name="priceAmount:number"');
-    expect(html).toContain("No number is shown");
+    expect(html).toContain("不顯示數字");
+    expect(html).toContain("定價方式");
+    expect(html).toContain("發布前必填");
+    expect(html).toContain(
+      "不一定要填數字。沒有確定的價格時，請選擇「客製報價」或「聯絡洽詢」。",
+    );
   });
 
   it("offers an amount and currency for fixed prices, without a sample number", () => {
@@ -160,6 +169,9 @@ describe("PriceFields", () => {
     expect(html).toContain('name="priceAmount:number"');
     expect(html).toContain('name="currency"');
     expect(html).not.toMatch(/placeholder="[^"]*\d/);
+    expect(html).toContain(">價格<");
+    expect(html).toContain(">幣別<");
+    expect(html).toContain(">選擇…<");
   });
 });
 
@@ -177,7 +189,7 @@ describe("ServiceEditor", () => {
               code: "required_locale",
               locale: "en",
               severity: "error",
-              message: "Description is required in EN.",
+              message: "英文說明為必填。",
             },
           ],
           groups,
@@ -186,13 +198,35 @@ describe("ServiceEditor", () => {
       />,
       "/studio/services/svc-1",
     );
-    for (const section of ["Basic", "Pricing", "Details", "Publication"]) {
-      expect(html).toContain(section);
+    for (const section of ["基本資料", "價格", "詳細資料", "發布"]) {
+      expect(html).toContain(`<span>${section}</span>`);
     }
     expect(html).toContain("Sound Design");
-    expect(html).toContain("Description is required in EN.");
+    expect(html).toContain("英文說明為必填。");
     expect(html).toContain('name="expectedRevision" value="2"');
-    expect(html).toContain("SAVED ");
+    expect(html).toContain("已儲存 ");
+    expect(html).toContain(">服務</a>");
+    expect(html).toContain('aria-label="服務"');
+    expect(html).toContain('title="預覽：聲音設計"');
+    expect(html).toContain("群組在「設定 → 分類與標籤」管理。");
+    for (const label of [
+      "交件時間",
+      "修改次數",
+      "交付內容",
+      "需要準備",
+      "流程",
+      "常見問題",
+      "洽詢信件主旨",
+    ]) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain(">新增步驟<");
+    expect(html).toContain(">新增問題<");
+    expect(html).toContain("未列入主頁重點。");
+    expect(html).toContain(">列為主頁重點<");
+    expect(html).toContain(
+      'studio-kit-footer__state" aria-hidden="true">已儲存<',
+    );
   });
 
   it("locks the slug and hides archive for commission services", () => {
@@ -218,7 +252,7 @@ describe("ServiceEditor", () => {
       />,
       "/studio/services/svc-1",
     );
-    expect(html).toContain("This slug is fixed for commission services.");
+    expect(html).toContain("委託服務的網址代稱固定，無法更改。");
     expect(html).not.toContain('value="archive"');
     expect(html).toContain("NT$4,321");
     expect(html).toContain('href="/en/mixing/full"');
@@ -273,13 +307,26 @@ describe("ServiceList", () => {
       />,
       "/studio/services",
     );
-    expect(html).toContain("Mixing");
-    expect(html).toContain("Software Development");
-    expect(html).toContain("From NT$4,321");
-    expect(html).toContain("Custom quote");
+    expect(html).toContain(
+      '<h2 class="studio-service-group__title">混音 · Mixing</h2>',
+    );
+    expect(html).toContain("軟體開發 · Software Development");
+    expect(html).toContain("NT$4,321 起");
+    expect(html).toContain("客製報價");
     expect(html).toContain('href="/studio/services/new"');
     expect(html).toContain('href="/studio/services/svc-web"');
-    expect(html).toContain("1 h ago");
+    expect(html).toContain("1 小時前");
+    expect(html).toContain("服務 — KAMEL STUDIO");
+    expect(html).toContain(">共 2 項服務<");
+    expect(html).toContain(">新增服務<");
+    expect(html).toContain(">委託<");
+    expect(html).toContain("列在 /mixing");
+    // Studio lists name an entry zh first (studioLabel).
+    expect(html).toContain('aria-label="「完整混音」的操作"');
+    expect(html).toContain(">所有群組<");
+    expect(html).toContain(
+      "委託服務的價格來自「價格」頁，這裡只能查看。用拖曳把手調整群組內的順序。",
+    );
   });
 
   it("invites the first service when there are none", () => {
@@ -292,6 +339,7 @@ describe("ServiceList", () => {
       />,
       "/studio/services",
     );
-    expect(html).toContain("No services yet");
+    expect(html).toContain("還沒有服務");
+    expect(html).toContain("先輸入名稱和群組來新增服務，價格之後再設定。");
   });
 });

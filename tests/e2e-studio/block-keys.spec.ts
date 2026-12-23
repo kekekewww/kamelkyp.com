@@ -31,15 +31,15 @@ test("a freshly loaded editor keeps its block keys through moves", async ({
       timeout: 2_000,
     });
   }).toPass();
-  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.getByRole("button", { name: "建立草稿" }).click();
   await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
   const editorPath = new URL(page.url()).pathname;
   const texts = ["A", "B", "C"].map((name) => `段落 ${name} ${token}`);
   const section = page.locator("#section-case-study");
   const blocks = section.getByRole("group", {
-    name: "Additional content blocks",
+    name: "其他內容區塊",
   });
-  const paragraphs = blocks.getByRole("textbox", { name: "Paragraph" });
+  const paragraphs = blocks.getByRole("textbox", { name: "段落" });
   const openSection = async () => {
     if ((await section.getAttribute("open")) === null) {
       await page.locator("#section-case-study > summary").click();
@@ -48,12 +48,12 @@ test("a freshly loaded editor keeps its block keys through moves", async ({
   try {
     await openSection();
     for (const text of texts) {
-      await blocks.getByRole("button", { name: "Paragraph (ZH)" }).click();
+      await blocks.getByRole("button", { name: "段落（中文）" }).click();
       await expect(paragraphs.last()).toBeFocused();
       await paragraphs.last().fill(text);
     }
     await page.keyboard.press("ControlOrMeta+s");
-    await expect(topSaveState(page)).toHaveText(/^SAVED \d{2}:\d{2}$/);
+    await expect(topSaveState(page)).toHaveText(/^已儲存 [上下]午 \d{1,2}:\d\d$/);
 
     // Two fresh loads: the first one renders the blocks on the server once
     // more, as another request in the same isolate would.
@@ -70,21 +70,21 @@ test("a freshly loaded editor keeps its block keys through moves", async ({
     expect(mismatches).toEqual([]);
 
     // A moved block keeps the focus on its own move button.
-    await blocks.getByRole("button", { name: "Move block 1 down" }).click();
+    await blocks.getByRole("button", { name: "將第 1 個區塊下移" }).click();
     await expect(paragraphs.nth(0)).toHaveValue(texts[1] as string);
     await expect(paragraphs.nth(1)).toHaveValue(texts[0] as string);
     await expect(
-      blocks.getByRole("button", { name: "Move block 2 down" }),
+      blocks.getByRole("button", { name: "將第 2 個區塊下移" }),
     ).toBeFocused();
-    await blocks.getByRole("button", { name: "Move block 3 up" }).click();
+    await blocks.getByRole("button", { name: "將第 3 個區塊上移" }).click();
     await expect(paragraphs.nth(1)).toHaveValue(texts[2] as string);
     await expect(paragraphs.nth(2)).toHaveValue(texts[0] as string);
     await expect(
-      blocks.getByRole("button", { name: "Move block 2 up" }),
+      blocks.getByRole("button", { name: "將第 2 個區塊上移" }),
     ).toBeFocused();
 
     // An added block is focused, not a loaded block with a colliding key.
-    await blocks.getByRole("button", { name: "Paragraph (ZH)" }).click();
+    await blocks.getByRole("button", { name: "段落（中文）" }).click();
     await expect(paragraphs).toHaveCount(4);
     await expect(paragraphs.last()).toBeFocused();
     const keys = await blocks
@@ -98,11 +98,11 @@ test("a freshly loaded editor keeps its block keys through moves", async ({
       dialog.accept().catch(() => {});
     });
     await openStudio(page, editorPath);
-    const archive = page.getByRole("button", { name: "Archive", exact: true });
+    const archive = page.getByRole("button", { name: "封存", exact: true });
     if (await archive.isVisible()) {
       await archive.click();
       await expect(
-        page.getByRole("button", { name: "Restore to draft" }),
+        page.getByRole("button", { name: "還原為草稿" }),
       ).toBeVisible();
     }
   }

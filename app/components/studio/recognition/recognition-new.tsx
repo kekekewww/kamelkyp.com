@@ -27,8 +27,8 @@ export function RecognitionNew({ types }: { types: Term[] }) {
 
   return (
     <StudioPage
-      title="New recognition"
-      breadcrumb={<Link to="/studio/recognition">Recognition</Link>}
+      title="新增獲獎與肯定"
+      breadcrumb={<Link to="/studio/recognition">獲獎與肯定</Link>}
       width="narrow"
     >
       <StudioForm className="p3-new" noValidate>
@@ -39,9 +39,9 @@ export function RecognitionNew({ types }: { types: Term[] }) {
         ) : null}
         <LocalizedTextField
           name="event"
-          label="Event"
+          label="活動名稱"
           maxLength={200}
-          hint="You can fill in the other language and every other field in the editor."
+          hint="另一種語言和其他欄位都可以在編輯器中填寫。"
           errors={{
             zh: issueFieldError(issues, "event", "zh"),
             en: issueFieldError(issues, "event", "en"),
@@ -50,15 +50,15 @@ export function RecognitionNew({ types }: { types: Term[] }) {
         <div className="p3-fields-row">
           <TermField
             name="typeTermId"
-            label="Type"
+            label="類型"
             vocabulary="recognition_type"
-            addLabel="Add type"
+            addLabel="新增類型"
             terms={types}
-            placeholder="Choose later"
+            placeholder="稍後再選"
           />
           <NumberInput
             name="year"
-            label="Year"
+            label="年份"
             min={1990}
             max={2100}
             error={issueFieldError(issues, "year")}
@@ -69,12 +69,12 @@ export function RecognitionNew({ types }: { types: Term[] }) {
             intent="create"
             variant="primary"
             pending={creating}
-            pendingLabel="Creating…"
+            pendingLabel="建立中…"
           >
-            Create draft
+            建立草稿
           </IntentButton>
           <Link className="studio-link" to="/studio/recognition">
-            Cancel
+            取消
           </Link>
         </div>
       </StudioForm>

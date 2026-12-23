@@ -275,7 +275,7 @@ student, rush, consultation and source-prep fields that a single amount cannot e
     only when they describe the emitted URL (the static default, or a media image served as its original file, never
     a `/cdn-cgi/image` variant). `twitter:card` is `summary_large_image` whenever an image is emitted.
   - Every indexable page emits an absolute canonical (the router location's path, no query, no trailing slash) and a
-    matching `og:url`. Pages that render in both locales add `zh-Hant`, `en` and `x-default` (→ `en`, the
+    matching `og:url`. Pages that render in both locales add `zh-Hant`, `en` and `x-default` (→ `zh` with the Chinese-first switch on, `en` while off; the
     negotiation fallback) alternates and `og:locale:alternate`; one-locale pages emit none. `/:lang/works?category=x`
     canonicalizes to `/:lang/works`. The router matches segments case-insensitively and after percent-decoding, and
     every public path is lowercase ASCII, so the canonical and the alternates decode and lowercase each segment:
@@ -699,7 +699,9 @@ a pointer counts once its `effective_from` has passed. A personal-name variant i
 Rules for every package: TDD per `superpowers:test-driven-development`; `npm run check` green before handoff;
 only files in the package's ownership are created, edited or deleted; a needed change to someone else's file is
 written as a request in the package report ("shared-file queue") and applied by the file's owner or by the
-integration package; no new dependencies. Studio chrome is English.
+integration package; no new dependencies. The Studio interface is Traditional Chinese in Taiwan usage; the glossary
+and wording rules are in `docs/superpowers/specs/2026-10-29-chinese-first-design.md`. The owner's content keeps its zh and
+en fields.
 
 Sequence: **F** → **P1 ∥ P2 ∥ P3 ∥ P4 ∥ P5** → **I**.
 
@@ -725,7 +727,8 @@ Sequence: **F** → **P1 ∥ P2 ∥ P3 ∥ P4 ∥ P5** → **I**.
   each parallel package may add its own `tests/e2e-studio/<package>.spec.ts`
 - `app/components/studio/ui/**`, `app/components/studio/shell/**`, `app/components/studio/media/uploader.tsx`
   (stub, handed to P2), `app/styles/studio/base.css`
-- `app/root.tsx` (`<html lang="en">` for `/studio*`; handed to I, which removes the global `admin.css` link),
+- `app/root.tsx` (`<html lang="zh-Hant">` for `/studio*`; preview routes follow `?locale`, `en` only for
+  `?locale=en`; handed to I, which removes the global `admin.css` link),
   `app/routes/public/layout.tsx` (site context loader + `MediaConfigProvider`; handed to P5 after F),
   `app/components/media/media-preview.tsx` and `app/components/content/block-renderer.tsx` (read hosts from
   context, `r2Hosts` prop optional; handed to P2 and P5 respectively)

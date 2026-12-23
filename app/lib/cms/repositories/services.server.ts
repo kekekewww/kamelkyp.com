@@ -286,7 +286,7 @@ async function saveFromForm(
           field: "expectedRevision",
           code: "invalid_value",
           severity: "error",
-          message: "Reload the page and try again.",
+          message: "請重新載入頁面後再試一次。",
         },
       ],
     });
@@ -358,13 +358,13 @@ export async function createServiceFromForm({
   if (!name.zh && !name.en) {
     return actionError("invalid_content", {
       status: 422,
-      message: "Enter a name in ZH or EN.",
+      message: "請輸入中文或英文名稱。",
       issues: [
         {
           field: "name",
           code: "required",
           severity: "error",
-          message: "Enter a name in ZH or EN.",
+          message: "請輸入中文或英文名稱。",
         },
       ],
     });
@@ -408,7 +408,7 @@ function readIds(formData: FormData | null): string[] | null {
 const MISSING_ID = () =>
   actionError("invalid_content", {
     status: 422,
-    message: "Choose a service first.",
+    message: "請先選擇服務。",
   });
 
 /** List page: placement and status changes without the editor form. */
@@ -424,11 +424,11 @@ export async function handleServiceListAction({
       if (!ids || ids.length === 0) {
         return actionError("invalid_content", {
           status: 422,
-          message: "The new order could not be read.",
+          message: "無法讀取新的順序。",
         });
       }
       await reorder(db, "service", ids, "sort_order");
-      return actionOk({ message: "Order saved" });
+      return actionOk({ message: "已儲存順序" });
     }
     const id = readId(formData);
     if (!id) return MISSING_ID();
@@ -437,20 +437,17 @@ export async function handleServiceListAction({
       case "unfeature":
         await setFeatured(db, "service", id, intent === "feature");
         return actionOk({
-          message:
-            intent === "feature"
-              ? "Added to homepage highlights"
-              : "Removed from homepage highlights",
+          message: intent === "feature" ? "已列為主頁重點" : "已取消主頁重點",
         });
       case "archive":
         return actionOk({
           meta: await archiveEntity(db, "service", id, now),
-          message: "Archived",
+          message: "已封存",
         });
       case "restore":
         return actionOk({
           meta: await restoreEntity(db, "service", id, now),
-          message: "Restored to draft",
+          message: "已還原為草稿",
         });
       case "duplicate": {
         const copy = await duplicateEntity(db, "service", id, now);
@@ -495,7 +492,7 @@ export async function handleServiceEditorAction({
     if (intent === "delete") {
       if (linked) throw new CmsError("commission_service_delete_forbidden");
       await deleteEntity(db, "service", id, readString(data, "confirm") ?? "");
-      return actionOk({ redirectTo: "/studio/services", message: "Deleted" });
+      return actionOk({ redirectTo: "/studio/services", message: "已刪除" });
     }
     if (intent === "archive" && linked) {
       throw new CmsError("commission_service_archive_forbidden");
@@ -506,7 +503,7 @@ export async function handleServiceEditorAction({
       return actionOk({
         meta,
         reverted: true,
-        message: "Reverted to the published version",
+        message: "已還原為已發布版本",
       });
     }
 
@@ -516,7 +513,7 @@ export async function handleServiceEditorAction({
 
     switch (intent) {
       case "save":
-        return actionOk({ meta, message: "Saved" });
+        return actionOk({ meta, message: "已儲存" });
       case "publish": {
         const outcome = await publishEntity(
           db,
@@ -533,38 +530,36 @@ export async function handleServiceEditorAction({
             meta,
             published: false,
             issues: outcome.issues,
-            message: `Saved. Publishing is blocked by ${blocking} ${
-              blocking === 1 ? "issue" : "issues"
-            }.`,
+            message: `已儲存。有 ${blocking} 個問題阻擋發布。`,
           });
         }
         return actionOk({
           meta: outcome.meta,
           published: true,
-          message: "Published",
+          message: "已發布",
         });
       }
       case "unpublish":
         return actionOk({
           meta: await unpublishEntity(db, "service", id, now),
-          message: "Unpublished",
+          message: "已取消發布",
         });
       case "archive":
         return actionOk({
           meta: await archiveEntity(db, "service", id, now),
-          message: "Archived",
+          message: "已封存",
         });
       case "restore":
         return actionOk({
           meta: await restoreEntity(db, "service", id, now),
-          message: "Restored to draft",
+          message: "已還原為草稿",
         });
       case "duplicate": {
         const copy = await duplicateEntity(db, "service", id, now);
         return actionOk({
           meta,
           redirectTo: `/studio/services/${copy.id}`,
-          message: "Duplicated as a draft",
+          message: "已複製為草稿",
         });
       }
       case "feature":
@@ -572,10 +567,7 @@ export async function handleServiceEditorAction({
         await setFeatured(db, "service", id, intent === "feature");
         return actionOk({
           meta,
-          message:
-            intent === "feature"
-              ? "Added to homepage highlights"
-              : "Removed from homepage highlights",
+          message: intent === "feature" ? "已列為主頁重點" : "已取消主頁重點",
         });
       default:
         return unknownIntent(intent);

@@ -31,11 +31,11 @@ function topSaveState(page: Page) {
 async function archiveEntry(page: Page, path: string) {
   acceptDialogs(page);
   await openStudio(page, path);
-  const archive = page.getByRole("button", { name: "Archive", exact: true });
+  const archive = page.getByRole("button", { name: "封存", exact: true });
   if (await archive.isVisible()) {
     await archive.click();
     await expect(
-      page.getByRole("button", { name: "Restore to draft" }),
+      page.getByRole("button", { name: "還原為草稿" }),
     ).toBeVisible();
   }
 }
@@ -83,8 +83,8 @@ function orderOf(list: Locator): Promise<string[]> {
     .evaluateAll((handles) =>
       handles.map((handle) =>
         (handle.getAttribute("aria-label") ?? "")
-          .replace(/^Reorder: /, "")
-          .replace(/, position \d+ of \d+$/, ""),
+          .replace(/^調整順序：/, "")
+          .replace(/，第 \d+ 個，共 \d+ 個$/, ""),
       ),
     );
 }
@@ -92,7 +92,7 @@ function orderOf(list: Locator): Promise<string[]> {
 /** The hidden reorder live regions that announce a move. */
 function moveAnnouncements(page: Page) {
   return page.locator('[aria-live="assertive"]', {
-    hasText: "moved to position",
+    hasText: /」已移到第 \d+ 個/,
   });
 }
 
@@ -103,9 +103,9 @@ test.describe("C3 c: Save and leave from an error state", () => {
     test.setTimeout(120_000);
     const title = `wp7 leave ${token}`;
     await openStudio(page, "/studio/music/new");
-    await page.getByRole("textbox", { name: /ZH/ }).first().fill(title);
-    await page.getByRole("textbox", { name: /EN/ }).first().fill(title);
-    await page.getByRole("button", { name: "Create and edit" }).click();
+    await page.getByRole("textbox", { name: /^中文/ }).first().fill(title);
+    await page.getByRole("textbox", { name: /^英文/ }).first().fill(title);
+    await page.getByRole("button", { name: "建立並編輯" }).click();
     await expect(page).toHaveURL(/\/studio\/music\/[0-9a-f-]{36}$/);
     await expect(
       page.getByRole("heading", { level: 1, name: title }),
@@ -114,32 +114,32 @@ test.describe("C3 c: Save and leave from an error state", () => {
     try {
       // The server refuses a duration that is not minutes:seconds; the
       // client sends it as typed (the form is `noValidate`, no pattern).
-      const duration = page.getByRole("textbox", { name: "Duration" });
+      const duration = page.getByRole("textbox", { name: "長度" });
       await duration.fill("3m15");
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
-      await page.getByRole("button", { name: "Save", exact: true }).click();
-      await expect(topSaveState(page)).toHaveText("ERROR — RETRY");
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
+      await page.getByRole("button", { name: "儲存", exact: true }).click();
+      await expect(topSaveState(page)).toHaveText("儲存失敗，請重試");
       await expect(
-        page.getByText("Use minutes:seconds, for example 3:15."),
+        page.getByText("請使用「分:秒」格式，例如 3:15。"),
       ).toBeVisible();
 
-      // The fix keeps the visible ERROR until the next save answers.
+      // The fix keeps the visible error state until the next save answers.
       await duration.fill("3:15");
-      await expect(topSaveState(page)).toHaveText("ERROR — RETRY");
+      await expect(topSaveState(page)).toHaveText("儲存失敗，請重試");
       await page
         .locator("header")
-        .getByRole("link", { name: "Music", exact: true })
+        .getByRole("link", { name: "音樂", exact: true })
         .click();
       const dialog = page.getByRole("dialog", {
-        name: "Leave without saving?",
+        name: "不儲存就離開嗎？",
       });
-      await dialog.getByRole("button", { name: "Save and leave" }).click();
+      await dialog.getByRole("button", { name: "儲存後離開" }).click();
       await expect(page).toHaveURL(/\/studio\/music$/);
       await expect(dialog).toBeHidden();
 
       // Stored as 195 s; the editor shows durations as mm:ss.
       await openStudio(page, editorPath);
-      await expect(page.getByRole("textbox", { name: "Duration" })).toHaveValue(
+      await expect(page.getByRole("textbox", { name: "長度" })).toHaveValue(
         "03:15",
       );
     } finally {
@@ -153,12 +153,12 @@ test.describe("C3 c: Save and leave from an error state", () => {
     test.setTimeout(120_000);
     const file = `wp7-leave-${token}.mp3`;
     await openStudio(page, "/studio/media");
-    await page.getByRole("button", { name: "Register URL" }).click();
+    await page.getByRole("button", { name: "加入 URL" }).click();
     await page
-      .getByRole("textbox", { name: "Address (https://)" })
+      .getByRole("textbox", { name: "網址（https://）" })
       .fill(`https://audio.example.com/${file}`);
-    await page.getByRole("button", { name: "Register", exact: true }).click();
-    await expect(page.getByText(`Registered ${file}`)).toBeVisible();
+    await page.getByRole("button", { name: "加入", exact: true }).click();
+    await expect(page.getByText(`已加入 ${file}`)).toBeVisible();
     await page.getByRole("link", { name: file }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: file }),
@@ -169,29 +169,29 @@ test.describe("C3 c: Save and leave from an error state", () => {
       // whole-seconds step, so the browser sends nothing, and behind the
       // modal dialog it shows no message either.
       const start = page.getByRole("spinbutton", {
-        name: "Preview starts (seconds)",
+        name: "試聽開始（秒）",
       });
       await start.fill("12.5");
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
       // The breadcrumb back to the library.
       const library = page
         .locator("header")
-        .getByRole("link", { name: "Media", exact: true });
+        .getByRole("link", { name: "媒體庫", exact: true });
       await library.click();
       const dialog = page.getByRole("dialog", {
-        name: "Leave without saving?",
+        name: "不儲存就離開嗎？",
       });
       const saveAndLeave = dialog.getByRole("button", {
-        name: "Save and leave",
+        name: "儲存後離開",
       });
       await saveAndLeave.click();
       await expect(dialog.getByRole("alert")).toHaveText(
-        "“Preview starts (seconds)” has a value this form cannot save. Stay to correct it, or discard the changes.",
+        "「試聽開始（秒）」的值無法儲存。請繼續編輯修正，或捨棄變更。",
       );
-      // Not stuck on "Saving…": the button can be used again, Stay works.
+      // Not stuck on 儲存中…: the button can be used again, Stay works.
       await expect(saveAndLeave).not.toHaveAttribute("aria-busy", "true");
       await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
-      await dialog.getByRole("button", { name: "Stay" }).click();
+      await dialog.getByRole("button", { name: "繼續編輯" }).click();
       await expect(dialog).toBeHidden();
 
       await start.fill("12");
@@ -206,8 +206,8 @@ test.describe("C3 c: Save and leave from an error state", () => {
       // An unused registered URL: delete it, as the media library flow does.
       acceptDialogs(page);
       await openStudio(page, detailPath);
-      await page.getByRole("button", { name: "Delete…" }).click();
-      await page.getByRole("button", { name: "Delete permanently" }).click();
+      await page.getByRole("button", { name: "刪除…" }).click();
+      await page.getByRole("button", { name: "永久刪除" }).click();
       await expect(page).toHaveURL(/\/studio\/media\?deleted=/);
     }
   });
@@ -229,9 +229,9 @@ test.describe("C3 e: project body blocks", () => {
         timeout: 2_000,
       });
     }).toPass();
-    await page.getByRole("button", { name: "Create draft" }).click();
+    await page.getByRole("button", { name: "建立草稿" }).click();
     await expect(page).toHaveURL(/\/studio\/projects\/[0-9a-f-]{36}$/);
-    await expect(topSaveState(page)).toHaveText(/SAVED|NO CHANGES/);
+    await expect(topSaveState(page)).toHaveText(/已儲存|沒有變更/);
     const editorPath = new URL(page.url()).pathname;
     const story = {
       zh: `案例背景 ${token}`,
@@ -250,33 +250,33 @@ test.describe("C3 e: project body blocks", () => {
       await section.locator('textarea[name="story.context.zh"]').fill(story.zh);
       await section.locator('textarea[name="story.context.en"]').fill(story.en);
       const blocks = section.getByRole("group", {
-        name: "Additional content blocks",
+        name: "其他內容區塊",
       });
-      await expect(blocks).toContainText(
-        "Shown after the case study on the public page.",
-      );
-      await blocks.getByRole("button", { name: "Paragraph (ZH)" }).click();
-      await blocks.getByRole("textbox", { name: "Paragraph" }).fill(zh);
-      await blocks.getByRole("tab", { name: /^EN/ }).click();
-      await blocks.getByRole("button", { name: "Paragraph (EN)" }).click();
-      await blocks.getByRole("textbox", { name: "Paragraph" }).fill(en);
-      await expect(topSaveState(page)).toHaveText("UNSAVED CHANGES");
+      await expect(blocks).toContainText("在公開頁面上顯示於案例研究之後。");
+      await blocks.getByRole("button", { name: "段落（中文）" }).click();
+      await blocks.getByRole("textbox", { name: "段落" }).fill(zh);
+      await blocks.getByRole("tab", { name: /^英文/ }).click();
+      await blocks.getByRole("button", { name: "段落（英文）" }).click();
+      await blocks.getByRole("textbox", { name: "段落" }).fill(en);
+      await expect(topSaveState(page)).toHaveText("尚未儲存的變更");
       await page.keyboard.press("ControlOrMeta+s");
-      await expect(topSaveState(page)).toHaveText(/^SAVED \d{2}:\d{2}$/);
+      await expect(topSaveState(page)).toHaveText(
+        /^已儲存 [上下]午 \d{1,2}:\d{2}$/,
+      );
 
       // A fresh page starts from the stored blocks.
       await openStudio(page, editorPath);
       await openSection();
       await expect(
-        blocks.getByRole("tab", { name: /^ZH · 1 block$/ }),
+        blocks.getByRole("tab", { name: /^中文 · 1 個區塊$/ }),
       ).toBeVisible();
-      await expect(
-        blocks.getByRole("textbox", { name: "Paragraph" }),
-      ).toHaveValue(zh);
-      await blocks.getByRole("tab", { name: /^EN/ }).click();
-      await expect(
-        blocks.getByRole("textbox", { name: "Paragraph" }),
-      ).toHaveValue(en);
+      await expect(blocks.getByRole("textbox", { name: "段落" })).toHaveValue(
+        zh,
+      );
+      await blocks.getByRole("tab", { name: /^英文/ }).click();
+      await expect(blocks.getByRole("textbox", { name: "段落" })).toHaveValue(
+        en,
+      );
 
       // The preview renders the working copy: in each locale the blocks
       // follow that locale's case study.
@@ -300,9 +300,9 @@ test.describe("C3 e: project body blocks", () => {
       // rest of the form instead of answering 422.
       await openStudio(page, editorPath);
       await openSection();
-      await blocks.getByRole("button", { name: "Link (ZH)" }).click();
+      await blocks.getByRole("button", { name: "連結（中文）" }).click();
       await blocks
-        .getByRole("textbox", { name: "Link label" })
+        .getByRole("textbox", { name: "連結文字" })
         .fill(`label-${token}`);
       const live = `livestory-${token}`;
       const livePost = page.waitForResponse(
@@ -331,19 +331,19 @@ test.describe("C3 d: a failed reorder restores the server order", () => {
   const second = `${PREFIX}B ${token}`;
   const stale = `${PREFIX}stale ${token}`;
 
-  /** Row names in screen order (each row form is labelled "Link: name"). */
+  /** Row names in screen order (each row form is labelled "連結：name"). */
   const names = async (page: Page) =>
     (
       await page
-        .locator('form[data-social-row][aria-label^="Link: "]')
+        .locator('form[data-social-row][aria-label^="連結："]')
         .evaluateAll((forms) =>
           forms.map((form) => form.getAttribute("aria-label") ?? ""),
         )
-    ).map((name) => name.slice("Link: ".length));
+    ).map((name) => name.slice("連結：".length));
 
   const row = (page: Page, name: string) =>
     page.locator("li.p3-social__row").filter({
-      has: page.locator(`form[aria-label="Link: ${name}"]`),
+      has: page.locator(`form[aria-label="連結：${name}"]`),
     });
 
   /** Adds a hidden link (nothing this spec adds reaches the footer). */
@@ -355,10 +355,10 @@ test.describe("C3 d: a failed reorder restores the server order", () => {
     await form
       .locator('input[name="url"]')
       .fill(`https://example.com/${name.replaceAll(" ", "-")}`);
-    await form.getByRole("checkbox", { name: "Show on the site" }).uncheck();
-    await form.getByRole("button", { name: "Add link" }).click();
+    await form.getByRole("checkbox", { name: "顯示在網站上" }).uncheck();
+    await form.getByRole("button", { name: "新增連結" }).click();
     await expect(page.locator(".studio-toasts")).toContainText(
-      `Added “${name}”`,
+      `已新增「${name}」`,
     );
     await expect(row(page, name)).toHaveCount(1);
   }
@@ -373,7 +373,7 @@ test.describe("C3 d: a failed reorder restores the server order", () => {
     const ids = await page
       .locator("li.p3-social__row")
       .filter({
-        has: page.locator(`form[aria-label^="Link: ${PREFIX}"]`),
+        has: page.locator(`form[aria-label^="連結：${PREFIX}"]`),
       })
       .locator('input[name="id"]')
       .evaluateAll((inputs) =>
@@ -412,7 +412,7 @@ test.describe("C3 d: a failed reorder restores the server order", () => {
       const username = draftRow.locator('input[name="username"]');
       await username.fill(`draft-${token}`);
       const state = draftRow.locator(".p3-social__state");
-      await expect(state).toHaveText("Unsaved changes");
+      await expect(state).toHaveText("尚未儲存的變更");
 
       // Another tab adds a link, so this tab's list is stale.
       const other = await context.newPage();
@@ -426,14 +426,14 @@ test.describe("C3 d: a failed reorder restores the server order", () => {
       // order is on screen, so "restored" cannot pass as "never moved".
       const held = await holdReorders(page, "reorder", { refuse: false });
       const moved = [...recorded.slice(0, -2), second, first];
-      await row(page, first).getByRole("button", { name: "Move down" }).click();
+      await row(page, first).getByRole("button", { name: "下移" }).click();
       await held.sent;
       await expect.poll(() => names(page)).toEqual(moved);
       await expect(moveAnnouncements(page)).toHaveCount(1);
       held.release();
       await expect(
         page.locator(".studio-toasts .studio-toast--error").filter({
-          hasText: "The order changed elsewhere. Reload and try again.",
+          hasText: "順序已在其他地方被修改。請重新載入後再試一次。",
         }),
       ).toBeVisible();
       // Not filtered: this tab never loaded the stale link, so the order came
@@ -445,9 +445,9 @@ test.describe("C3 d: a failed reorder restores the server order", () => {
       await held.stop();
       // The restore keeps the rows mounted: the unsaved edit is still there.
       await expect(username).toHaveValue(`draft-${token}`);
-      await expect(state).toHaveText("Unsaved changes");
+      await expect(state).toHaveText("尚未儲存的變更");
       await username.fill("");
-      await expect(state).toHaveText("Saved");
+      await expect(state).toHaveText("已儲存");
 
       // A fresh page shows the stored order: nothing was written.
       await openStudio(page, SOCIAL);
@@ -477,7 +477,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
   }
 
   /**
-   * Moves a row of `list` down with Move down while its save is held, checks
+   * Moves a row of `list` down with 下移 while its save is held, checks
    * the moved order (and its announcement) on screen, then lets the server
    * refuse it: an error toast, the order back, the announcement cleared, and a
    * reload shows that nothing was written.
@@ -500,7 +500,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
       await list(page)
         .locator(".studio-order")
         .nth(at)
-        .getByRole("button", { name: "Move down" })
+        .getByRole("button", { name: "下移" })
         .click();
       await held.sent;
       await expect.poll(() => orderOf(list(page))).toEqual(moved);
@@ -508,7 +508,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
       held.release();
       await expect(
         page.locator(".studio-toasts .studio-toast--error").filter({
-          hasText: "The new order could not be read.",
+          hasText: "無法讀取新的順序。",
         }),
       ).toBeVisible();
       await expect.poll(() => orderOf(list(page))).toEqual(recorded);
@@ -531,7 +531,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
   test("/studio/music: the manual order", async ({ page }) => {
     await refusedMoveRestores(page, {
       path: "/studio/music",
-      list: (page) => page.getByRole("list", { name: "Music entries" }),
+      list: (page) => page.getByRole("list", { name: "音樂", exact: true }),
       intent: "reorder",
     });
   });
@@ -563,7 +563,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
   test("/studio/projects: the manual order", async ({ page }) => {
     await refusedMoveRestores(page, {
       path: "/studio/projects",
-      list: (page) => page.getByRole("list", { name: "Projects" }),
+      list: (page) => page.getByRole("list", { name: "作品", exact: true }),
       intent: "reorder",
     });
   });
@@ -574,7 +574,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
     await page.setViewportSize({ width: 1440, height: 900 });
     await openStudio(page, "/studio/projects");
     const strip = page.locator("ol.projects-home__list");
-    const rows = page.getByRole("list", { name: "Projects" });
+    const rows = page.getByRole("list", { name: "作品", exact: true });
     const recordedStrip = await orderOf(strip);
     const recordedRows = await orderOf(rows);
     const stripMove = moveDownOnce(recordedStrip, "the strip");
@@ -585,7 +585,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
       await strip
         .locator(".studio-order")
         .nth(stripMove.at)
-        .getByRole("button", { name: "Move down" })
+        .getByRole("button", { name: "下移" })
         .click();
       await held.sent;
       await expect.poll(() => orderOf(strip)).toEqual(stripMove.moved);
@@ -599,7 +599,7 @@ test.describe("C3 d: every reorder list restores the server order after a refuse
       held.release();
       await expect(
         page.locator(".studio-toasts .studio-toast--error").filter({
-          hasText: "The new order could not be read.",
+          hasText: "無法讀取新的順序。",
         }),
       ).toBeVisible();
       // The strip sent the refused order: back to the server order.

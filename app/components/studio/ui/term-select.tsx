@@ -24,7 +24,7 @@ export function TermSelect({
   required,
   hint,
   error,
-  placeholder = "None",
+  placeholder = "無",
 }: {
   name: string;
   label: string;
@@ -117,14 +117,14 @@ export function TermMultiSelect({
         adding ? (
           <fieldset className="studio-terms__add" aria-labelledby={`${id}-add`}>
             <span className="studio-section-label" id={`${id}-add`}>
-              {addLabel ?? "Add term"}
+              {addLabel ?? "新增分類或標籤"}
             </span>
             {/* No `name`: these never submit with the surrounding editor form. */}
             <input
               className="studio-input"
               lang="zh-Hant"
-              placeholder="ZH"
-              aria-label="ZH label"
+              placeholder="中文"
+              aria-label="中文名稱"
               value={draft.zh}
               onChange={(event) =>
                 setDraft({ ...draft, zh: event.currentTarget.value })
@@ -133,8 +133,8 @@ export function TermMultiSelect({
             <input
               className="studio-input"
               lang="en"
-              placeholder="EN"
-              aria-label="EN label"
+              placeholder="英文"
+              aria-label="英文名稱"
               value={draft.en}
               onChange={(event) =>
                 setDraft({ ...draft, en: event.currentTarget.value })
@@ -160,14 +160,14 @@ export function TermMultiSelect({
                 setAdding(false);
               }}
             >
-              Add
+              新增
             </button>
             <button
               type="button"
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => setAdding(false)}
             >
-              Cancel
+              取消
             </button>
           </fieldset>
         ) : (
@@ -176,7 +176,7 @@ export function TermMultiSelect({
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => setAdding(true)}
           >
-            {addLabel ?? "Add term"}
+            {addLabel ?? "新增分類或標籤"}
           </button>
         )
       ) : null}

@@ -25,12 +25,10 @@ export const LegalReview = forwardRef<
           aria-invalid={error ? true : undefined}
           onChange={onChange}
         />
-        <label htmlFor={id}>
-          A qualified legal professional has reviewed this version.
-        </label>
+        <label htmlFor={id}>已由合格的法律專業人士審閱此版本。</label>
       </div>
       <p className="studio-hint" id={noteId}>
-        This confirmation does not replace professional legal advice.
+        這項確認不能取代專業的法律意見。
       </p>
       {error ? (
         <p className="studio-field__error" id={errorId} role="alert">

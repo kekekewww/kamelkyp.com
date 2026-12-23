@@ -160,29 +160,33 @@ h3 {
   letter-spacing: var(--tracking-heading-s);
 }
 
-/* Chinese headings break at punctuation, not inside a word (QA finding 1). */
-:lang(zh) h1,
-:lang(zh) h2,
-:lang(zh) h3 {
+/* Chinese headings break at punctuation, not inside a word (QA finding 1).
+   Studio pages are zh-Hant too, but the Studio sets its own heading type
+   (styles/studio/base.css): inside `.studio` these apply only under zh
+   content, which carries its own lang attribute. `:where` adds no
+   specificity, so public pages match exactly as before. */
+:lang(zh) h1:where(:not(.studio *), .studio [lang|="zh"] *),
+:lang(zh) h2:where(:not(.studio *), .studio [lang|="zh"] *),
+:lang(zh) h3:where(:not(.studio *), .studio [lang|="zh"] *) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-:lang(zh) h1 {
+:lang(zh) h1:where(:not(.studio *), .studio [lang|="zh"] *) {
   font-size: var(--text-display-zh);
   font-weight: var(--weight-display-zh);
   line-height: var(--leading-display-zh);
   letter-spacing: 0.01em;
 }
 
-:lang(zh) h2 {
+:lang(zh) h2:where(:not(.studio *), .studio [lang|="zh"] *) {
   font-size: var(--text-h1-zh);
   font-weight: var(--weight-heading-zh);
   line-height: var(--leading-heading-zh);
   letter-spacing: 0.01em;
 }
 
-:lang(zh) h3 {
+:lang(zh) h3:where(:not(.studio *), .studio [lang|="zh"] *) {
   font-size: var(--text-h2-zh);
   font-weight: var(--weight-heading-zh);
   line-height: 1.3;

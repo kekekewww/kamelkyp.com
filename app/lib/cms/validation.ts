@@ -7,12 +7,17 @@
  * (the deny list lives in `brand-guard.server.ts` and never reaches a client
  * bundle) and the serialized snapshot size. Draft saves never run this.
  */
-import { filledLocales, isFilled, LOCALES } from "./localized";
+import { filledLocales, isFilled, LOCALE_NAME, LOCALES } from "./localized";
 import { isHttpsUrl } from "./schemas/common";
 import type { MediaKind } from "./schemas/media-asset";
-import { AUDIO_KINDS, IMAGE_KINDS, VIDEO_KINDS } from "./schemas/media-asset";
+import {
+  AUDIO_KINDS,
+  IMAGE_KINDS,
+  MEDIA_KIND_LABELS,
+  VIDEO_KINDS,
+} from "./schemas/media-asset";
 import { MUSIC_URL_HOSTS, type MusicContent } from "./schemas/music";
-import type { ProjectContent } from "./schemas/project";
+import type { ProjectContent, StoryKey } from "./schemas/project";
 import { STORY_KEYS } from "./schemas/project";
 import type { RecognitionContent } from "./schemas/recognition";
 import type { ServiceContent } from "./schemas/service";
@@ -26,6 +31,10 @@ import type {
 } from "./types";
 
 const SNAPSHOT_MAX_BYTES = 1_500_000;
+
+/** A slug outside `a-z`, `0-9` and `-` (editors and the taxonomy manager). */
+export const SLUG_INVALID_MESSAGE =
+  "網址代稱只能使用小寫英文字母、數字和連字號。";
 
 export type AssetSummary = {
   id: string;
@@ -56,7 +65,16 @@ type ContentByType = {
   service: ServiceContent;
 };
 
-const LOCALE_LABEL = { zh: "ZH", en: "EN" } as const;
+/** The public case-study section names (`project-meta.tsx`). */
+const STORY_LABEL: Record<StoryKey, string> = {
+  context: "背景",
+  problem: "問題",
+  approach: "方法",
+  process: "過程",
+  architecture: "系統與架構",
+  result: "成果",
+  reflection: "心得",
+};
 
 class Issues {
   readonly list: ValidationIssue[] = [];
@@ -98,7 +116,7 @@ class Issues {
         this.error(
           field,
           "required_locale",
-          `${label} is required in ${LOCALE_LABEL[locale]}.`,
+          `${LOCALE_NAME[locale]}${label}為必填。`,
           locale,
         );
       }
@@ -114,7 +132,7 @@ class Issues {
     this.warning(
       field,
       "one_locale_only",
-      `${label} is only in ${LOCALE_LABEL[only]}; it will not show on the ${other === "en" ? "English" : "Chinese"} page.`,
+      `${label}只有${LOCALE_NAME[only]}版本，不會顯示在${LOCALE_NAME[other]}頁面。`,
       other,
     );
   }
@@ -125,42 +143,43 @@ class Issues {
 
   httpsUrl(field: string, value: string | null | undefined, label: string) {
     if (value && !isHttpsUrl(value)) {
-      this.error(field, "invalid_url", `${label} must be an https:// address.`);
+      this.error(field, "invalid_url", `${label}必須是 https:// 開頭的網址。`);
     }
   }
 
   slug(slug: string) {
     if (!slug) {
-      this.error("slug", "required", "Slug is required.");
+      this.error("slug", "required", "網址代稱為必填。");
     } else if (!isValidSlug(slug)) {
-      this.error(
-        "slug",
-        "slug_invalid",
-        "Use lowercase letters, digits and hyphens only.",
-      );
+      this.error("slug", "slug_invalid", SLUG_INVALID_MESSAGE);
     }
   }
 
   links(field: string, links: { label: LocalizedText; url: string }[]) {
     links.forEach((link, index) => {
-      this.requiredText(`${field}.${index}.label`, "Link label", link.label);
+      this.requiredText(`${field}.${index}.label`, "連結文字", link.label);
       if (!isHttpsUrl(link.url)) {
         this.error(
           `${field}.${index}.url`,
           "invalid_url",
-          "Links must be https:// addresses.",
+          "連結必須是 https:// 開頭的網址。",
         );
       }
     });
   }
 
-  credits(field: string, credits: { role: LocalizedText; name: string }[]) {
+  /** `person`: the public page's word, 參與人員 (projects) or 製作人員 (music). */
+  credits(
+    field: string,
+    credits: { role: LocalizedText; name: string }[],
+    person = "參與人員",
+  ) {
     credits.forEach((credit, index) => {
       if (!credit.name.trim()) {
         this.error(
           `${field}.${index}.name`,
           "required",
-          "Credit name is required.",
+          `${person}姓名為必填。`,
         );
       }
     });
@@ -177,14 +196,14 @@ function checkAsset(
   if (!assetId || !context.assets) return;
   const asset = context.assets.get(assetId);
   if (asset?.state !== "ready") {
-    issues.error(field, "missing_asset", "This media asset no longer exists.");
+    issues.error(field, "missing_asset", "這個媒體檔案已不存在。");
     return;
   }
   if (kinds && !kinds.includes(asset.kind)) {
     issues.error(
       field,
       "wrong_asset_kind",
-      `Choose a ${kinds.join(" or ")} asset here.`,
+      `請在這裡選擇${kinds.map((kind) => MEDIA_KIND_LABELS[kind]).join("或")}。`,
     );
     return;
   }
@@ -194,7 +213,7 @@ function checkAsset(
         issues.error(
           field,
           "alt_required",
-          `Add ${LOCALE_LABEL[locale]} alt text to this image before publishing.`,
+          `發布前請為這張圖片加上${LOCALE_NAME[locale]}替代文字。`,
           locale,
         );
       }
@@ -222,32 +241,27 @@ function validateProjectForPublish(
   context: PublishContext,
 ): ValidationIssue[] {
   const issues = new Issues();
-  issues.requiredText("title", "Title", content.title);
+  issues.requiredText("title", "標題", content.title);
   issues.slug(content.slug);
-  issues.required("year", content.year !== null, "Year is required.");
+  issues.required("year", content.year !== null, "年份為必填。");
   issues.required(
     "primaryCategoryId",
     Boolean(content.primaryCategoryId),
-    "Choose a primary category.",
+    "請選擇主要類別。",
   );
-  issues.requiredText(
-    "shortDescription",
-    "Short description",
-    content.shortDescription,
-  );
+  issues.requiredText("shortDescription", "簡短說明", content.shortDescription);
   if (content.shortDescription.en.trim().length > 140) {
     issues.warning(
       "shortDescription",
       "too_long",
-      "The English short description reads best under 140 characters.",
+      "英文簡短說明在 140 個字元以內最好讀。",
       "en",
     );
   }
-  issues.oneLocale("role", "Role", content.role);
-  issues.oneLocale("description", "Description", content.description);
+  issues.oneLocale("role", "角色", content.role);
+  issues.oneLocale("description", "說明", content.description);
   for (const key of STORY_KEYS) {
-    const label = key.charAt(0).toUpperCase() + key.slice(1);
-    issues.oneLocale(`story.${key}`, label, content.story[key]);
+    issues.oneLocale(`story.${key}`, STORY_LABEL[key], content.story[key]);
   }
   issues.links("links", content.links);
   issues.credits("credits", content.credits);
@@ -298,8 +312,8 @@ function validateMusicForPublish(
   context: PublishContext,
 ): ValidationIssue[] {
   const issues = new Issues();
-  issues.requiredText("title", "Title", content.title);
-  issues.requiredText("artist", "Artist", content.artist);
+  issues.requiredText("title", "標題", content.title);
+  issues.requiredText("artist", "藝人", content.artist);
   for (const field of ["spotifyUrl", "youtubeUrl", "soundcloudUrl"] as const) {
     const value = content[field];
     if (
@@ -309,7 +323,7 @@ function validateMusicForPublish(
       issues.error(
         field,
         "invalid_url",
-        `Use an https:// link on ${MUSIC_URL_HOSTS[field][0]}.`,
+        `請使用 ${MUSIC_URL_HOSTS[field][0]} 上的 https:// 連結。`,
       );
     }
   }
@@ -323,7 +337,7 @@ function validateMusicForPublish(
   issues.required(
     "audioPreviewId",
     playable,
-    "Add preview audio, full audio or a Spotify, YouTube or SoundCloud link.",
+    "請加入試聽音訊、完整音訊，或 Spotify、YouTube、SoundCloud 連結。",
   );
   if (
     context.isShowreel &&
@@ -332,14 +346,14 @@ function validateMusicForPublish(
     issues.error(
       "audioPreviewId",
       "required",
-      "The homepage showreel needs preview audio, full audio or a YouTube link.",
+      "主頁 Showreel 需要試聽音訊、完整音訊或 YouTube 連結。",
     );
   }
-  issues.oneLocale("role", "Role", content.role);
-  issues.oneLocale("genre", "Genre", content.genre);
-  issues.oneLocale("description", "Description", content.description);
+  issues.oneLocale("role", "角色", content.role);
+  issues.oneLocale("genre", "曲風", content.genre);
+  issues.oneLocale("description", "說明", content.description);
   issues.links("otherLinks", content.otherLinks);
-  issues.credits("credits", content.credits);
+  issues.credits("credits", content.credits, "製作人員");
   checkAsset(issues, context, "artworkId", content.artworkId, IMAGE_KINDS);
   checkAsset(
     issues,
@@ -357,13 +371,13 @@ export function validateRecognitionForPublish(
   context: PublishContext,
 ): ValidationIssue[] {
   const issues = new Issues();
-  issues.required("year", content.year !== null, "Year is required.");
-  issues.required("typeTermId", Boolean(content.typeTermId), "Choose a type.");
-  issues.requiredText("event", "Event", content.event);
-  issues.oneLocale("organization", "Organization", content.organization);
-  issues.oneLocale("result", "Result", content.result);
-  issues.oneLocale("description", "Description", content.description);
-  issues.httpsUrl("url", content.url, "The link");
+  issues.required("year", content.year !== null, "年份為必填。");
+  issues.required("typeTermId", Boolean(content.typeTermId), "請選擇類型。");
+  issues.requiredText("event", "活動名稱", content.event);
+  issues.oneLocale("organization", "主辦單位", content.organization);
+  issues.oneLocale("result", "結果", content.result);
+  issues.oneLocale("description", "說明", content.description);
+  issues.httpsUrl("url", content.url, "連結");
   checkAsset(issues, context, "imageId", content.imageId, IMAGE_KINDS);
   return issues.list;
 }
@@ -377,27 +391,23 @@ export function validateWritingForPublish(
   context: PublishContext,
 ): ValidationIssue[] {
   const issues = new Issues();
-  issues.requiredText("title", "Title", content.title);
-  issues.required("date", Boolean(content.date), "Date is required.");
+  issues.requiredText("title", "標題", content.title);
+  issues.required("date", Boolean(content.date), "日期為必填。");
   const internal = content.platform === "internal";
   if (!internal) {
     if (!content.externalUrl) {
-      issues.error(
-        "externalUrl",
-        "required",
-        "External entries need a link to the original post.",
-      );
+      issues.error("externalUrl", "required", "外部文章需要原文連結。");
     } else {
-      issues.httpsUrl("externalUrl", content.externalUrl, "The external link");
+      issues.httpsUrl("externalUrl", content.externalUrl, "外部連結");
     }
   } else {
-    issues.httpsUrl("externalUrl", content.externalUrl, "The external link");
+    issues.httpsUrl("externalUrl", content.externalUrl, "外部連結");
   }
   if (content.platform === "other") {
     issues.required(
       "platformLabel",
       Boolean(content.platformLabel?.trim()),
-      "Name the platform.",
+      "請填寫平台名稱。",
     );
   }
   const needsContent = internal || !content.externalUrl;
@@ -407,7 +417,7 @@ export function validateWritingForPublish(
         issues.error(
           "content",
           "required_locale",
-          `Content is required in ${LOCALE_LABEL[locale]}.`,
+          `${LOCALE_NAME[locale]}內容為必填。`,
           locale,
         );
       }
@@ -416,7 +426,7 @@ export function validateWritingForPublish(
   } else if (content.slug && !isValidSlug(content.slug)) {
     issues.slug(content.slug);
   }
-  issues.oneLocale("excerpt", "Excerpt", content.excerpt);
+  issues.oneLocale("excerpt", "摘要", content.excerpt);
   checkAsset(
     issues,
     context,
@@ -442,20 +452,16 @@ function validateServiceForPublish(
   const issues = new Issues();
   const linked =
     context.commissionLinked ?? content.commissionServiceId !== null;
-  issues.requiredText("name", "Name", content.name);
+  issues.requiredText("name", "名稱", content.name);
   issues.slug(content.slug);
-  issues.required(
-    "groupTermId",
-    Boolean(content.groupTermId),
-    "Choose a group.",
-  );
-  issues.requiredText("description", "Description", content.description);
+  issues.required("groupTermId", Boolean(content.groupTermId), "請選擇群組。");
+  issues.requiredText("description", "說明", content.description);
   if (linked) {
     if (content.priceAmount !== null || content.currency !== null) {
       issues.error(
         "priceAmount",
         "price_forbidden",
-        "Commission prices come from Pricing; this service cannot hold its own price.",
+        "委託服務的價格來自「價格」頁，這項服務不能自訂價格。",
       );
     }
   } else if (
@@ -463,29 +469,25 @@ function validateServiceForPublish(
     content.priceMode === "starting_from"
   ) {
     if (content.priceAmount === null) {
-      issues.error("priceAmount", "price_required", "Enter the price.");
+      issues.error("priceAmount", "price_required", "請輸入價格。");
     }
     if (content.currency === null) {
-      issues.error("currency", "price_required", "Choose the currency.");
+      issues.error("currency", "price_required", "請選擇幣別。");
     }
   } else if (content.priceAmount !== null) {
     issues.error(
       "priceAmount",
       "price_forbidden",
-      "Custom quote and contact services show no price; clear the amount.",
+      "客製報價與聯絡洽詢的服務不顯示價格，請清除金額。",
     );
   }
   content.faq.forEach((item, index) => {
-    issues.requiredText(`faq.${index}.question`, "Question", item.question);
-    issues.requiredText(`faq.${index}.answer`, "Answer", item.answer);
+    issues.requiredText(`faq.${index}.question`, "問題", item.question);
+    issues.requiredText(`faq.${index}.answer`, "回答", item.answer);
   });
-  issues.oneLocale(
-    "shortDescription",
-    "Short description",
-    content.shortDescription,
-  );
-  issues.oneLocale("turnaround", "Turnaround", content.turnaround);
-  issues.oneLocale("revisions", "Revisions", content.revisions);
+  issues.oneLocale("shortDescription", "簡短說明", content.shortDescription);
+  issues.oneLocale("turnaround", "交件時間", content.turnaround);
+  issues.oneLocale("revisions", "修改次數", content.revisions);
   return issues.list;
 }
 
@@ -513,19 +515,19 @@ export function validateForPublish<T extends EntityType>(
     head.error(
       "todoContent",
       "todo_content",
-      "Seeded sample content. Replace the text, then clear the TODO_CONTENT flag.",
+      "這是預先填入的示範內容。請替換文字，再清除 TODO_CONTENT 標記。",
     );
   }
   const model = MODEL_VALIDATORS[type](content, context);
   const issues = new Issues();
   if (context.slugAvailable === false) {
-    issues.error("slug", "slug_taken", "Another entry already uses this slug.");
+    issues.error("slug", "slug_taken", "已有其他項目使用這個網址代稱。");
   }
   for (const hit of context.brandViolations ?? []) {
     issues.error(
       hit.field,
       "brand_name",
-      `Public text must use the Kamel brand only; remove "${hit.term}".`,
+      `公開文字只能使用 Kamel 品牌，請移除「${hit.term}」。`,
       hit.locale,
     );
   }
@@ -536,7 +538,7 @@ export function validateForPublish<T extends EntityType>(
     issues.error(
       "snapshot",
       "snapshot_too_large",
-      "This entry is too large to publish. Shorten the text or split it.",
+      "這個項目太大，無法發布。請縮短文字或拆成多個項目。",
     );
   }
   return [...head.list, ...model, ...issues.list];
@@ -563,10 +565,10 @@ export function structuralIssues(error: {
           : "invalid_value";
     const message =
       code === "too_long"
-        ? "This text is too long."
+        ? "這段文字太長。"
         : code === "slug_invalid"
-          ? "Use lowercase letters, digits and hyphens only."
-          : "This value cannot be saved.";
+          ? SLUG_INVALID_MESSAGE
+          : "這個值無法儲存。";
     return {
       field,
       code,

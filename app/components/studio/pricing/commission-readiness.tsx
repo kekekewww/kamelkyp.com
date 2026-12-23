@@ -5,41 +5,37 @@
  * terms are in effect in that locale. Status is always a word.
  */
 
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 import type { FxStatus } from "../../../lib/cms/repositories/pricing.server";
 import type { Locale } from "../../../lib/cms/types";
 import type { CommissionReadiness } from "../../../lib/commission/availability.server";
-import type { TermDocumentId } from "../../../lib/commission/term-outline";
+import { TERM_DOCUMENT_LABELS } from "../../../lib/commission/term-outline";
 import { ScrollRegion } from "./scroll-region";
-
-const DOCUMENT_LABELS: Record<TermDocumentId, string> = {
-  common: "General terms",
-  privacy: "Privacy notice",
-  "full-mix": "Service terms",
-  "vocal-mix": "Service terms",
-  "simple-transition": "Service terms",
-  "edit-transition": "Service terms",
-};
 
 const LOCALES: readonly Locale[] = ["zh", "en"];
 
+const FX_PROBLEM: Record<Exclude<FxStatus["state"], "ok">, string> = {
+  stale: "匯率已過期",
+  missing: "沒有匯率資料",
+};
+
 function closedReason(item: CommissionReadiness, locale: Locale): string {
   const reasons: string[] = [];
-  if (!item.price) reasons.push("no active price");
+  if (!item.price) reasons.push("沒有生效中的價格");
   const missing = item.terms[locale].missing;
   if (missing.length > 0) {
-    const tag = locale.toUpperCase();
     reasons.push(
-      `terms missing: ${missing
-        .map((id) => `${DOCUMENT_LABELS[id]} (${tag})`)
-        .join(", ")}`,
+      `缺少條款：${missing
+        .map((id) => `${TERM_DOCUMENT_LABELS[id]}（${LOCALE_NAME[locale]}）`)
+        .join("、")}`,
     );
   }
-  return reasons.join("; ");
+  return reasons.join("；");
 }
 
 function fxNote(fx: FxStatus | undefined): string | null {
   if (!fx || fx.state === "ok") return null;
-  return `USD unavailable (FX ${fx.state}): English commissions cannot be submitted`;
+  return `USD 價格無法使用（${FX_PROBLEM[fx.state]}）：無法送出英文委託`;
 }
 
 export function CommissionReadinessTable({
@@ -48,7 +44,7 @@ export function CommissionReadinessTable({
   fx,
 }: {
   readiness: readonly CommissionReadiness[];
-  /** English service names by commission service id. */
+  /** Studio service names (zh first) by commission service id. */
   names: Partial<Record<string, string>>;
   /** When given, open English cells state a missing or stale FX rate. */
   fx?: FxStatus;
@@ -56,16 +52,14 @@ export function CommissionReadinessTable({
   const note = fxNote(fx);
   return (
     <div className="studio-readiness">
-      <ScrollRegion label="Commission form availability">
+      <ScrollRegion label="委託表單開放狀態">
         <table className="studio-table studio-readiness__table">
-          <caption className="studio-table__caption">
-            Commission form availability
-          </caption>
+          <caption className="studio-table__caption">委託表單開放狀態</caption>
           <thead>
             <tr>
-              <th scope="col">Service</th>
-              <th scope="col">ZH</th>
-              <th scope="col">EN</th>
+              <th scope="col">服務</th>
+              <th scope="col">中文</th>
+              <th scope="col">英文</th>
             </tr>
           </thead>
           <tbody>
@@ -80,7 +74,7 @@ export function CommissionReadinessTable({
                       className={`studio-readiness__cell studio-readiness__cell--${open ? "open" : "closed"}`}
                     >
                       <span className="studio-readiness__word">
-                        {open ? "Open" : "Closed"}
+                        {open ? "開放中" : "已關閉"}
                       </span>
                       {open ? (
                         locale === "en" && note ? (

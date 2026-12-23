@@ -70,7 +70,7 @@ function entryFromRow(row: PlacementRow): HomepageEntry {
   const en = localize(label, "en");
   return {
     id: row.id,
-    label: zh || en || "Untitled",
+    label: zh || en || "未命名",
     secondary: zh && en && zh !== en ? en : null,
     status: row.status,
     todoContent: row.todo_content === 1,
@@ -204,7 +204,7 @@ function requireRevision(formData: FormData): number {
   return revision;
 }
 
-const LIVE = "Saved. Live on the homepage now.";
+const LIVE = "已儲存。主頁已更新。";
 
 export async function handleHomepageAction({
   db,
@@ -251,15 +251,15 @@ export async function handleHomepageAction({
         if (!id) {
           return actionError("invalid_content", {
             status: 422,
-            message: "Choose a track.",
+            message: "請選擇曲目。",
           });
         }
         await setShowreel(db, id);
-        return actionOk({ message: "Showreel set" });
+        return actionOk({ message: "已設定 Showreel" });
       }
       case "clear-showreel":
         await setShowreel(db, null);
-        return actionOk({ message: "Showreel cleared" });
+        return actionOk({ message: "已清除 Showreel" });
       case "feature":
       case "unfeature":
       case "reorder-featured": {
@@ -267,7 +267,7 @@ export async function handleHomepageAction({
         if (!isEntityType(type)) {
           return actionError("invalid_content", {
             status: 422,
-            message: "Unknown content type.",
+            message: "未知的內容類型。",
           });
         }
         if (intent === "reorder-featured") {
@@ -275,20 +275,17 @@ export async function handleHomepageAction({
           if (!ids) {
             return actionError("invalid_content", {
               status: 422,
-              message: "The new order could not be read.",
+              message: "無法讀取新的順序。",
             });
           }
           await reorder(db, type, ids, "featured_order");
-          return actionOk({ message: "Order saved" });
+          return actionOk({ message: "已儲存順序" });
         }
         const id = (readString(data, "id") ?? "").trim();
         if (!id) throw new CmsError("not_found");
         await setFeatured(db, type, id, intent === "feature");
         return actionOk({
-          message:
-            intent === "feature"
-              ? "Added to the homepage"
-              : "Removed from the homepage",
+          message: intent === "feature" ? "已加入主頁" : "已從主頁移除",
         });
       }
       default:

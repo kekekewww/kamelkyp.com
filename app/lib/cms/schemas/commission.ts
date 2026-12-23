@@ -34,15 +34,16 @@ export const TERMINAL_CASE_STATUSES: ReadonlySet<CaseStatus> = new Set([
   "cancelled",
 ]);
 
+/** Studio names of the statuses (the dashboard uses the first three too). */
 export const CASE_STATUS_LABELS: Record<CaseStatus, string> = {
-  pending_review: "Pending review",
-  pending_deposit: "Awaiting deposit",
-  in_production: "In production",
-  preview_approval: "Preview approval",
-  pending_balance: "Awaiting balance",
-  paused: "Paused",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
+  pending_review: "待審閱",
+  pending_deposit: "待付訂金",
+  in_production: "製作中",
+  preview_approval: "待確認預覽",
+  pending_balance: "待付尾款",
+  paused: "已暫停",
+  delivered: "已交付",
+  cancelled: "已取消",
 };
 
 const CaseStatusSchema = z.enum(CASE_STATUSES);

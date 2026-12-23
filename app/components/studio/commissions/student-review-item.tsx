@@ -58,7 +58,7 @@ export function StudentReviewItem({
   return (
     <li
       className="commissions-queue__item"
-      aria-label={`Student price, case ${item.caseId}`}
+      aria-label={`學生價，案件 ${item.caseId}`}
     >
       <div className="commissions-queue__facts">
         <CaseIdText caseId={item.caseId} />
@@ -69,11 +69,11 @@ export function StudentReviewItem({
       </div>
       <dl className="commissions-prices">
         <div className="commissions-prices__item">
-          <dt>Standard price</dt>
+          <dt>原價</dt>
           <dd className="commissions-mono">{standard}</dd>
         </div>
         <div className="commissions-prices__item">
-          <dt>Student price</dt>
+          <dt>學生價</dt>
           <dd className="commissions-mono">{student}</dd>
         </div>
       </dl>
@@ -88,12 +88,12 @@ export function StudentReviewItem({
           }}
         >
           <legend className="visually-hidden">
-            Confirm student price decision for {item.caseId}
+            {`確認 ${item.caseId} 的學生價決定`}
           </legend>
           <p className="commissions-confirm__text">
             {confirming === "accept-student-price"
-              ? `Keep the student price ${student} for ${item.caseId}? This cannot be undone.`
-              : `Charge the standard price ${standard} for ${item.caseId}? This cannot be undone.`}
+              ? `要為 ${item.caseId} 保留學生價 ${student} 嗎？此操作無法復原。`
+              : `要將 ${item.caseId} 改收原價 ${standard} 嗎？此操作無法復原。`}
           </p>
           <div className="commissions-actions">
             <button
@@ -105,22 +105,16 @@ export function StudentReviewItem({
                 if (!busy) onDecide(confirming, item.caseId);
               }}
             >
-              {busy ? "Saving…" : "Confirm"}
-              <span className="visually-hidden">
-                {" "}
-                decision for {item.caseId}
-              </span>
+              {busy ? "儲存中…" : "確認"}
+              <span className="visually-hidden">{` ${item.caseId} 的決定`}</span>
             </button>
             <button
               type="button"
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={cancel}
             >
-              Cancel
-              <span className="visually-hidden">
-                {" "}
-                decision for {item.caseId}
-              </span>
+              取消
+              <span className="visually-hidden">{` ${item.caseId} 的決定`}</span>
             </button>
           </div>
         </fieldset>
@@ -132,8 +126,8 @@ export function StudentReviewItem({
             className="studio-btn studio-btn--secondary studio-btn--compact"
             onClick={() => open("accept-student-price")}
           >
-            Accept student price
-            <span className="visually-hidden"> for {item.caseId}</span>
+            保留學生價
+            <span className="visually-hidden">{` ${item.caseId}`}</span>
           </button>
           <button
             ref={rejectRef}
@@ -141,8 +135,8 @@ export function StudentReviewItem({
             className="studio-btn studio-btn--secondary studio-btn--compact"
             onClick={() => open("reject-student-price")}
           >
-            Charge standard price
-            <span className="visually-hidden"> for {item.caseId}</span>
+            改收原價
+            <span className="visually-hidden">{` ${item.caseId}`}</span>
           </button>
         </div>
       )}

@@ -24,7 +24,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
   text-align: start;
   text-transform: uppercase;
 }
@@ -42,7 +42,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: min(0.08em, var(--studio-tracking-cap));
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -87,7 +87,7 @@
   font-weight: 600;
 }
 
-.studio .studio-pricing-row__zh {
+.studio .studio-pricing-row__secondary {
   color: var(--color-text-secondary);
 }
 
@@ -110,7 +110,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: min(0.04em, var(--studio-tracking-cap));
 }
 
 .studio .studio-pricing-row__missing {
@@ -265,7 +265,7 @@
   color: var(--color-warning);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: min(0.08em, var(--studio-tracking-cap));
   text-transform: uppercase;
 }
 

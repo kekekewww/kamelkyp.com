@@ -11,22 +11,15 @@ import {
   type MediaSummary,
 } from "../../../lib/cms/media/summary";
 import type { MediaKind } from "../../../lib/cms/schemas/media-asset";
+import { MEDIA_KIND_LABELS } from "../../../lib/cms/schemas/media-asset";
 import {
+  SESSION_EXPIRED_MESSAGE,
   SessionExpiredError,
   studioFetch,
 } from "../../../lib/cms/studio/session.client";
 import type { LocalizedText } from "../../../lib/cms/types";
 import { MediaUploader } from "../media/uploader";
 import { useStudioSession } from "./studio-session";
-
-const KIND_LABEL: Record<MediaKind, string> = {
-  image: "image",
-  audio: "audio",
-  video: "video",
-  document: "document",
-  embed: "embed",
-  link: "link",
-};
 
 export function MediaThumb({ asset }: { asset: MediaSummary | null }) {
   if (!asset) {
@@ -47,7 +40,7 @@ export function MediaThumb({ asset }: { asset: MediaSummary | null }) {
   }
   return (
     <span className="studio-thumb studio-thumb--kind" aria-hidden="true">
-      {KIND_LABEL[asset.kind]}
+      {MEDIA_KIND_LABELS[asset.kind]}
     </span>
   );
 }
@@ -60,13 +53,13 @@ function AssetSummaryLine({ asset }: { asset: MediaSummary }) {
     <span className="studio-media-field__summary">
       <span className="studio-media-field__name">{asset.filename}</span>
       <span className="studio-media-field__meta">
-        {KIND_LABEL[asset.kind]}
+        {MEDIA_KIND_LABELS[asset.kind]}
         {duration ? ` · ${duration}` : ""}
         {asset.width && asset.height ? ` · ${asset.width}×${asset.height}` : ""}
       </span>
       {altMissing ? (
         <span className="studio-media-field__warning">
-          Alt text missing (needed before publishing)
+          缺少替代文字（發布前需要）
         </span>
       ) : null}
     </span>
@@ -121,7 +114,7 @@ export function MediaPicker({
         );
         setNext(body.next);
       } catch {
-        setError("The library could not be loaded. Try again.");
+        setError("無法載入媒體庫，請再試一次。");
       } finally {
         setLoading(false);
       }
@@ -159,15 +152,12 @@ export function MediaPicker({
         | { asset: MediaSummary }
         | { message?: string };
       if (!response.ok || !("asset" in body)) {
-        setError(
-          ("message" in body && body.message) ||
-            "This address could not be registered.",
-        );
+        setError(("message" in body && body.message) || "無法加入這個網址。");
         return;
       }
       if (kind && body.asset.kind !== kind) {
         setError(
-          `That address is ${KIND_LABEL[body.asset.kind]}, not ${KIND_LABEL[kind]}. It was added to the library.`,
+          `這個網址是${MEDIA_KIND_LABELS[body.asset.kind]}，不是${MEDIA_KIND_LABELS[kind]}。已加入媒體庫。`,
         );
         return;
       }
@@ -175,8 +165,8 @@ export function MediaPicker({
     } catch (caught) {
       setError(
         caught instanceof SessionExpiredError
-          ? "Session expired. Sign in again, then retry."
-          : "The address could not be registered. Try again.",
+          ? SESSION_EXPIRED_MESSAGE
+          : "無法加入這個網址，請再試一次。",
       );
     } finally {
       setLoading(false);
@@ -184,9 +174,9 @@ export function MediaPicker({
   };
 
   const tabs: Array<[PickerTab, string]> = [
-    ["library", "Library"],
-    ["url", "Register URL"],
-    ["upload", "Upload"],
+    ["library", "媒體庫"],
+    ["url", "加入 URL"],
+    ["upload", "上傳"],
   ];
 
   return (
@@ -197,7 +187,7 @@ export function MediaPicker({
     >
       <div className="studio-picker__head">
         <p className="studio-section-label" id={`${id}-title`}>
-          Choose {kind ? KIND_LABEL[kind] : "media"}
+          選擇{kind ? MEDIA_KIND_LABELS[kind] : "媒體"}
         </p>
         <div className="studio-picker__tabs" role="tablist">
           {tabs.map(([value, label]) => (
@@ -218,27 +208,27 @@ export function MediaPicker({
           className="studio-btn studio-btn--ghost studio-btn--compact"
           onClick={onClose}
         >
-          Close
+          關閉
         </button>
       </div>
 
       {tab === "library" ? (
         <div className="studio-picker__body" role="tabpanel">
           <label className="visually-hidden" htmlFor={`${id}-q`}>
-            Search media
+            搜尋媒體
           </label>
           <input
             id={`${id}-q`}
             className="studio-input"
             type="search"
-            placeholder="Search filename, title or alt text"
+            placeholder="搜尋檔名、標題或替代文字"
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
           {items.length === 0 && !loading ? (
             <p className="studio-hint">
-              {query ? `No media matches “${query}”.` : "The library is empty."}{" "}
-              Register a URL to add one.
+              {query ? `沒有符合「${query}」的媒體。` : "媒體庫是空的。"}
+              可以用「加入 URL」新增。
             </p>
           ) : null}
           <ul className="studio-picker__results">
@@ -262,7 +252,7 @@ export function MediaPicker({
               onClick={() => void search(query, next)}
               aria-busy={loading || undefined}
             >
-              Load more
+              載入更多
             </button>
           ) : null}
         </div>
@@ -271,7 +261,7 @@ export function MediaPicker({
       {tab === "url" ? (
         <div className="studio-picker__body" role="tabpanel">
           <label className="studio-field__label" htmlFor={`${id}-url`}>
-            Address (https://)
+            網址（https://）
           </label>
           <input
             id={`${id}-url`}
@@ -286,8 +276,8 @@ export function MediaPicker({
             <input
               className="studio-input"
               lang="zh-Hant"
-              aria-label="Title ZH"
-              placeholder="Title ZH"
+              aria-label="中文標題"
+              placeholder="中文標題"
               value={title.zh}
               onChange={(event) =>
                 setTitle({ ...title, zh: event.currentTarget.value })
@@ -296,8 +286,8 @@ export function MediaPicker({
             <input
               className="studio-input"
               lang="en"
-              aria-label="Title EN"
-              placeholder="Title EN"
+              aria-label="英文標題"
+              placeholder="英文標題"
               value={title.en}
               onChange={(event) =>
                 setTitle({ ...title, en: event.currentTarget.value })
@@ -309,8 +299,8 @@ export function MediaPicker({
               <input
                 className="studio-input"
                 lang="zh-Hant"
-                aria-label="Alt text ZH"
-                placeholder="Alt text ZH"
+                aria-label="中文替代文字"
+                placeholder="中文替代文字"
                 value={alt.zh}
                 onChange={(event) =>
                   setAlt({ ...alt, zh: event.currentTarget.value })
@@ -319,8 +309,8 @@ export function MediaPicker({
               <input
                 className="studio-input"
                 lang="en"
-                aria-label="Alt text EN"
-                placeholder="Alt text EN"
+                aria-label="英文替代文字"
+                placeholder="英文替代文字"
                 value={alt.en}
                 onChange={(event) =>
                   setAlt({ ...alt, en: event.currentTarget.value })
@@ -335,7 +325,7 @@ export function MediaPicker({
             aria-busy={loading || undefined}
             onClick={() => void register()}
           >
-            {loading ? "Registering…" : "Register and use"}
+            {loading ? "加入中…" : "加入並使用"}
           </button>
         </div>
       ) : null}
@@ -393,7 +383,7 @@ export function MediaField({
           {label}
         </span>
         {required ? (
-          <span className="studio-field__required">Required to publish</span>
+          <span className="studio-field__required">發布前必填</span>
         ) : null}
       </div>
       <input type="hidden" name={name} value={asset?.id ?? ""} />
@@ -405,7 +395,7 @@ export function MediaField({
         {asset ? (
           <AssetSummaryLine asset={asset} />
         ) : (
-          <span className="studio-media-field__empty">None selected</span>
+          <span className="studio-media-field__empty">尚未選擇</span>
         )}
         <div className="studio-media-field__actions">
           <button
@@ -414,7 +404,7 @@ export function MediaField({
             aria-expanded={picking}
             onClick={() => setPicking((open) => !open)}
           >
-            {asset ? "Change…" : "Choose…"}
+            {asset ? "更換…" : "選擇…"}
           </button>
           {asset ? (
             <button
@@ -422,7 +412,7 @@ export function MediaField({
               className="studio-btn studio-btn--ghost studio-btn--compact"
               onClick={() => update(null)}
             >
-              Remove
+              移除
             </button>
           ) : null}
         </div>
@@ -481,7 +471,7 @@ export function MediaListField({
       <legend className="studio-field__label">{label}</legend>
       {items.length === 0 ? (
         <>
-          <p className="studio-hint">No items.</p>
+          <p className="studio-hint">沒有項目。</p>
           <input type="hidden" name={`${name}:json`} value="[]" />
         </>
       ) : null}
@@ -500,16 +490,16 @@ export function MediaListField({
                 className="studio-input"
                 name={`${name}.${index}.caption.zh`}
                 lang="zh-Hant"
-                aria-label={`Caption ZH, item ${index + 1}`}
-                placeholder="Caption ZH"
+                aria-label={`第 ${index + 1} 項的中文圖說`}
+                placeholder="中文圖說"
                 defaultValue={item.caption.zh}
               />
               <input
                 className="studio-input"
                 name={`${name}.${index}.caption.en`}
                 lang="en"
-                aria-label={`Caption EN, item ${index + 1}`}
-                placeholder="Caption EN"
+                aria-label={`第 ${index + 1} 項的英文圖說`}
+                placeholder="英文圖說"
                 defaultValue={item.caption.en}
               />
             </div>
@@ -520,9 +510,7 @@ export function MediaListField({
                 disabled={index === 0}
                 onClick={() => move(index, -1)}
               >
-                <span className="visually-hidden">
-                  Move item {index + 1} up
-                </span>
+                <span className="visually-hidden">將第 {index + 1} 項上移</span>
                 <span aria-hidden="true">↑</span>
               </button>
               <button
@@ -531,9 +519,7 @@ export function MediaListField({
                 disabled={index === items.length - 1}
                 onClick={() => move(index, 1)}
               >
-                <span className="visually-hidden">
-                  Move item {index + 1} down
-                </span>
+                <span className="visually-hidden">將第 {index + 1} 項下移</span>
                 <span aria-hidden="true">↓</span>
               </button>
               <button
@@ -543,7 +529,7 @@ export function MediaListField({
                   setItems((current) => current.filter((_, i) => i !== index))
                 }
               >
-                Remove
+                移除
               </button>
             </div>
           </li>
@@ -556,7 +542,7 @@ export function MediaListField({
           aria-expanded={picking}
           onClick={() => setPicking((open) => !open)}
         >
-          Add {KIND_LABEL[kind]}…
+          新增{MEDIA_KIND_LABELS[kind]}…
         </button>
       ) : null}
       {picking ? (

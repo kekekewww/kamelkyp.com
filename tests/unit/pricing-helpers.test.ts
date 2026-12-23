@@ -8,6 +8,7 @@ import {
   EDITABLE_PRICE_FIELDS,
   extractTwdAmounts,
   includedSongsFor,
+  PRICE_FIELD_LABELS,
   type PriceValues,
   priceChangeWarnings,
   priceRuleFromValues,
@@ -96,9 +97,9 @@ describe("sample quotes", () => {
     const rule = priceRuleFromValues("full_mix", FULL_SEED, "seed");
     const samples = sampleQuotes("full_mix", rule);
     expect(samples.map((sample) => sample.label)).toEqual([
-      "Base",
-      "Base + rush",
-      "Base + rush + source prep + student",
+      "服務基價",
+      "服務基價 + 急件",
+      "服務基價 + 急件 + 素材整理 + 學生優惠",
     ]);
     const all = samples[2];
     expect(all?.quote.beforeStudentDiscountTwd).toBe(12400);
@@ -119,10 +120,10 @@ describe("sample quotes", () => {
     const rule = priceRuleFromValues("simple_transition", SIMPLE_SEED, "seed");
     const samples = sampleQuotes("simple_transition", rule);
     expect(samples.map((sample) => sample.label)).toEqual([
-      "5 songs",
-      "8 songs",
-      "8 songs + consultation + rush",
-      "5 songs + student",
+      "5 首",
+      "8 首",
+      "8 首 + 諮詢 + 急件",
+      "5 首 + 學生優惠",
     ]);
     expect(samples[1]?.quote.lockedInitialTwd).toBe(1000 + 3 * 200);
     const edited = sampleQuotes(
@@ -134,9 +135,9 @@ describe("sample quotes", () => {
       ),
     );
     expect(edited.map((sample) => sample.label)).toEqual([
-      "5 songs",
-      "8 songs",
-      "8 songs + rush + source prep + student",
+      "5 首",
+      "8 首",
+      "8 首 + 急件 + 素材整理 + 學生優惠",
     ]);
   });
 
@@ -173,16 +174,36 @@ describe("price change warnings", () => {
     expect(big).toHaveLength(1);
     expect(big[0]?.field).toBe("baseTwd");
     expect(big[0]?.message).toBe(
-      "Base price changes by +125 %: NT$8,000 → NT$18,000. Check the number.",
+      "服務基價變動 +125%：NT$8,000 → NT$18,000。請確認數字。",
     );
     const down = priceChangeWarnings(FULL_SEED, {
       ...FULL_SEED,
       rushBps: 2000,
     });
     expect(down.map((warning) => warning.message)).toEqual([
-      "Rush changes by -60 %: 50% → 20%. Check the number.",
+      "急件變動 -60%：50% → 20%。請確認數字。",
     ]);
     expect(priceChangeWarnings(FULL_SEED, FULL_SEED)).toEqual([]);
+  });
+
+  it("names a change from zero without a percentage", () => {
+    expect(
+      priceChangeWarnings(
+        { ...FULL_SEED, consultationBps: 0 },
+        { ...FULL_SEED, consultationBps: 2500 },
+      ).map((warning) => warning.message),
+    ).toEqual(["諮詢從 0% 改為 25%。請確認數字。"]);
+  });
+
+  it("labels the price fields in the public wizard's words", () => {
+    expect(PRICE_FIELD_LABELS).toEqual({
+      baseTwd: "服務基價",
+      perSongAfterFiveTwd: "第 6 首起每首價格",
+      studentDiscountBps: "學生優惠",
+      rushBps: "急件",
+      consultationBps: "諮詢",
+      sourcePrepBps: "素材整理",
+    });
   });
 });
 

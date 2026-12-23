@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { fallbackSlug, isValidSlug, slugify } from "../../../lib/cms/slug";
 import type { SluggedEntityType } from "../../../lib/cms/types";
+import { statusLabel } from "./badges";
 
 type CheckResult =
   | { state: "idle" }
@@ -122,23 +123,23 @@ export function SlugField({
   const message = (() => {
     switch (check.state) {
       case "available":
-        return { tone: "ok", text: "Available" };
+        return { tone: "ok", text: "可以使用" };
       case "checking":
-        return { tone: "meta", text: "Checking…" };
+        return { tone: "meta", text: "檢查中…" };
       case "redirect":
         return {
           tone: "warning",
-          text: `Old URL of “${check.label}”. Publishing replaces that redirect.`,
+          text: `這是「${check.label}」的舊 URL。發布後會取代那個轉址。`,
         };
       case "taken":
         return {
           tone: "danger",
-          text: `Taken by “${check.label}” (${check.status}).`,
+          text: `已被「${check.label}」使用（${statusLabel(check.status)}）。`,
         };
       case "invalid":
         return {
           tone: "danger",
-          text: "Use lowercase letters, digits and hyphens (no leading or trailing hyphen).",
+          text: "只能使用小寫英文字母、數字和連字號（開頭和結尾不能是連字號）。",
         };
       default:
         return null;
@@ -155,10 +156,10 @@ export function SlugField({
     >
       <div className="studio-field__head">
         <label className="studio-field__label" htmlFor={id}>
-          Slug
+          網址代稱
         </label>
         {auto ? (
-          <span className="studio-field__required">Auto from EN title</span>
+          <span className="studio-field__required">依英文標題自動產生</span>
         ) : null}
       </div>
       <div className="studio-slug__control">
@@ -196,14 +197,12 @@ export function SlugField({
       </p>
       {changedPublished ? (
         <p className="studio-hint">
-          After you publish, {prefix}
-          {publishedSlug} will redirect here.
+          發布後，{prefix}
+          {publishedSlug} 會轉址到這裡。
         </p>
       ) : null}
       {locked ? (
-        <p className="studio-hint">
-          This slug is fixed for commission services.
-        </p>
+        <p className="studio-hint">委託服務的網址代稱固定，無法更改。</p>
       ) : null}
       {error ? (
         <p className="studio-field__error" role="alert">

@@ -55,7 +55,11 @@ describe("term outline", () => {
     ]);
     expect(TERM_OUTLINE.privacy).toEqual([]);
     for (const items of Object.values(TERM_OUTLINE)) {
-      for (const item of items) expect(item.topic).not.toMatch(/\d/);
+      for (const item of items) {
+        expect(item.topic).not.toMatch(/\d/);
+        // Studio labels in Chinese (brand words such as Vocal stay as written).
+        expect(item.topic, item.key).toMatch(/\p{Script=Han}/u);
+      }
     }
   });
 });
@@ -108,7 +112,20 @@ describe("term draft schema (save)", () => {
         field: "clauses.0.key",
         code: "invalid_value",
         severity: "error",
+        message:
+          "請使用小寫英文字母與數字，中間可用單一的 - 或 _ 連接（例如 deposit_terms）。",
       });
+    }
+    const long = parseDraftClauses([
+      clause("a".repeat(101), "t".repeat(201), "x".repeat(8001)),
+    ]);
+    expect(long.ok).toBe(false);
+    if (!long.ok) {
+      expect(long.issues.map((issue) => issue.message)).toEqual([
+        "最多 100 個字元。",
+        "最多 200 個字元。",
+        "最多 8,000 個字元。",
+      ]);
     }
   });
 });
@@ -140,28 +157,25 @@ describe("issue positions with empty rows", () => {
       parsed.rows,
     );
     expect(issues.map((issue) => [issue.field, issue.message])).toEqual([
-      [
-        "clauses.2.key",
-        "Clause 3: the key “deposit” is already used by clause 1.",
-      ],
-      ["clauses.2.title", "Clause 3: the title is required."],
+      ["clauses.2.key", "第 3 條：代號「deposit」已被第 1 條使用。"],
+      ["clauses.2.title", "第 3 條：請填寫標題。"],
     ]);
   });
 });
 
 describe("term publish validation", () => {
   it("blocks empty, duplicate, unchanged and malformed drafts", () => {
-    expect(codes(validateTermClausesForPublish([], NO_CONTEXT))).toEqual([
-      "error:required",
-    ]);
+    const none = validateTermClausesForPublish([], NO_CONTEXT);
+    expect(codes(none)).toEqual(["error:required"]);
+    expect(none[0]?.message).toBe("發布前請至少新增一條條文。");
     const blank = validateTermClausesForPublish(
       [{ key: "", title: "", text: "" }],
       NO_CONTEXT,
     );
-    expect(blank.map((issue) => issue.field)).toEqual([
-      "clauses.0.key",
-      "clauses.0.title",
-      "clauses.0.text",
+    expect(blank.map((issue) => [issue.field, issue.message])).toEqual([
+      ["clauses.0.key", "第 1 條：請填寫代號。"],
+      ["clauses.0.title", "第 1 條：請填寫標題。"],
+      ["clauses.0.text", "第 1 條：請填寫內文。"],
     ]);
     const duplicate = validateTermClausesForPublish(
       [clause("deposit"), clause("deposit")],
@@ -201,7 +215,9 @@ describe("term publish validation", () => {
       expected: TERM_OUTLINE["full-mix"],
     });
     expect(codes(service)).toEqual(["warning:expected_clause"]);
-    expect(service[0]?.message).toContain("mixing_source");
+    expect(service[0]?.message).toBe(
+      "缺少應有的條文「mixing_source」（混音素材）。",
+    );
     expect(
       validateTermClausesForPublish([clause("privacy_processing")], {
         ...NO_CONTEXT,
@@ -211,7 +227,7 @@ describe("term publish validation", () => {
   });
 
   it("warns about NT$ amounts that are not in the service's active rule", () => {
-    const fullMix = describeActiveAmounts("Full Song Mixing", "full_mix", {
+    const fullMix = describeActiveAmounts("完整歌曲混音", "full_mix", {
       baseTwd: 8000,
       perSongAfterFiveTwd: 0,
       studentDiscountBps: 3000,
@@ -230,9 +246,9 @@ describe("term publish validation", () => {
     );
     expect(codes(stale)).toEqual(["warning:price_mention"]);
     expect(stale[0]?.message).toBe(
-      "Mentions NT$9,000; the active Full Song Mixing base price is NT$8,000.",
+      "提到 NT$9,000；目前生效的「完整歌曲混音」服務基價為 NT$8,000。",
     );
-    expect(stale[0]?.message).not.toContain("per song");
+    expect(stale[0]?.message).not.toContain("每首");
 
     const simple = describeActiveAmounts(
       "Simple Song Transition",
@@ -247,11 +263,18 @@ describe("term publish validation", () => {
       },
     );
     const transition = validateTermClausesForPublish(
-      [clause("simple_transition", "Simple", "NT$1,000 then NT$300 each.")],
+      [
+        clause(
+          "simple_transition",
+          "Simple",
+          "NT$1,000 then NT$300, NT$400 each.",
+        ),
+      ],
       { ...NO_CONTEXT, activePrice: simple },
     );
+    // An EN-only service name: the quotes keep it apart from the Chinese.
     expect(transition[0]?.message).toBe(
-      "Mentions NT$300; the active Simple Song Transition price is base NT$1,000, NT$200 per song after the 5th.",
+      "提到 NT$300、NT$400；目前生效的「Simple Song Transition」價格為服務基價 NT$1,000，第 6 首起每首價格 NT$200。",
     );
   });
 
@@ -262,7 +285,7 @@ describe("term publish validation", () => {
     });
     expect(codes(issues)).toEqual(["warning:base_outdated"]);
     expect(issues[0]?.message).toBe(
-      "This draft started from v2; v3 has been published since. Compare before publishing.",
+      "這份草稿是從 v2 開始的；之後已發布 v3。發布前請先比較。",
     );
   });
 

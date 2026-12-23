@@ -62,23 +62,24 @@ type Phase =
   | { name: "done"; asset: MediaSummary };
 
 const KIND_LABEL: Record<UploadKind, string> = {
-  image: "Images",
-  audio: "Audio",
-  video: "Video",
+  image: "圖片",
+  audio: "音訊",
+  video: "影片",
   document: "PDF",
 };
 
-/** "Images 20 MB · Audio 95 MB · …" for the kinds this uploader accepts. */
+/** "上限：圖片 20 MB · 音訊 95 MB · …" for the kinds this uploader accepts. */
 export function uploadLimitsLabel(kind?: MediaKind): string {
   const kinds = (Object.keys(UPLOAD_RULES) as UploadKind[]).filter(
     (item) => !kind || !(kind in UPLOAD_RULES) || item === kind,
   );
-  return kinds
+  const limits = kinds
     .map(
       (item) =>
-        `${KIND_LABEL[item]} up to ${Math.round(UPLOAD_RULES[item].maxBytes / (1024 * 1024))} MB`,
+        `${KIND_LABEL[item]} ${Math.round(UPLOAD_RULES[item].maxBytes / (1024 * 1024))} MB`,
     )
     .join(" · ");
+  return `上限：${limits}`;
 }
 
 function stopEnter(event: React.KeyboardEvent) {
@@ -144,26 +145,26 @@ function FileFacts({
   return (
     <dl className="studio-facts">
       <div>
-        <dt>File</dt>
+        <dt>檔案</dt>
         <dd className="studio-facts__name">{file.name}</dd>
       </div>
       <div>
-        <dt>Type</dt>
+        <dt>類型</dt>
         <dd>{mimeType}</dd>
       </div>
       <div>
-        <dt>Size</dt>
+        <dt>大小</dt>
         <dd>{formatBytes(file.size)}</dd>
       </div>
       {duration ? (
         <div>
-          <dt>Duration</dt>
+          <dt>長度</dt>
           <dd>{duration}</dd>
         </div>
       ) : null}
       {metadata.width && metadata.height ? (
         <div>
-          <dt>Dimensions</dt>
+          <dt>尺寸</dt>
           <dd>
             {metadata.width} × {metadata.height}
           </dd>
@@ -193,8 +194,8 @@ function TextPair({
           id={`${id}-zh`}
           className="studio-input"
           lang="zh-Hant"
-          aria-label={`${label} ZH`}
-          placeholder="ZH"
+          aria-label={`中文${label}`}
+          placeholder="中文"
           value={value.zh}
           onKeyDown={stopEnter}
           onChange={(event) =>
@@ -205,8 +206,8 @@ function TextPair({
           id={`${id}-en`}
           className="studio-input"
           lang="en"
-          aria-label={`${label} EN`}
-          placeholder="EN"
+          aria-label={`英文${label}`}
+          placeholder="英文"
           value={value.en}
           onKeyDown={stopEnter}
           onChange={(event) =>
@@ -245,12 +246,12 @@ export function MediaUploader({
     return (
       <div className="studio-uploader studio-uploader--off">
         <p className="studio-uploader__title">
-          Uploads are off: no media bucket is configured for this site.
+          上傳功能已關閉：這個網站沒有設定媒體儲存空間。
         </p>
         <p className="studio-hint">
           {variant === "library"
-            ? "Register URL still adds media hosted elsewhere (YouTube, Google Drive, GitHub, or any https:// file)."
-            : "Use Register URL to add media hosted elsewhere (YouTube, Google Drive, GitHub, or any https:// file)."}
+            ? "仍可用「加入 URL」加入放在其他地方的媒體（YouTube、Google Drive、GitHub，或任何 https:// 檔案）。"
+            : "請用「加入 URL」加入放在其他地方的媒體（YouTube、Google Drive、GitHub，或任何 https:// 檔案）。"}
         </p>
       </div>
     );
@@ -312,7 +313,7 @@ export function MediaUploader({
       );
       setPhase({ name: "done", asset });
       toast.show({
-        message: `Uploaded ${asset.filename}${asset.sizeBytes ? ` · ${formatBytes(asset.sizeBytes)}` : ""}`,
+        message: `已上傳 ${asset.filename}${asset.sizeBytes ? ` · ${formatBytes(asset.sizeBytes)}` : ""}`,
       });
       onUploaded(asset);
     } catch (error) {
@@ -326,7 +327,7 @@ export function MediaUploader({
         message:
           error instanceof Error && error.message
             ? error.message
-            : "The upload failed. Try again.",
+            : "上傳失敗，請再試一次。",
       });
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -361,8 +362,8 @@ export function MediaUploader({
           <span className="studio-uploader__trace" aria-hidden="true" />
           <span className="studio-uploader__cta">
             {phase.name === "reading"
-              ? `Reading ${phase.file.name}…`
-              : "Drop a file here, or choose one"}
+              ? `正在讀取 ${phase.file.name}…`
+              : "將檔案拖放到這裡，或選擇檔案"}
           </span>
           <span className="studio-uploader__limits">
             {uploadLimitsLabel(kind)}
@@ -396,11 +397,11 @@ export function MediaUploader({
             />
             {phase.name === "ready" || phase.name === "failed" ? (
               <>
-                <TextPair label="Title" value={title} onChange={setTitle} />
+                <TextPair label="標題" value={title} onChange={setTitle} />
                 {selected.kind === "image" ? (
                   <TextPair
-                    label="Alt text"
-                    hint="Describe the image. Required in both languages before a published entry can use it."
+                    label="替代文字"
+                    hint="請描述圖片內容。已發布的項目要使用這張圖片前，中英文都必填。"
                     value={alt}
                     onChange={setAlt}
                   />
@@ -417,18 +418,17 @@ export function MediaUploader({
             className="studio-progress"
             max={phase.total || 1}
             value={phase.loaded}
-            aria-label={`Uploading ${phase.selected.file.name}`}
+            aria-label={`正在上傳 ${phase.selected.file.name}`}
           />
           <p className="studio-uploader__status" aria-live="polite">
-            Uploading {percent(phase.loaded, phase.total)}% ·{" "}
-            {formatBytes(phase.loaded) ?? "0 B"} of {formatBytes(phase.total)}
+            {`上傳中 ${percent(phase.loaded, phase.total)}% · ${formatBytes(phase.loaded) ?? "0 B"} / ${formatBytes(phase.total)}`}
           </p>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={() => abortRef.current?.abort()}
           >
-            Cancel upload
+            取消上傳
           </button>
         </div>
       ) : null}
@@ -446,14 +446,14 @@ export function MediaUploader({
             className="studio-btn studio-btn--primary studio-btn--compact"
             onClick={() => void start(phase.selected)}
           >
-            {phase.name === "failed" ? "Try again" : "Upload"}
+            {phase.name === "failed" ? "再試一次" : "上傳"}
           </button>
           <button
             type="button"
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={reset}
           >
-            Choose another file
+            選擇其他檔案
           </button>
         </div>
       ) : null}
@@ -461,7 +461,7 @@ export function MediaUploader({
       {phase.name === "done" ? (
         <div className="studio-uploader__done" role="status">
           <p className="studio-uploader__title">
-            Uploaded {phase.asset.filename}
+            已上傳 {phase.asset.filename}
             {phase.asset.sizeBytes
               ? ` · ${formatBytes(phase.asset.sizeBytes)}`
               : ""}
@@ -472,14 +472,14 @@ export function MediaUploader({
                 className="studio-btn studio-btn--secondary studio-btn--compact"
                 href={`/studio/media/${phase.asset.id}`}
               >
-                Open asset
+                開啟檔案
               </a>
               <button
                 type="button"
                 className="studio-btn studio-btn--ghost studio-btn--compact"
                 onClick={reset}
               >
-                Upload another
+                再上傳一個
               </button>
             </div>
           ) : null}

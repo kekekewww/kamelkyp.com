@@ -11,6 +11,7 @@ import type { MediaSummary } from "../../../lib/cms/media/summary";
 import type { BrandSettings } from "../../../lib/cms/schemas/brand-settings";
 import type { Term } from "../../../lib/cms/schemas/taxonomy";
 import type { SettingsWithMeta } from "../../../lib/cms/settings-write.server";
+import { studioDate } from "../../../lib/time/studio-display";
 import {
   EditorSection,
   IntentButton,
@@ -23,19 +24,19 @@ import {
   TextInput,
 } from "../ui";
 import { errorFor, type FieldErrors } from "./form-kit";
-import { isoDay, localizedErrors, SettingsEditor } from "./settings-editor";
+import { localizedErrors, SettingsEditor } from "./settings-editor";
 
 const FORM_ID = "brand-settings";
 const STORAGE = "studio:sections:brand";
 
 const SECTIONS = [
-  { id: "identity", label: "Identity" },
-  { id: "hero", label: "Hero" },
-  { id: "about", label: "About" },
-  { id: "capabilities", label: "Capabilities" },
-  { id: "contact", label: "Contact" },
-  { id: "assets", label: "Assets" },
-  { id: "review", label: "Review" },
+  { id: "identity", label: "品牌識別" },
+  { id: "hero", label: "主視覺" },
+  { id: "about", label: "關於" },
+  { id: "capabilities", label: "能力範圍" },
+  { id: "contact", label: "聯絡" },
+  { id: "assets", label: "素材" },
+  { id: "review", label: "審閱" },
 ] as const;
 
 const SECTION_FIELDS: Record<string, RegExp> = {
@@ -62,6 +63,7 @@ export function CtaFields({
   errors,
 }: {
   name: "primaryCta" | "secondaryCta";
+  /** The button's name, e.g. "主要按鈕"; the fields read "…文字" and "…連結". */
   label: string;
   value: BrandSettings["primaryCta"];
   errors: FieldErrors;
@@ -70,16 +72,16 @@ export function CtaFields({
     <div className="studio-settings-cta">
       <LocalizedTextField
         name={`${name}.label`}
-        label={`${label} label`}
+        label={`${label}文字`}
         maxLength={60}
         defaultValue={value.label}
         errors={localizedErrors(errors, `${name}.label`)}
       />
       <TextInput
         name={`${name}.href`}
-        label={`${label} link`}
+        label={`${label}連結`}
         defaultValue={value.href}
-        hint="A site path such as /commission (the language is added for you) or an https:// address."
+        hint="網站路徑（例如 /commission，語言會自動加上）或 https:// 開頭的網址。"
         error={errorFor(errors, `${name}.href`)}
       />
     </div>
@@ -98,14 +100,14 @@ export function SecondaryCta({
     <div className="studio-settings-group">
       <Switch
         name="secondaryCtaEnabled"
-        label="Show a second button"
+        label="顯示第二個按鈕"
         checked={enabled}
         onChange={(event) => setEnabled(event.currentTarget.checked)}
       />
       {enabled ? (
         <CtaFields
           name="secondaryCta"
-          label="Second button"
+          label="第二個按鈕"
           value={value ?? { label: blank(), href: "/works" }}
           errors={errors}
         />
@@ -130,7 +132,7 @@ export function BrandSettingsForm({
 
   return (
     <SettingsEditor
-      title="Brand"
+      title="品牌"
       formId={FORM_ID}
       backupType="brand-settings"
       revision={brand.revision}
@@ -147,37 +149,37 @@ export function BrandSettingsForm({
           <>
             <EditorSection
               id="identity"
-              label="Identity"
+              label="品牌識別"
               defaultOpen
               storageKey={STORAGE}
             >
               <TextInput
                 name="brandName"
-                label="Brand name"
+                label="品牌名稱"
                 defaultValue={value.brandName}
                 maxLength={40}
-                hint="The only public identity. Personal names are refused on save."
+                hint="網站唯一的公開身分。儲存時會拒絕個人姓名。"
                 error={errorFor(errors, "brandName")}
               />
               <LocalizedTextField
                 name="tagline"
-                label="Tagline"
+                label="標語"
                 maxLength={200}
                 defaultValue={value.tagline}
                 errors={localizedErrors(errors, "tagline")}
               />
               <ListEditor
                 name="roles"
-                label="Roles (hero)"
+                label="角色（主視覺）"
                 items={value.roles}
                 create={blank}
-                addLabel="Add role"
+                addLabel="新增角色"
                 max={6}
-                itemLabel={(index) => `role ${index + 1}`}
+                itemLabel={(index) => `第 ${index + 1} 個角色`}
                 renderItem={(item, index) => (
                   <LocalizedTextField
                     name={`roles.${index}`}
-                    label={`Role ${index + 1}`}
+                    label={`第 ${index + 1} 個角色`}
                     maxLength={80}
                     defaultValue={item}
                     errors={localizedErrors(errors, `roles.${index}`)}
@@ -186,18 +188,18 @@ export function BrandSettingsForm({
               />
               <LocalizedTextField
                 name="locationDisplay"
-                label="Location line"
-                hint="Shown in the footer."
+                label="所在地"
+                hint="顯示在頁尾。"
                 maxLength={120}
                 defaultValue={value.locationDisplay}
                 errors={localizedErrors(errors, "locationDisplay")}
               />
             </EditorSection>
 
-            <EditorSection id="hero" label="Hero" storageKey={STORAGE}>
+            <EditorSection id="hero" label="主視覺" storageKey={STORAGE}>
               <LocalizedTextArea
                 name="heroStatement"
-                label="Statement"
+                label="主標"
                 rows={2}
                 maxLength={300}
                 defaultValue={value.heroStatement}
@@ -205,7 +207,7 @@ export function BrandSettingsForm({
               />
               <LocalizedTextArea
                 name="heroSubtext"
-                label="Subtext"
+                label="副標"
                 rows={2}
                 maxLength={600}
                 defaultValue={value.heroSubtext}
@@ -213,18 +215,18 @@ export function BrandSettingsForm({
               />
               <CtaFields
                 name="primaryCta"
-                label="Main button"
+                label="主要按鈕"
                 value={value.primaryCta}
                 errors={errors}
               />
               <SecondaryCta value={value.secondaryCta} errors={errors} />
             </EditorSection>
 
-            <EditorSection id="about" label="About" storageKey={STORAGE}>
+            <EditorSection id="about" label="關於" storageKey={STORAGE}>
               <LocalizedTextArea
                 name="shortBio"
-                label="Short bio"
-                hint="The About teaser on the homepage."
+                label="簡短自介"
+                hint="主頁的「關於」預覽。"
                 rows={3}
                 maxLength={2000}
                 defaultValue={value.shortBio}
@@ -232,8 +234,8 @@ export function BrandSettingsForm({
               />
               <LocalizedTextArea
                 name="longBio"
-                label="Long bio"
-                hint="The opening paragraph of the About page."
+                label="完整自介"
+                hint="「關於」頁面的開頭段落。"
                 rows={5}
                 maxLength={4000}
                 defaultValue={value.longBio}
@@ -241,16 +243,16 @@ export function BrandSettingsForm({
               />
               <ListEditor
                 name="aboutSections"
-                label="About page sections"
+                label="「關於」頁面段落"
                 items={value.aboutSections}
                 create={() => ({
                   key: newKey("about"),
                   heading: blank(),
                   body: blank(),
                 })}
-                addLabel="Add section"
+                addLabel="新增段落"
                 max={8}
-                itemLabel={(index) => `section ${index + 1}`}
+                itemLabel={(index) => `第 ${index + 1} 個段落`}
                 renderItem={(item, index) => (
                   <>
                     <input
@@ -260,14 +262,14 @@ export function BrandSettingsForm({
                     />
                     <LocalizedTextField
                       name={`aboutSections.${index}.heading`}
-                      label={`Section ${index + 1} heading`}
+                      label={`第 ${index + 1} 個段落的標題`}
                       maxLength={120}
                       defaultValue={item.heading}
                     />
                     <LocalizedTextArea
                       name={`aboutSections.${index}.body`}
-                      label="Body"
-                      hint="Lines starting with “- ” become a list."
+                      label="內文"
+                      hint="以「- 」開頭的行會變成清單。"
                       rows={4}
                       maxLength={6000}
                       defaultValue={item.body}
@@ -279,16 +281,15 @@ export function BrandSettingsForm({
 
             <EditorSection
               id="capabilities"
-              label="Capabilities"
+              label="能力範圍"
               storageKey={STORAGE}
             >
               <p className="studio-hint">
-                Shown on the homepage and the About page. Each capability lists
-                three to five items.
+                顯示在主頁與「關於」頁面。每項能力列出 3 到 5 個細項。
               </p>
               <ListEditor
                 name="capabilities"
-                label="Capabilities"
+                label="能力範圍"
                 items={value.capabilities}
                 create={() => ({
                   key: newKey("capability"),
@@ -298,9 +299,9 @@ export function BrandSettingsForm({
                   items: [blank(), blank(), blank()],
                   categoryIds: [],
                 })}
-                addLabel="Add capability"
+                addLabel="新增能力"
                 max={6}
-                itemLabel={(index) => `capability ${index + 1}`}
+                itemLabel={(index) => `第 ${index + 1} 項能力`}
                 renderItem={(item, index) => (
                   <>
                     <input
@@ -310,36 +311,36 @@ export function BrandSettingsForm({
                     />
                     <TextInput
                       name={`capabilities.${index}.index`}
-                      label="Number"
+                      label="編號"
                       maxLength={4}
                       defaultValue={item.index}
                       className="studio-settings-short"
                     />
                     <LocalizedTextField
                       name={`capabilities.${index}.title`}
-                      label={`Capability ${index + 1}`}
+                      label={`第 ${index + 1} 項能力`}
                       maxLength={120}
                       defaultValue={item.title}
                     />
                     <LocalizedTextArea
                       name={`capabilities.${index}.description`}
-                      label="Description"
+                      label="說明"
                       rows={2}
                       maxLength={600}
                       defaultValue={item.description}
                     />
                     <ListEditor
                       name={`capabilities.${index}.items`}
-                      label="Items"
+                      label="細項"
                       items={item.items}
                       create={blank}
-                      addLabel="Add item"
+                      addLabel="新增細項"
                       max={5}
-                      itemLabel={(row) => `item ${row + 1}`}
+                      itemLabel={(row) => `第 ${row + 1} 個細項`}
                       renderItem={(entry, row) => (
                         <LocalizedTextField
                           name={`capabilities.${index}.items.${row}`}
-                          label={`Item ${row + 1}`}
+                          label={`第 ${row + 1} 個細項`}
                           maxLength={120}
                           defaultValue={entry}
                         />
@@ -352,7 +353,7 @@ export function BrandSettingsForm({
                     ) : null}
                     <TermMultiSelect
                       name={`capabilities.${index}.categoryIds`}
-                      label="Related project categories"
+                      label="相關作品類別"
                       terms={categories}
                       defaultValue={item.categoryIds}
                     />
@@ -363,95 +364,89 @@ export function BrandSettingsForm({
 
             <EditorSection
               id="contact"
-              label="Contact"
+              label="聯絡"
               defaultOpen
               storageKey={STORAGE}
             >
               <div id="contact" className="studio-settings-anchor" />
               <TextInput
                 name="contactEmail"
-                label="Contact email"
+                label="聯絡信箱"
                 type="email"
                 autoComplete="off"
                 defaultValue={value.contactEmail}
-                hint="Shown on contact sections and used for inquiry links."
+                hint="顯示在聯絡區塊，也用於洽詢連結。"
                 error={errorFor(errors, "contactEmail")}
               />
               {contactNeedsReview ? (
                 <div className="studio-settings-note" role="note">
                   <p>
-                    This address contains a personal name, and the public brand
-                    is Kamel only. Consider an address at kamelkyp.com instead
-                    (for example hello@kamelkyp.com, set up with Cloudflare
-                    Email Routing).
+                    這個信箱包含個人姓名，但公開品牌只有 Kamel。建議改用
+                    kamelkyp.com 的信箱（例如 hello@kamelkyp.com，可用
+                    Cloudflare Email Routing 設定）。
                   </p>
-                  <p>
-                    This is a suggestion only: the address stays exactly as it
-                    is until you change it here.
-                  </p>
+                  <p>這只是建議：除非你在這裡修改，否則信箱會維持原樣。</p>
                 </div>
               ) : null}
               {value.contactEmailConfirmedAt ? (
                 <p className="studio-settings-stamp">
-                  Confirmed {isoDay(value.contactEmailConfirmedAt)}
+                  已確認 {studioDate(value.contactEmailConfirmedAt)}
                 </p>
               ) : (
                 <div className="studio-settings-group">
                   <p className="studio-hint">
-                    Confirming keeps the address as it is and clears the
-                    reminder on the Studio home. Any other edits on this page
-                    are saved at the same time.
+                    確認後信箱維持原樣，並清除總覽上的提醒。這個頁面的其他變更也會同時儲存。
                   </p>
                   <IntentButton
                     intent="confirm-contact-email"
                     variant="secondary"
                     compact
                     pending={pendingIntent === "confirm-contact-email"}
-                    pendingLabel="Confirming…"
+                    pendingLabel="確認中…"
                   >
-                    Confirm this address
+                    確認這個信箱
                   </IntentButton>
                 </div>
               )}
             </EditorSection>
 
-            <EditorSection id="assets" label="Assets" storageKey={STORAGE}>
+            <EditorSection id="assets" label="素材" storageKey={STORAGE}>
               <MediaField
                 name="portraitId"
-                label="Portrait"
+                label="肖像照"
                 kind="image"
                 value={asset(value.portraitId)}
                 error={errorFor(errors, "portraitId")}
               />
               <MediaField
                 name="logoId"
-                label="Logo"
+                label="標誌"
                 kind="image"
                 value={asset(value.logoId)}
                 error={errorFor(errors, "logoId")}
               />
               <MediaField
                 name="faviconId"
-                label="Favicon"
+                label="網站圖示"
                 kind="image"
-                hint="A square PNG."
+                hint="正方形的 PNG 圖片。"
                 value={asset(value.faviconId)}
                 error={errorFor(errors, "faviconId")}
               />
               <ListEditor
                 name="brandAssetIds"
-                label="Other brand assets"
+                label="其他品牌素材"
                 items={value.brandAssetIds
                   .map((id) => asset(id))
                   .filter((item): item is MediaSummary => item !== null)}
                 create={() => null as MediaSummary | null}
-                addLabel="Add asset"
+                addLabel="新增素材"
                 max={20}
-                itemLabel={(index) => `asset ${index + 1}`}
+                itemLabel={(index) => `第 ${index + 1} 個素材`}
                 renderItem={(item, index) => (
                   <MediaField
                     name={`brandAssetIds.${index}`}
-                    label={`Asset ${index + 1}`}
+                    label={`第 ${index + 1} 個素材`}
                     kind="image"
                     value={item}
                   />
@@ -461,23 +456,19 @@ export function BrandSettingsForm({
 
             <EditorSection
               id="review"
-              label="Review"
+              label="審閱"
               defaultOpen
               storageKey={STORAGE}
             >
               <div id="review" className="studio-settings-anchor" />
               {value.redesignCopyAcknowledgedAt ? (
                 <p className="studio-settings-stamp">
-                  Copy reviewed {isoDay(value.redesignCopyAcknowledgedAt)}
+                  文案已審閱 {studioDate(value.redesignCopyAcknowledgedAt)}
                 </p>
               ) : (
                 <div className="studio-settings-group">
                   <p>
-                    Text carried over from the redesign went live as written:
-                    the About page, capabilities, hero roles and statement, the
-                    software services and the service area blurbs. Read it on
-                    the live site, edit anything here or in Services, then mark
-                    it as reviewed.
+                    改版時搬過來的文字已照原樣上線：「關於」頁面、能力範圍、主視覺的角色與主標、軟體服務，以及服務領域的簡介。請在正式網站上閱讀，需要時在這裡或「服務」中修改，再標記為已審閱。
                   </p>
                   <p className="studio-settings-links">
                     <a
@@ -486,7 +477,7 @@ export function BrandSettingsForm({
                       target="_blank"
                       rel="noopener"
                     >
-                      About (ZH)
+                      關於（中文）
                     </a>
                     <a
                       className="studio-link"
@@ -494,7 +485,7 @@ export function BrandSettingsForm({
                       target="_blank"
                       rel="noopener"
                     >
-                      About (EN)
+                      關於（英文）
                     </a>
                     <a
                       className="studio-link"
@@ -502,7 +493,7 @@ export function BrandSettingsForm({
                       target="_blank"
                       rel="noopener"
                     >
-                      Software services
+                      軟體服務
                     </a>
                   </p>
                   <IntentButton
@@ -510,9 +501,9 @@ export function BrandSettingsForm({
                     variant="secondary"
                     compact
                     pending={pendingIntent === "acknowledge-redesign-copy"}
-                    pendingLabel="Saving…"
+                    pendingLabel="儲存中…"
                   >
-                    Mark copy as reviewed
+                    標記文案為已審閱
                   </IntentButton>
                 </div>
               )}

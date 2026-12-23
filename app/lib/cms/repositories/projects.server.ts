@@ -243,7 +243,7 @@ function parseProjectForm(formData: FormData): {
           field: "expectedRevision",
           code: "invalid_value",
           severity: "error",
-          message: "Reload the page, then save again.",
+          message: "請重新載入頁面，再儲存一次。",
         },
       ],
     });
@@ -428,7 +428,7 @@ export async function handleProjectsListAction({
         if (!request) {
           return actionError("invalid_order", {
             status: 422,
-            message: "The new order could not be read. Reload and try again.",
+            message: "無法讀取新的順序。請重新載入後再試一次。",
           });
         }
         await reorder(db, "project", request.ids, request.field);
@@ -540,7 +540,7 @@ export async function loadProjectEditor({
     assets: summaries,
     music: music.results.map((row) => ({
       id: row.id,
-      label: studioLabel(parseLocalizedText(row.title_i18n)),
+      label: studioLabel(parseLocalizedText(row.title_i18n), "未命名"),
       status: row.status,
     })),
     redirects,
@@ -668,7 +668,7 @@ export async function handleProjectEditorAction({
         if (raw.vocabulary !== "project_category") {
           return actionError("invalid_vocabulary", {
             status: 422,
-            message: "Only project categories can be added here.",
+            message: "這裡只能新增作品類別。",
           });
         }
         const term = await createTerm(
@@ -680,7 +680,7 @@ export async function handleProjectEditorAction({
         return actionOk({
           intent,
           id: term.id,
-          label: studioLabel(term.label),
+          label: studioLabel(term.label, "未命名"),
         });
       }
       default:

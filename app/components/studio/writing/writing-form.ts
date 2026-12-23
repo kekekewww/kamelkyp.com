@@ -15,23 +15,23 @@ import {
 } from "../../../lib/cms/validation";
 
 export const WRITING_SECTIONS = [
-  { id: "basic", label: "Basic" },
-  { id: "source", label: "Source" },
-  { id: "content", label: "Content" },
-  { id: "media", label: "Media" },
-  { id: "publication", label: "Publication" },
+  { id: "basic", label: "基本資料" },
+  { id: "source", label: "來源" },
+  { id: "content", label: "內容" },
+  { id: "media", label: "媒體" },
+  { id: "publication", label: "發布" },
 ] as const;
 
 export const PLATFORM_OPTIONS: ReadonlyArray<{
   value: WritingPlatform;
   label: string;
 }> = [
-  { value: "internal", label: "Internal" },
+  { value: "internal", label: "本站" },
   { value: "threads", label: "Threads" },
   { value: "instagram", label: "Instagram" },
   { value: "medium", label: "Medium" },
   { value: "devpost", label: "Devpost" },
-  { value: "other", label: "Other" },
+  { value: "other", label: "其他" },
 ];
 
 const PLATFORM_LABEL = Object.fromEntries(

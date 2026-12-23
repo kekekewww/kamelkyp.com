@@ -9,7 +9,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 .studio .studio-service-note {
@@ -42,7 +42,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 .studio .studio-service-group .studio-rows__list {
@@ -66,7 +66,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: min(0.06em, var(--studio-tracking-cap));
 }
 
 /* ---- Row menu ------------------------------------------------------------ */
@@ -263,7 +263,7 @@
   color: var(--color-text-meta);
   font-family: var(--font-mono);
   font-size: var(--text-meta-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: min(0.1em, var(--studio-tracking-cap));
   text-transform: uppercase;
 }
 

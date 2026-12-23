@@ -97,7 +97,7 @@ export function previewMeta(
   title: string | null | undefined,
 ): MetaDescriptor[] {
   return [
-    { title: `Preview: ${title?.trim() || "Untitled"} — KAMEL STUDIO` },
+    { title: `預覽：${title?.trim() || "未命名"} — KAMEL STUDIO` },
     { name: "robots", content: "noindex,nofollow" },
   ];
 }

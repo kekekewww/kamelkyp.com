@@ -6,6 +6,7 @@
  * unsaved form into this frame by name (`studio-preview`).
  */
 import { useState } from "react";
+import { LOCALE_NAME } from "../../../lib/cms/localized";
 
 export const PREVIEW_FRAME_NAME = "studio-preview";
 
@@ -32,9 +33,9 @@ export function PreviewPane({
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
 
   return (
-    <section className="studio-preview" aria-label="Preview">
+    <section className="studio-preview" aria-label="預覽">
       <div className="studio-preview__toolbar">
-        <fieldset className="studio-segmented" aria-label="Preview language">
+        <fieldset className="studio-segmented" aria-label="預覽語言">
           {(["zh", "en"] as const).map((value) => (
             <button
               key={value}
@@ -43,11 +44,11 @@ export function PreviewPane({
               aria-pressed={locale === value}
               onClick={() => setLocale(value)}
             >
-              {value.toUpperCase()}
+              {LOCALE_NAME[value]}
             </button>
           ))}
         </fieldset>
-        <fieldset className="studio-segmented" aria-label="Preview width">
+        <fieldset className="studio-segmented" aria-label="預覽寬度">
           {(["desktop", "mobile"] as const).map((value) => (
             <button
               key={value}
@@ -56,7 +57,7 @@ export function PreviewPane({
               aria-pressed={device === value}
               onClick={() => setDevice(value)}
             >
-              {value === "desktop" ? "Desktop" : "Mobile"}
+              {value === "desktop" ? "桌機" : "手機"}
             </button>
           ))}
         </fieldset>
@@ -66,7 +67,7 @@ export function PreviewPane({
           target="_blank"
           rel="noopener"
         >
-          Open in new tab
+          在新分頁開啟
         </a>
         {onHide ? (
           <button
@@ -74,7 +75,7 @@ export function PreviewPane({
             className="studio-btn studio-btn--ghost studio-btn--compact"
             onClick={onHide}
           >
-            Hide preview
+            隱藏預覽
           </button>
         ) : null}
       </div>
@@ -83,7 +84,7 @@ export function PreviewPane({
           key={`${locale}-${reloadKey}`}
           className="studio-preview__frame"
           name={PREVIEW_FRAME_NAME}
-          title={`Preview: ${title}`}
+          title={`預覽：${title}`}
           src={previewSrc(src, locale)}
         />
       </div>

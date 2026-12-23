@@ -27,16 +27,15 @@ import type { CommissionAction, SentFields } from "./use-commission-action";
 const CHECKLIST = [
   {
     name: "googleRecordsDeleted",
-    label: "Google Form response and its Sheet row are deleted",
+    label: "已刪除 Google Form 回覆與對應的 Sheet 資料列",
   },
   {
     name: "gmailDeleted",
-    label: "Gmail notification is deleted, including Trash",
+    label: "已刪除 Gmail 通知信，包含垃圾桶中的信件",
   },
   {
     name: "otherSensitiveCopiesDeleted",
-    label:
-      "Other copies with personal data are deleted (downloads, forwards, Drive)",
+    label: "已刪除其他含個人資料的副本（下載的檔案、轉寄的信件、Google Drive）",
   },
 ] as const;
 
@@ -106,8 +105,7 @@ function Checklist({
       </p>
       <fieldset className="commissions-checklist">
         <legend className="commissions-checklist__legend">
-          Delete these yourself first. The site cannot reach Google or Gmail
-          data.
+          請先自行刪除以下資料。網站無法存取 Google 或 Gmail 的資料。
         </legend>
         {CHECKLIST.map((entry) => (
           <label className="commissions-checklist__item" key={entry.name}>
@@ -166,7 +164,7 @@ export function CleanupDialog({
   return (
     <ConfirmDialog
       open={shown}
-      title={item ? `Confirm cleanup for ${item.caseId}` : "Confirm cleanup"}
+      title={item ? `確認清理 ${item.caseId}` : "確認清理"}
       tone="danger"
       onClose={onClose}
       actions={
@@ -176,7 +174,7 @@ export function CleanupDialog({
             className="studio-btn studio-btn--ghost"
             onClick={onClose}
           >
-            Cancel
+            取消
           </button>
           <button
             type="submit"
@@ -188,7 +186,7 @@ export function CleanupDialog({
             aria-describedby={ready ? undefined : hintId}
             aria-busy={confirming || undefined}
           >
-            {confirming ? "Confirming…" : "Confirm cleanup"}
+            {confirming ? "確認中…" : "確認清理"}
           </button>
         </>
       }
@@ -203,14 +201,14 @@ export function CleanupDialog({
             onChecked={setReady}
           />
           <p className="studio-hint">
-            Confirming removes this case's temporary records here and its Apps
-            Script ledger entry. The permanent record stays: case ID, service,
-            locked price, date and status. Gmail and Drive Trash and Google
-            backups may keep data for their own retention period.
+            確認後，會移除這個案件在這裡的暫存紀錄，以及它在 Apps Script
+            紀錄表中的項目。永久紀錄會保留：案件編號、服務、鎖定價格、日期與狀態。Gmail
+            與 Google Drive 的垃圾桶，以及 Google
+            的備份，可能會依各自的保存期限保留資料。
           </p>
           {ready ? null : (
             <p className="commissions-dialog__hint" id={hintId}>
-              Check all three to continue.
+              勾選全部三項後才能繼續。
             </p>
           )}
           {error ? (

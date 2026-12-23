@@ -7,6 +7,12 @@ import type { Locale, LocalizedText } from "./types";
 
 export const LOCALES: readonly Locale[] = ["zh", "en"];
 
+/** The Studio's names for the two locales (field markers, tabs, messages). */
+export const LOCALE_NAME: Readonly<Record<Locale, string>> = {
+  zh: "中文",
+  en: "英文",
+};
+
 export function emptyText(): LocalizedText {
   return { zh: "", en: "" };
 }
@@ -61,7 +67,7 @@ export function parseLocalizedText(raw: unknown): LocalizedText {
 /** A display label for Studio lists: zh, then en, then a fallback. */
 export function studioLabel(
   text: LocalizedText | null | undefined,
-  fallback = "Untitled",
+  fallback = "未命名",
 ): string {
   return localize(text, "zh") || localize(text, "en") || fallback;
 }

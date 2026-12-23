@@ -26,6 +26,7 @@ import {
   TextInput,
   ValidationChecklist,
 } from "../ui";
+import { statusLabel } from "../ui/badges";
 import { EntryEditorFrame } from "./kit/editor-frame";
 import { TermField } from "./kit/term-field";
 import {
@@ -56,13 +57,13 @@ export function RecognitionEditor({
   onReset: () => void;
 }) {
   const { meta, content } = data;
-  const title = studioLabel(content.event, "Untitled recognition");
+  const title = studioLabel(content.event, "未命名項目");
   const assets = new Map(data.assets.map((asset) => [asset.id, asset]));
 
   return (
     <EntryEditorFrame
       type="recognition"
-      typeLabel="Recognition"
+      typeLabel="獲獎與肯定"
       listHref={BASE}
       meta={meta}
       title={title}
@@ -91,11 +92,11 @@ export function RecognitionEditor({
           <EditorSection {...editor.section("basic")}>
             <LocalizedTextField
               name="event"
-              label="Event"
+              label="活動名稱"
               required
               maxLength={200}
               defaultValue={content.event}
-              hint="The award, publication, talk or event, e.g. “Golden Pin Design Award”."
+              hint="獎項、刊物、演講或活動，例如「金點設計獎」。"
               errors={{
                 zh: editor.fieldError("event", "zh"),
                 en: editor.fieldError("event", "en"),
@@ -103,35 +104,35 @@ export function RecognitionEditor({
             />
             <LocalizedTextField
               name="organization"
-              label="Organization"
+              label="主辦單位"
               sameInBoth
               maxLength={200}
               defaultValue={content.organization}
-              hint="Who gave or hosted it."
+              hint="頒發或主辦的單位。"
             />
             <LocalizedTextField
               name="result"
-              label="Result"
+              label="結果"
               maxLength={200}
               defaultValue={content.result}
-              hint="e.g. Gold, Finalist, Speaker, Published."
+              hint="例如：金獎、入圍、講者、已刊登。"
             />
             <div className="p3-fields-row">
               <TermField
                 name="typeTermId"
-                label="Type"
+                label="類型"
                 required
                 vocabulary="recognition_type"
-                addLabel="Add type"
+                addLabel="新增類型"
                 terms={data.types}
                 defaultValue={content.typeTermId}
-                placeholder="Choose a type"
+                placeholder="選擇類型"
                 error={editor.fieldError("typeTermId")}
                 onChange={editor.notifyChange}
               />
               <NumberInput
                 name="year"
-                label="Year"
+                label="年份"
                 required
                 min={1990}
                 max={2100}
@@ -140,9 +141,9 @@ export function RecognitionEditor({
               />
               <DateInput
                 name="date"
-                label="Date"
+                label="日期"
                 defaultValue={content.date}
-                hint="Optional. Orders entries within a year."
+                hint="選填。用來排列同一年內的項目。"
                 error={editor.fieldError("date")}
               />
             </div>
@@ -151,55 +152,55 @@ export function RecognitionEditor({
           <EditorSection {...editor.section("details")}>
             <LocalizedTextArea
               name="description"
-              label="Description"
+              label="說明"
               rows={5}
               maxLength={4000}
               defaultValue={content.description}
-              hint="Paragraphs; start a line with “- ” for a list."
+              hint="以段落書寫；行首加上「- 」會成為清單。"
             />
             <TextInput
               name="url"
-              label="Link"
+              label="連結"
               type="url"
               inputMode="url"
               placeholder="https://"
               defaultValue={content.url ?? ""}
-              hint="A page about this recognition (https only)."
+              hint="介紹這項紀錄的頁面（限 https）。"
               error={editor.fieldError("url")}
             />
             <MediaField
               key={`image-${editor.restoreEpoch}`}
               name="imageId"
-              label="Image"
+              label="圖片"
               kind="image"
               value={
                 assets.get(
                   editor.restored("imageId") ?? content.imageId ?? "",
                 ) ?? null
               }
-              hint="Optional. Images need ZH and EN alt text before publishing."
+              hint="選填。發布前圖片需要中英文替代文字。"
               error={editor.fieldError("imageId")}
               onChange={editor.notifyChange}
             />
             <div className="p3-fields-row">
               <TermSelect
                 name="disciplineTermId"
-                label="Discipline"
+                label="領域"
                 terms={data.disciplines}
                 defaultValue={content.disciplineTermId}
-                hint="The practice it belongs to."
+                hint="所屬的專業領域。"
               />
               <Select
                 name="projectId"
-                label="Related project"
-                placeholder="None"
+                label="相關作品"
+                placeholder="無"
                 defaultValue={content.projectId ?? ""}
                 options={data.projects.map((project) => ({
                   value: project.id,
                   label:
                     project.status === "published"
                       ? project.label
-                      : `${project.label} (${project.status})`,
+                      : `${project.label}（${statusLabel(project.status)}）`,
                 }))}
               />
             </div>
@@ -223,15 +224,12 @@ export function RecognitionEditor({
                     editor.pendingIntent === "feature" ||
                     editor.pendingIntent === "unfeature"
                   }
-                  pendingLabel="Updating…"
+                  pendingLabel="更新中…"
                 >
-                  {meta.featured
-                    ? "Remove from homepage"
-                    : "Feature on homepage"}
+                  {meta.featured ? "從主頁移除" : "設為主頁精選"}
                 </IntentButton>
                 <p className="studio-hint">
-                  Live at once. Featured recognition leads the homepage list;
-                  its order is set in Homepage.
+                  立即生效。精選的獲獎與肯定會排在主頁清單最前面；順序在「主頁」設定。
                 </p>
               </div>
             ) : null}

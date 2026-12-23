@@ -4,8 +4,8 @@ import {
   homepageSlots,
   isManualOrder,
   parseProjectListParams,
-  relativeTime,
 } from "../../app/components/studio/projects/project-list";
+import { studioRelative } from "../../app/lib/time/studio-display";
 
 const params = (query: string) => new URLSearchParams(query);
 
@@ -124,13 +124,13 @@ describe("homepageSlots", () => {
   });
 });
 
-describe("relativeTime", () => {
-  const now = "2026-09-24T12:00:00Z";
+describe("studioRelative", () => {
+  const now = "2026-09-24T12:00:00Z"; // Taipei 20:00
   it("reads like a studio log", () => {
-    expect(relativeTime("2026-09-24T11:59:40Z", now)).toBe("just now");
-    expect(relativeTime("2026-09-24T11:55:00Z", now)).toBe("5 min ago");
-    expect(relativeTime("2026-09-24T09:00:00Z", now)).toBe("3 h ago");
-    expect(relativeTime("2026-09-22T12:00:00Z", now)).toBe("2 d ago");
-    expect(relativeTime("2026-08-01T12:00:00Z", now)).toBe("2026-08-01");
+    expect(studioRelative("2026-09-24T11:59:40Z", now)).toBe("剛剛");
+    expect(studioRelative("2026-09-24T11:55:00Z", now)).toBe("5 分鐘前");
+    expect(studioRelative("2026-09-24T09:00:00Z", now)).toBe("3 小時前");
+    expect(studioRelative("2026-09-22T12:00:00Z", now)).toBe("2 天前");
+    expect(studioRelative("2026-08-01T12:00:00Z", now)).toBe("8月1日");
   });
 });

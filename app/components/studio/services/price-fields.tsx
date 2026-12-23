@@ -40,24 +40,24 @@ export function PriceFields({
   if (commissionLinked) {
     return (
       <div className="studio-price-plate">
-        <p className="studio-price-plate__label">Price shown on the site</p>
+        <p className="studio-price-plate__label">網站上顯示的價格</p>
         {livePrice ? (
           <p className="studio-price-plate__figure">
-            From {formatMoney(livePrice.baseTwd, "TWD")}
+            {`${formatMoney(livePrice.baseTwd, "TWD")} 起`}
           </p>
         ) : (
           <p className="studio-price-plate__figure studio-price-plate__figure--missing">
-            No active price
+            沒有生效中的價格
           </p>
         )}
         <p className="studio-hint">
           {livePrice ? (
             <>
-              From price version <code>{livePrice.versionId}</code>, the same
-              rule the commission form uses for quotes.
+              來自價格版本 <code>{livePrice.versionId}</code>
+              ，與委託表單報價使用的規則相同。
             </>
           ) : (
-            "Publish a price version before visitors can start a commission."
+            "發布價格版本後，訪客才能開始委託。"
           )}
         </p>
         <Link
@@ -68,7 +68,7 @@ export function PriceFields({
               : "/studio/services/pricing"
           }
         >
-          Change in Pricing
+          到「價格」頁修改
         </Link>
       </div>
     );
@@ -80,8 +80,8 @@ export function PriceFields({
     <div className="studio-price">
       <fieldset className="studio-price__modes" aria-describedby={describedBy}>
         <legend className="studio-field__label">
-          Price mode
-          <span className="studio-field__required">Required to publish</span>
+          定價方式
+          <span className="studio-field__required">發布前必填</span>
         </legend>
         {PRICE_MODE_OPTIONS.map((option) => (
           <label className="studio-price__mode" key={option.value}>
@@ -100,8 +100,7 @@ export function PriceFields({
         ))}
       </fieldset>
       <p className="studio-hint" id={describedBy}>
-        A number is never required. Choose Custom quote or Contact when there is
-        no confirmed price.
+        不一定要填數字。沒有確定的價格時，請選擇「客製報價」或「聯絡洽詢」。
       </p>
       {errors.priceMode ? (
         <p className="studio-field__error" role="alert">
@@ -112,20 +111,20 @@ export function PriceFields({
         <div className="studio-price__amount">
           <TextInput
             name="priceAmount:number"
-            label={mode === "fixed" ? "Price" : "Starting price"}
+            label={mode === "fixed" ? "價格" : "起價"}
             type="number"
             inputMode="numeric"
             min={1}
             step={1}
             defaultValue={defaultAmount ?? ""}
-            hint="Whole currency units, as confirmed by you."
+            hint="以整數貨幣單位填寫，須由你確認。"
             required
             error={errors.priceAmount}
           />
           <Select
             name="currency"
-            label="Currency"
-            placeholder="Choose…"
+            label="幣別"
+            placeholder="選擇…"
             defaultValue={defaultCurrency ?? ""}
             options={CURRENCY_OPTIONS}
             required

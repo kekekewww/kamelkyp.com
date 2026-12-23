@@ -37,20 +37,20 @@ async function openEditor(group: Locator) {
 
 async function deleteGroup(page: Page, group: Locator) {
   await openEditor(group);
-  await group.getByRole("button", { name: /^Delete…/ }).click();
+  await group.getByRole("button", { name: /^刪除…/ }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Delete permanently" })
+    .getByRole("button", { name: "永久刪除" })
     .click();
-  await expect(toasts(page)).toContainText("Deleted “");
+  await expect(toasts(page)).toContainText("已刪除「");
 }
 
 async function addGroup(page: Page, zh: string, en: string) {
-  const form = page.locator('form[aria-label="New footer group"]');
+  const form = page.locator('form[aria-label="新的頁尾群組"]');
   await form.locator('input[name="label.zh"]').fill(zh);
   await form.locator('input[name="label.en"]').fill(en);
-  await form.getByRole("button", { name: "Add group" }).click();
-  await expect(toasts(page)).toContainText(`Added “${en}”`);
+  await form.getByRole("button", { name: "新增群組" }).click();
+  await expect(toasts(page)).toContainText(`已新增「${en}」`);
   await expect(row(page, en)).toHaveCount(1);
 }
 
@@ -107,7 +107,7 @@ test.describe("footer settings", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openStudio(page, FOOTER);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Footer" }),
+      page.getByRole("heading", { level: 1, name: "頁尾" }),
     ).toBeVisible();
 
     // 1. Built-in groups in footer order; Legal cannot be hidden.
@@ -117,7 +117,7 @@ test.describe("footer settings", () => {
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     const legal = row(page, "Legal");
-    await expect(legal).toContainText("Always shown");
+    await expect(legal).toContainText("一律顯示");
     await expect(legal.getByRole("switch")).toHaveCount(0);
     await expect(
       row(page, "Find Me").locator('a[href="/studio/social"]'),
@@ -138,78 +138,87 @@ test.describe("footer settings", () => {
     // 4. A link with a bare host is stored as an https:// address.
     const group = row(page, NAME);
     await openEditor(group);
-    await group.getByRole("button", { name: "Add link" }).click();
-    await group.getByLabel("Link 1 label ZH", { exact: true }).fill("測試連結");
+    await group.getByRole("button", { name: "新增連結" }).click();
     await group
-      .getByLabel("Link 1 label EN", { exact: true })
+      .getByLabel("第 1 個連結的中文連結文字", { exact: true })
+      .fill("測試連結");
+    await group
+      .getByLabel("第 1 個連結的英文連結文字", { exact: true })
       .fill("Test link");
     await group
-      .getByLabel("Link 1 address", { exact: true })
+      .getByLabel("第 1 個連結的網址", { exact: true })
       .fill(`example.com/wp3-${token}`);
     const state = group.locator(".studio-footer__state");
-    await expect(state).toHaveText("Unsaved changes");
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(toasts(page)).toContainText(`Saved “${NAME}”`);
+    await expect(state).toHaveText("尚未儲存的變更");
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(toasts(page)).toContainText(`已儲存「${NAME}」`);
     await expect(
-      group.getByLabel("Link 1 address", { exact: true }),
+      group.getByLabel("第 1 個連結的網址", { exact: true }),
     ).toHaveValue(ADDRESS);
-    await expect(state).toHaveText("Saved");
+    await expect(state).toHaveText("已儲存");
 
     // 4b. A save that normalizes to the stored values is still a clean save:
     // the field shows the stored address and nothing is left unsaved.
     await group
-      .getByLabel("Link 1 address", { exact: true })
+      .getByLabel("第 1 個連結的網址", { exact: true })
       .fill(`example.com/wp3-${token}`);
-    await expect(state).toHaveText("Unsaved changes");
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(state).toHaveText("Saved");
+    await expect(state).toHaveText("尚未儲存的變更");
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(state).toHaveText("已儲存");
     await expect(
-      group.getByLabel("Link 1 address", { exact: true }),
+      group.getByLabel("第 1 個連結的網址", { exact: true }),
     ).toHaveValue(ADDRESS);
 
     // 5. Validation: a missing EN label, then a price figure, then a fix.
-    const enLabel = group.getByLabel("Link 1 label EN", { exact: true });
+    const enLabel = group.getByLabel("第 1 個連結的英文連結文字", {
+      exact: true,
+    });
     await enLabel.fill("");
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(group).toContainText("Label is required in EN.");
-    await expect(state).toHaveText("Not saved");
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(group).toContainText("英文連結文字為必填。");
+    await expect(state).toHaveText("儲存失敗");
     await enLabel.fill("From NT$4,000");
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(group).toContainText(
-      "Footer links never show prices. Remove the amount.",
-    );
-    await expect(state).toHaveText("Not saved");
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(group).toContainText("頁尾連結不能顯示價格，請移除金額。");
+    await expect(state).toHaveText("儲存失敗");
     await enLabel.fill("Test link");
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(state).toHaveText("Saved");
-    await expect(group).not.toContainText("Footer links never show prices.");
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(state).toHaveText("已儲存");
+    await expect(group).not.toContainText("頁尾連結不能顯示價格");
 
     // 5b. A link error stays with its link when links move or go: a second
     // link with an address the footer refuses, then moved above the first.
-    await group.getByRole("button", { name: "Add link" }).click();
-    await group.getByLabel("Link 2 label ZH", { exact: true }).fill("第二連結");
+    await group.getByRole("button", { name: "新增連結" }).click();
     await group
-      .getByLabel("Link 2 label EN", { exact: true })
+      .getByLabel("第 2 個連結的中文連結文字", { exact: true })
+      .fill("第二連結");
+    await group
+      .getByLabel("第 2 個連結的英文連結文字", { exact: true })
       .fill("Second link");
     await group
-      .getByLabel("Link 2 address", { exact: true })
+      .getByLabel("第 2 個連結的網址", { exact: true })
       .fill("ftp://example.com/refused");
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(state).toHaveText("Not saved");
-    const firstAddress = group.getByLabel("Link 1 address", { exact: true });
-    const secondAddress = group.getByLabel("Link 2 address", { exact: true });
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(state).toHaveText("儲存失敗");
+    const firstAddress = group.getByLabel("第 1 個連結的網址", { exact: true });
+    const secondAddress = group.getByLabel("第 2 個連結的網址", {
+      exact: true,
+    });
     await expect(secondAddress).toHaveAttribute("aria-invalid", "true");
     await expect(firstAddress).not.toHaveAttribute("aria-invalid");
-    await group.getByRole("button", { name: "Move link 2 up" }).click();
+    await group.getByRole("button", { name: "將第 2 個連結上移" }).click();
     await expect(firstAddress).toHaveValue("ftp://example.com/refused");
     await expect(firstAddress).toHaveAttribute("aria-invalid", "true");
     await expect(secondAddress).toHaveValue(ADDRESS);
     await expect(secondAddress).not.toHaveAttribute("aria-invalid");
-    await group.getByRole("button", { name: "Remove link 1" }).click();
+    // One accessible name, no space between the CJK parts.
+    await group
+      .getByRole("button", { name: "移除第 1 個連結", exact: true })
+      .click();
     await expect(firstAddress).toHaveValue(ADDRESS);
     await expect(group.locator('[aria-invalid="true"]')).toHaveCount(0);
-    await group.getByRole("button", { name: "Save group" }).click();
-    await expect(state).toHaveText("Saved");
+    await group.getByRole("button", { name: "儲存群組" }).click();
+    await expect(state).toHaveText("已儲存");
 
     // 6. The public footer shows the group between Services and Legal.
     const site = await context.newPage();
@@ -231,7 +240,7 @@ test.describe("footer settings", () => {
     await group.getByRole("switch").click();
     const hidden = toasts(page)
       .locator(".studio-toast")
-      .filter({ hasText: `“${NAME}” is hidden` });
+      .filter({ hasText: `「${NAME}」已隱藏` });
     await expect(hidden).toBeVisible();
     await hidden.hover(); // keeps the toast (and its Undo) open
     await expect(group.getByRole("switch")).toHaveAttribute(
@@ -239,23 +248,21 @@ test.describe("footer settings", () => {
       "false",
     );
     expect(await publicFooterHtml(page)).not.toContain(NAME);
-    await hidden.getByRole("button", { name: "Undo" }).click();
-    await expect(toasts(page)).toContainText(
-      `“${NAME}” is shown in the footer`,
-    );
+    await hidden.getByRole("button", { name: "復原" }).click();
+    await expect(toasts(page)).toContainText(`「${NAME}」已顯示在頁尾`);
     await expect(group.getByRole("switch")).toHaveAttribute(
       "aria-checked",
       "true",
     );
     expect(await publicFooterHtml(page)).toContain(NAME);
 
-    // 8. Keyboard move up: one request, "Order saved", kept after a reload.
+    // 8. Keyboard move up: one request, "已儲存順序", kept after a reload.
     const before = (await names(page).allTextContents()).indexOf(NAME);
     await group
-      .getByRole("button", { name: new RegExp(`^Reorder: ${NAME}`) })
+      .getByRole("button", { name: new RegExp(`^調整順序：${NAME}`) })
       .focus();
     await page.keyboard.press("Alt+ArrowUp");
-    await expect(toasts(page)).toContainText("Order saved");
+    await expect(toasts(page)).toContainText("已儲存順序");
     await expect
       .poll(async () => (await names(page).allTextContents()).indexOf(NAME))
       .toBe(before - 1);
@@ -288,7 +295,7 @@ test.describe("footer settings", () => {
     const draft = `Legal draft ${token}`;
     await legalLabel.fill(draft);
     const legalState = legal.locator(".studio-footer__state");
-    await expect(legalState).toHaveText("Unsaved changes");
+    await expect(legalState).toHaveText("尚未儲存的變更");
 
     // Another tab adds a group, so this tab's list is stale.
     const other = await context.newPage();
@@ -299,11 +306,11 @@ test.describe("footer settings", () => {
 
     // Moving a group here sends the old list: 409, error toast, order restored.
     await row(page, recorded[0] ?? "Navigate")
-      .getByRole("button", { name: "Move down" })
+      .getByRole("button", { name: "下移" })
       .click();
     await expect(
       toasts(page).locator(".studio-toast--error").filter({
-        hasText: "The footer changed elsewhere. Reload and try again.",
+        hasText: "頁尾已在其他地方被修改。請重新載入後再試一次。",
       }),
     ).toBeVisible();
     await expect
@@ -317,9 +324,9 @@ test.describe("footer settings", () => {
       legal.locator("details.studio-footer__details"),
     ).toHaveAttribute("open", "");
     await expect(legalLabel).toHaveValue(draft);
-    await expect(legalState).toHaveText("Unsaved changes");
+    await expect(legalState).toHaveText("尚未儲存的變更");
     await legalLabel.fill(storedLabel);
-    await expect(legalState).toHaveText("Saved");
+    await expect(legalState).toHaveText("已儲存");
 
     // Clean up through the UI.
     await openStudio(page, FOOTER);
@@ -337,7 +344,7 @@ test.describe("footer settings", () => {
 
     // Fill the footer up to 20 custom groups with the screen's own intent.
     const custom = page.locator(".studio-footer__row").filter({
-      has: page.locator(".studio-footer__kind", { hasText: /^Custom links/ }),
+      has: page.locator(".studio-footer__kind", { hasText: /^自訂連結/ }),
     });
     const missing = 20 - (await custom.count());
     expect(missing).toBeGreaterThan(0);
@@ -350,26 +357,24 @@ test.describe("footer settings", () => {
     }
     await openStudio(page, FOOTER);
     const add = page.locator("section.studio-footer__add");
-    await expect(add).toContainText(
-      "The footer holds at most 20 custom groups.",
-    );
+    await expect(add).toContainText("頁尾最多只能有 20 個自訂群組。");
     await expect(add.locator("form")).toHaveCount(0);
 
     // Deleting one brings the form back. Typing and clearing it again
     // leaves nothing unsaved, so leaving the screen asks nothing.
     await deleteGroup(page, row(page, `${CAP} 0`));
-    const form = page.locator('form[aria-label="New footer group"]');
+    const form = page.locator('form[aria-label="新的頁尾群組"]');
     await expect(form).toBeVisible();
     const zh = form.locator('input[name="label.zh"]');
     await zh.fill("暫時");
     await zh.fill("");
     await page
-      .locator('nav[aria-label="Studio sections"]')
-      .getByRole("link", { name: "Social links" })
+      .locator('nav[aria-label="Studio 導覽"]')
+      .getByRole("link", { name: "社群連結" })
       .click();
     await expect(page).toHaveURL(/\/studio\/social$/);
     await expect(
-      page.getByRole("dialog", { name: "Leave without saving?" }),
+      page.getByRole("dialog", { name: "不儲存就離開嗎？" }),
     ).toHaveCount(0);
 
     // Clean up: delete the rest with the screen's own intent.

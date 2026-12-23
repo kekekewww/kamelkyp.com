@@ -7,7 +7,7 @@ import { useToast } from "../ui/toast";
 
 export function CopyUrlButton({
   url,
-  label = "Copy URL",
+  label = "複製 URL",
   compact = true,
 }: {
   url: string;
@@ -23,11 +23,11 @@ export function CopyUrlButton({
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(url);
-          toast.show({ message: "URL copied" });
+          toast.show({ message: "已複製 URL" });
         } catch {
           toast.show({
             tone: "error",
-            message: "Copying is blocked here. Select the address and copy it.",
+            message: "這裡無法複製。請選取網址後自行複製。",
           });
         }
       }}

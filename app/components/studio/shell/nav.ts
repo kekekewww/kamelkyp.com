@@ -25,7 +25,7 @@ export const STUDIO_NAV: readonly StudioNavGroup[] = [
     label: "",
     items: [
       {
-        label: "Home",
+        label: "總覽",
         to: "/studio",
         shortcut: "h",
         end: true,
@@ -34,38 +34,38 @@ export const STUDIO_NAV: readonly StudioNavGroup[] = [
     ],
   },
   {
-    label: "Content",
+    label: "內容",
     items: [
-      { label: "Projects", to: "/studio/projects", shortcut: "p" },
-      { label: "Music", to: "/studio/music", shortcut: "m" },
-      { label: "Recognition", to: "/studio/recognition", shortcut: "r" },
-      { label: "Writing", to: "/studio/writing", shortcut: "w" },
-      { label: "Services", to: "/studio/services", shortcut: "s" },
+      { label: "作品", to: "/studio/projects", shortcut: "p" },
+      { label: "音樂", to: "/studio/music", shortcut: "m" },
+      { label: "獲獎與肯定", to: "/studio/recognition", shortcut: "r" },
+      { label: "文章", to: "/studio/writing", shortcut: "w" },
+      { label: "服務", to: "/studio/services", shortcut: "s" },
     ],
   },
   {
-    label: "Site",
+    label: "網站",
     items: [
-      { label: "Homepage", to: "/studio/homepage", shortcut: "o" },
-      { label: "Social links", to: "/studio/social", shortcut: "l" },
-      { label: "Media", to: "/studio/media", shortcut: "d" },
+      { label: "主頁", to: "/studio/homepage", shortcut: "o" },
+      { label: "社群連結", to: "/studio/social", shortcut: "l" },
+      { label: "媒體庫", to: "/studio/media", shortcut: "d" },
     ],
   },
   {
-    label: "Settings",
+    label: "設定",
     items: [
-      { label: "Brand", to: "/studio/settings/brand", shortcut: "," },
-      { label: "Site", to: "/studio/settings/site" },
-      { label: "Taxonomies", to: "/studio/settings/taxonomies" },
-      { label: "Footer", to: "/studio/settings/footer" },
+      { label: "品牌", to: "/studio/settings/brand", shortcut: "," },
+      { label: "網站設定", to: "/studio/settings/site" },
+      { label: "分類與標籤", to: "/studio/settings/taxonomies" },
+      { label: "頁尾", to: "/studio/settings/footer" },
     ],
   },
   {
-    label: "Operations",
+    label: "營運",
     items: [
-      { label: "Commissions", to: "/studio/commissions", count: "commissions" },
-      { label: "Pricing", to: "/studio/services/pricing" },
-      { label: "Terms", to: "/studio/services/terms" },
+      { label: "委託", to: "/studio/commissions", count: "commissions" },
+      { label: "價格", to: "/studio/services/pricing" },
+      { label: "條款", to: "/studio/services/terms" },
     ],
   },
 ];
