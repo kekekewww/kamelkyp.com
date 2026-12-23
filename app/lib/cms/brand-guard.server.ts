@@ -9,7 +9,7 @@ import type { BrandHit } from "./validation";
 type Term = { label: string; pattern: RegExp };
 
 /** Ordered longest-first so one string reports its most specific hit. */
-const DENY_LIST: readonly Term[] = [
+export const DENY_LIST: readonly Term[] = [
   { label: "楊子賢", pattern: /楊子賢/ },
   { label: "子賢", pattern: /子賢/ },
   { label: "kevinyaungputra", pattern: /kevinyaungputra/i },

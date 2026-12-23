@@ -3,6 +3,7 @@
 // @ts-expect-error Node types are not installed; Vitest runs these tests in Node.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DENY_LIST } from "../../app/lib/cms/brand-guard.server";
 
 /**
  * Brand audit (content-architecture §6.5): the only public identity is
@@ -12,15 +13,63 @@ import { describe, expect, it } from "vitest";
  */
 const EXEMPT = new Set(["app/lib/cms/brand-guard.server.ts"]);
 
-const DENY: ReadonlyArray<{ label: string; pattern: RegExp }> = [
-  { label: "楊子賢", pattern: /楊子賢/ },
-  { label: "子賢", pattern: /子賢/ },
-  { label: "kevinyaungputra", pattern: /kevinyaungputra/i },
-  { label: "Kevin Yang", pattern: /\bkevin\s+yang\b/i },
-  { label: "Yaung", pattern: /yaung/i },
-  { label: "Kevin", pattern: /\bkevin\b/i },
-  { label: "Yang", pattern: /\byang\b/i },
+type Term = { label: string; pattern: RegExp };
+
+/** Invisible format characters that can hide inside a name. */
+const INVISIBLE = /[\u{200B}-\u{200F}\u{2060}-\u{2064}\u{FEFF}]/gu;
+/** Separators that can split or join a name. */
+const SEPARATORS = /[\s_\-.]/g;
+
+// Every name comes from the brand guard, so this file spells none of them.
+const LABELS = DENY_LIST.map((term) => term.label);
+const FULL = LABELS.find((label) => label.includes(" ")) as string;
+const [GIVEN, FAMILY] = FULL.split(" ") as [string, string];
+const CJK = LABELS.find((label) => /\p{Script=Han}/u.test(label)) as string;
+const given = GIVEN.toLowerCase();
+const family = FAMILY.toLowerCase();
+
+/**
+ * Matched against the folded line with every separator removed, so spacing,
+ * `_`, `-` or `.` cannot split these.
+ */
+const JOINED: ReadonlyArray<Term> = LABELS.filter(
+  (label) => label !== GIVEN && label !== FAMILY,
+).map((label) => ({
+  label,
+  pattern: new RegExp(
+    label === FULL
+      ? `${given}${family}|${family}${given}`
+      : label.toLowerCase(),
+  ),
+}));
+/**
+ * Matched as a whole word, separators read as spaces, so a longer word that
+ * starts with the given name passes. The family name alone is common:
+ * collaborator credits are shown as written, so it is denied only next to the
+ * given name (above).
+ */
+const WORDS: ReadonlyArray<Term> = [
+  { label: GIVEN, pattern: new RegExp(`\\b${given}\\b`) },
 ];
+
+/**
+ * NFKC folds fullwidth and other compatibility forms, invisible characters
+ * are dropped, and case is folded before any term is compared.
+ */
+function fold(text: string): string {
+  return text.normalize("NFKC").replace(INVISIBLE, "").toLowerCase();
+}
+
+function matchTerm(line: string): string | null {
+  const folded = fold(line);
+  const joined = folded.replace(SEPARATORS, "");
+  const spaced = folded.replace(SEPARATORS, " ");
+  return (
+    JOINED.find((term) => term.pattern.test(joined))?.label ??
+    WORDS.find((term) => term.pattern.test(spaced))?.label ??
+    null
+  );
+}
 
 const repoPath = (path: string) => path.replace(/^(\.\.\/)+/, "");
 
@@ -52,39 +101,37 @@ const sources: Record<string, string> = {
   ),
 };
 
-// Static public files and repository scripts (WP4), kept in their own map:
-// Vite cannot `?raw`-import the publicDir, so they are read from disk.
+// Static public files and repository scripts (WP4), Markdown beside the code,
+// the root README and the Apps Script relay (all in the content-architecture
+// §6 grep scope), kept in their own map: Vite cannot `?raw`-import the
+// publicDir, so they are read from disk. `docs/` stays out (§6.2: historical
+// specs and plans are kept as records).
 const STATIC_FILES: ReadonlyArray<{ dir: string; pattern: RegExp }> = [
   { dir: "public", pattern: /\.(webmanifest|json|svg|txt|xml)$/ },
-  { dir: "scripts", pattern: /\.mjs$/ },
+  { dir: "scripts", pattern: /\.(mjs|md)$/ },
+  { dir: "app", pattern: /\.md$/ },
+  { dir: "workers", pattern: /\.md$/ },
+  { dir: "integrations", pattern: /\.(gs|js|ts|json|html|md)$/ },
 ];
+const ROOT_FILES = ["README.md"];
 const staticSources: Record<string, string> = Object.fromEntries(
-  STATIC_FILES.flatMap(({ dir, pattern }) =>
-    (readdirSync(dir, { recursive: true }) as string[])
-      .map((name) => `${dir}/${name.replaceAll("\\", "/")}`)
-      .filter((file) => pattern.test(file))
-      .map((file) => [file, readFileSync(file, "utf8") as string]),
-  ),
+  [
+    ...STATIC_FILES.flatMap(({ dir, pattern }) =>
+      (readdirSync(dir, { recursive: true }) as string[])
+        .map((name) => `${dir}/${name.replaceAll("\\", "/")}`)
+        .filter((file) => pattern.test(file)),
+    ),
+    ...ROOT_FILES,
+  ].map((file) => [file, readFileSync(file, "utf8") as string]),
 );
 
-function scanStatic(): string[] {
+function scan(files: Record<string, string>): string[] {
   const hits: string[] = [];
-  for (const [path, source] of Object.entries(staticSources)) {
-    source.split("\n").forEach((line, index) => {
-      const term = DENY.find((entry) => entry.pattern.test(line));
-      if (term) hits.push(`${path}:${index + 1} ${term.label}`);
-    });
-  }
-  return hits.sort();
-}
-
-function scan(): string[] {
-  const hits: string[] = [];
-  for (const [path, source] of Object.entries(sources)) {
+  for (const [path, source] of Object.entries(files)) {
     if (EXEMPT.has(path)) continue;
     source.split("\n").forEach((line, index) => {
-      const term = DENY.find((entry) => entry.pattern.test(line));
-      if (term) hits.push(`${path}:${index + 1} ${term.label}`);
+      const term = matchTerm(line);
+      if (term) hits.push(`${path}:${index + 1} ${term}`);
     });
   }
   return hits.sort();
@@ -100,7 +147,7 @@ describe("brand audit", () => {
   });
 
   it("finds no personal-name variant in app or Worker sources", () => {
-    expect(scan()).toEqual([]);
+    expect(scan(sources)).toEqual([]);
   });
 
   it("no stylesheet keeps a real-name hook", () => {
@@ -116,22 +163,83 @@ describe("brand audit", () => {
     expect(hooks).toEqual([]);
   });
 
-  it("reads the static public files and the scripts", () => {
-    expect(Object.keys(staticSources)).toContain("public/manifest.webmanifest");
-    expect(Object.keys(staticSources)).toContain(
-      "scripts/generate-brand-assets.mjs",
+  it("reads the static public files, scripts, READMEs and the Apps Script relay", () => {
+    expect(Object.keys(staticSources)).toEqual(
+      expect.arrayContaining([
+        "public/manifest.webmanifest",
+        "scripts/generate-brand-assets.mjs",
+        "README.md",
+        "integrations/apps-script/Code.gs",
+        "integrations/apps-script/README.md",
+        "integrations/apps-script/appsscript.json",
+      ]),
     );
   });
 
-  it("finds no personal-name variant in public files or scripts", () => {
-    expect(scanStatic()).toEqual([]);
+  it("finds no personal-name variant in public files, scripts, READMEs or integrations", () => {
+    expect(scan(staticSources)).toEqual([]);
   });
 
-  it("detects a planted variant (the scanner is live)", () => {
-    const planted = ["Kevin Yang", "楊子賢", "kevinyaungputra@example.com"];
-    for (const value of planted) {
-      expect(DENY.some((term) => term.pattern.test(value))).toBe(true);
-    }
-    expect(DENY.some((term) => term.pattern.test("Kamel"))).toBe(false);
+  const fullwidth = (text: string) =>
+    text.replace(/[!-~]/g, (char) =>
+      String.fromCodePoint(char.charCodeAt(0) + 0xfee0),
+    );
+  const split = (text: string, mark: string) =>
+    `${text.slice(0, 2)}${mark}${text.slice(2)}`;
+  const emailLabel = LABELS[2] as string;
+  const lastLabel = LABELS[4] as string;
+
+  it.each([
+    ["plain", FULL, FULL],
+    ["CJK", CJK, CJK],
+    ["email", `${emailLabel}@example.com`, emailLabel],
+    ["joined", `${GIVEN}${FAMILY}`, FULL],
+    ["snake case", `${given}_${family}`, FULL],
+    ["dotted", `${given}.${family}`, FULL],
+    ["kebab case", `${given}-${family}`, FULL],
+    ["surname first", `${FAMILY} ${GIVEN}`, FULL],
+    ["spaced CJK", [...CJK].join(" "), CJK],
+    ["fullwidth", fullwidth(FULL), FULL],
+    ["fullwidth alone", fullwidth(given), GIVEN],
+    ["ideographic space", `${GIVEN}\u{3000}${FAMILY}`, FULL],
+    ["zero-width space", split(GIVEN, "\u{200B}"), GIVEN],
+    ["zero-width joiner", `${GIVEN}\u{200D}${FAMILY}`, FULL],
+    ["word joiner", split(FULL, "\u{2060}"), FULL],
+    ["invisible separator", `${GIVEN}\u{2063}${FAMILY}`, FULL],
+    ["byte-order mark", `\u{FEFF}${given}`, GIVEN],
+    ["right-to-left mark", `${given}\u{200F}${lastLabel}`, lastLabel],
+    ["snake-case word", `by_${given}_`, GIVEN],
+  ])(
+    "detects a planted variant: %s (the scanner is live)",
+    (_, value, label) => {
+      expect(matchTerm(value)).toBe(label);
+    },
+  );
+
+  it.each([
+    "Kamel",
+    // Collaborator credits are shown as written; the family name alone passes.
+    `${FAMILY} Ming`,
+    `${family}_ming`,
+    `Ming ${FAMILY}`,
+    `${CJK.slice(0, 1)}明`,
+    `${GIVEN}son Synth`,
+  ])("allows %s", (value) => {
+    expect(matchTerm(value)).toBeNull();
+  });
+
+  it("flags a planted variant in Markdown or the Apps Script relay", () => {
+    expect(
+      scan({
+        "README.md": `Built by ${fullwidth(given)}`,
+        "integrations/apps-script/Code.gs": `// owner: ${given}_${family}`,
+        "app/notes.md": split(GIVEN, "\u{200B}"),
+        "integrations/apps-script/README.md": `Credits: ${FAMILY} Ming`,
+      }),
+    ).toEqual([
+      `README.md:1 ${GIVEN}`,
+      `app/notes.md:1 ${GIVEN}`,
+      `integrations/apps-script/Code.gs:1 ${FULL}`,
+    ]);
   });
 });
