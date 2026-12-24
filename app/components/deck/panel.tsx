@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { acceptAttribute } from "../../lib/cms/media/signatures";
 import { formatDuration } from "../../lib/cms/media/summary";
 import { roomFor } from "./level";
-import { ConvertError } from "./lossless";
+import { ConvertError, type Job } from "./lossless";
 import {
   DeckPlayer,
   type DeckTrack,
@@ -64,7 +64,20 @@ export function DeckPanel({
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState(idle);
   const [player] = useState(() => new DeckPlayer(setState));
-  const uploaded = useRef(new WeakMap<File, { id: string; lufs: number }>());
+  const uploaded = useRef(
+    new WeakMap<
+      File,
+      { id: string; lufs: number; held: boolean; pair: File[] }
+    >(),
+  );
+  /** Not one that was turned down for a version that is no longer with it. */
+  function usable(file: File, pair: File[]) {
+    const done = uploaded.current.get(file);
+    const same =
+      done?.pair.length === pair.length &&
+      pair.every((other) => done.pair.includes(other));
+    return done && (!done.held || same) ? done : undefined;
+  }
   const [converted, setConverted] = useState<number | null>(null);
   const stopping = useRef<AbortController | null>(null);
   const active = tracks.find((t) => t.id === state.id && t.playable);
@@ -74,8 +87,8 @@ export function DeckPanel({
   }, [state.id, active, player]);
 
   /** `pair` is every file of one song; they are kept equally loud. */
-  async function store(file: File, pair: File[], ceiling?: number) {
-    const existing = uploaded.current.get(file);
+  async function store(file: File, pair: File[], ceiling?: Job["ceiling"]) {
+    const existing = usable(file, pair);
     if (existing) return existing.id;
     const prepared = await prepareAudio(file, {
       signal: stopping.current?.signal,
@@ -83,14 +96,15 @@ export function DeckPanel({
       ceiling,
       partners: async () =>
         pair.flatMap((other) => {
-          const done = other !== file && uploaded.current.get(other);
+          const done = other !== file && usable(other, pair);
           return done
             ? [{ name: other === pair[0] ? "完成版" : "處理前", ...done }]
             : [];
         }),
     });
     const id = await upload(prepared.file, prepared.metadata);
-    uploaded.current.set(file, { id, lufs: prepared.lufs });
+    const { lufs, held } = prepared;
+    uploaded.current.set(file, { id, lufs, held, pair });
     return id;
   }
 
@@ -112,10 +126,14 @@ export function DeckPanel({
       for (const [index, item] of queue.entries()) {
         setNotice(`分析並上傳 ${index + 1} / ${queue.length}`);
         const pair = item.before ? [item.after, item.before] : [item.after];
-        const ceiling =
-          pair.length > 1 && !pair.every((f) => uploaded.current.has(f))
-            ? Math.min(...(await Promise.all(pair.map(roomFor))))
-            : undefined;
+        let ceiling: Job["ceiling"];
+        // One at a time, as each decodes a whole song into memory.
+        if (pair.length > 1 && !pair.every((file) => usable(file, pair)))
+          for (const [i, file] of pair.entries()) {
+            const lufs = await roomFor(file);
+            if (!ceiling || lufs < ceiling.lufs)
+              ceiling = { name: i ? "處理前" : "完成版", lufs };
+          }
         const afterId = await store(item.after, pair, ceiling);
         const beforeId = item.before
           ? await store(item.before, pair, ceiling)

@@ -1,7 +1,7 @@
 // Makes uploads equally loud (docs/deck-levels.md): -15 LUFS, true peak at most
 // -1 dBTP, one fixed gain for the whole song, no compressor or limiter.
 // MP3 and AAC are never re-encoded; they only get a warning.
-import { ConvertError, isLossless, type Job } from "./lossless";
+import { ConvertError, isLossless, type Job, type Partner } from "./lossless";
 
 export const TARGET = -15;
 export const PEAK = -1;
@@ -146,19 +146,34 @@ export const reachable = ({ lufs, peak }: Level) => lufs + (HEADROOM - peak);
 
 const db = (value: number) => value.toFixed(1);
 
-/** What to tell the owner before storing, or nothing. */
+/** Quieter than this, a converted song needs the owner's agreement. */
+const TOO_QUIET = TARGET - 1;
+
+/**
+ * What to tell the owner before storing, or nothing. `cause` says what held a
+ * converted file down.
+ */
 export function warning(
   own: number,
   adjustable: boolean,
-  others: NonNullable<Awaited<ReturnType<NonNullable<Job["partners"]>>>>,
+  others: Partner[],
+  cause = "",
 ) {
   const lines: string[] = [];
+  if (adjustable && own < TOO_QUIET)
+    lines.push(
+      `這個檔案放上去是 ${db(own)} LUFS，比其他歌（${TARGET}）小聲很多。原因：${cause}。做法：取消，把那個檔案的峰值壓低（例如用音訊軟體的限幅器）再傳；同一首的其他版本也要重傳。`,
+    );
   if (!adjustable && Math.abs(own - TARGET) > 1)
     lines.push(
       `這首會偏${own > TARGET ? "大" : "小"}聲（${db(own)} LUFS，其他歌是 ${TARGET}）。MP3、AAC、M4A 不會自動調整音量；建議取消，改傳 WAV。`,
     );
   for (const other of others) {
-    if (other.lufs === null)
+    if (other.lufs === null && other.off)
+      lines.push(
+        `量不到「${other.name}」的音量，因為這首歌的「可以播放」關著。做法：取消，先打開「可以播放」，再傳一次。`,
+      );
+    else if (other.lufs === null)
       lines.push(
         `量不到「${other.name}」的音量，無法確認兩版一樣大聲。建議取消，重新整理後再傳一次。`,
       );
@@ -217,13 +232,26 @@ export async function balance(file: File, job: Job = {}) {
     stop(job);
     const others = (await job.partners?.()) ?? [];
     let out: Blob = file;
+    // Held down for the sake of another version, not by its own peaks.
+    let held = false;
+    let cause = "";
     if (lossless) {
-      const target = Math.min(
-        TARGET,
-        reachable(level),
-        job.ceiling ?? TARGET,
-        ...others.flatMap((other) => (other.lufs === null ? [] : [other.lufs])),
-      );
+      const own = Math.min(TARGET, reachable(level));
+      let target = own;
+      cause = `這個檔案（${file.name}）的峰值太高`;
+      const limits = [
+        ...(job.ceiling ? [job.ceiling] : []),
+        ...others.flatMap(({ name, lufs }) =>
+          lufs === null ? [] : [{ name, lufs }],
+        ),
+      ];
+      for (const limit of limits) {
+        // Rounding apart, the two are the same level.
+        if (limit.lufs >= target - 0.05) continue;
+        target = limit.lufs;
+        held = true;
+        cause = `要和「${limit.name}」一樣大聲，而「${limit.name}」最大只能到 ${db(limit.lufs)} LUFS（它的峰值太高，或本身就小聲）`;
+      }
       const { encodeLevelled } = await converter();
       ({ m4a: out, level } = await encodeLevelled(
         pcm,
@@ -232,11 +260,11 @@ export async function balance(file: File, job: Job = {}) {
       ));
     }
     stop(job);
-    const note = warning(level.lufs, lossless, others);
+    const note = warning(level.lufs, lossless, others, cause);
     // Nothing is stored unless the owner has seen the warning and agreed.
     if (note && !(job.confirm ?? globalThis.confirm)?.(note))
       throw new ConvertError("已取消，沒有上傳。");
-    return { file: out, lossless, pcm, lufs: level.lufs };
+    return { file: out, lossless, pcm, lufs: level.lufs, held };
   } finally {
     if (lossless) job.progress?.(null);
   }

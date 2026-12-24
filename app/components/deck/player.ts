@@ -72,13 +72,14 @@ export async function prepareAudio(file: File, job: Job = {}) {
   }
   // A lossless file is many times larger to fetch, so it is sent as AAC at the
   // common level, and never as it is when that cannot be done.
-  const { file: ready, lossless, pcm, lufs } = await balance(file, job);
+  const { file: ready, lossless, pcm, lufs, held } = await balance(file, job);
   return {
     file: new File([ready], crypto.randomUUID(), {
       type: lossless ? ready.type : mimeType,
     }),
     metadata: analyse(pcm),
     lufs,
+    held,
   };
 }
 

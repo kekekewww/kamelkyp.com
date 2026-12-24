@@ -460,25 +460,32 @@ function Song({ id }: { id: string }) {
   /** Uploads one version at the level of the others this song already has. */
   const version =
     (side: "after" | "before" | "vocal") => (file: File, job: Job) =>
-      files.audio(file, {
-        ...job,
-        partners: async () => {
-          const others = [
-            ["after", "完成版", item.afterId],
-            ["before", "處理前", item.beforeId],
-            ["vocal", "處理後人聲", item.vocalId],
-          ] as const;
-          await store.flush();
-          return Promise.all(
-            others
-              .filter(([other, , asset]) => other !== side && asset)
-              .map(async ([other, name, asset]) => ({
-                name,
-                lufs: await files.loudness(id, other, asset as string),
-              })),
-          );
-        },
-      });
+      inTurn(id, () =>
+        files.audio(file, {
+          ...job,
+          partners: async () => {
+            await store.flush();
+            // The song as it is now, not as it was when the file was picked.
+            const now = store
+              .getState()
+              .site.home.tracks.find((track) => track.id === id);
+            if (!now) return [];
+            const others = [
+              ["after", "完成版", now.afterId],
+              ["before", "處理前", now.beforeId],
+              ["vocal", "處理後人聲", now.vocalId],
+            ] as const;
+            return Promise.all(
+              others
+                .filter(([other, , asset]) => other !== side && asset)
+                .map(async ([other, name, asset]) => {
+                  const lufs = await files.loudness(id, other, asset as string);
+                  return { name, lufs, off: lufs === null && !now.playable };
+                }),
+            );
+          },
+        }),
+      );
   const [after, before] = [seconds(item.afterId), seconds(item.beforeId)];
   const gap =
     after && before ? Math.round(Math.abs(after - before)) : undefined;
@@ -771,6 +778,18 @@ const SIDES = [
   ["after", "完成版"],
   ["vocal", "處理後人聲"],
 ] as const satisfies [Side, string][];
+
+/** One upload at a time per song, so each version can match the ones before. */
+const turns = new Map<string, Promise<unknown>>();
+function inTurn<T>(song: string, run: () => Promise<T>): Promise<T> {
+  const result = (turns.get(song) ?? Promise.resolve()).then(run);
+  // The next one starts only after the caller has put this one in the draft.
+  turns.set(
+    song,
+    result.catch(() => {}).then(() => new Promise((next) => setTimeout(next))),
+  );
+  return result;
+}
 
 /** Plays the saved draft. Remount it when a file changes. */
 function Tester({ track }: { track: Track }) {
