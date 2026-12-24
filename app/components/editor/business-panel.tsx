@@ -20,7 +20,6 @@ import {
   type Section,
   setEdits,
   shownProcess,
-  startingPrice,
   twd,
 } from "./business-edits";
 import { discard, load, useBusiness } from "./business-session";
@@ -220,18 +219,18 @@ function Services({ prices, days }: { prices: Fields; days: Fields }) {
     <>
       <Area section="prices" title="價格" fields={prices}>
         {BUSINESS_SERVICES.map((group) => {
-          const start = startingPrice(state, group.services, prices.edits);
+          const shown = group.services.some(([id]) =>
+            state.prices.some((row) => row.serviceId === id && row.visible),
+          );
           return (
             <div key={group.title}>
               <h4>{group.title}</h4>
               {group.services.map((service) => (
                 <Price key={service[0]} service={service} {...prices} />
               ))}
-              <p className="k-hint">
-                {start === null
-                  ? "這一組都沒上架，首頁不會顯示。"
-                  : `首頁的「${group.title}」取這組最低的，會寫 ${twd(start)} 起。`}
-              </p>
+              {!shown && (
+                <p className="k-hint">這一組都沒上架，首頁不會顯示。</p>
+              )}
             </div>
           );
         })}

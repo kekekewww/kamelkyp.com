@@ -27,15 +27,11 @@
 .xbank.count3 {
   --n: 3;
 }
-.kinds li a {
-  flex-wrap: wrap;
-}
-.xsvc .xcost,
-.srow .price {
+.xsvc .xcost {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.srow .price .usd,
+.kinds .price .usd,
 .xsvc .xcost .usd {
   display: block;
   margin: 4px 0;

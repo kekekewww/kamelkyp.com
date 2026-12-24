@@ -1167,10 +1167,6 @@ button.spot:active .tape {
   font-size: 29px;
   line-height: 1.3;
 }
-.srow .price {
-  font: 600 43px / 1.1 var(--latin);
-  white-space: nowrap;
-}
 .srow .acts {
   display: flex;
   flex-direction: column;
@@ -1891,7 +1887,6 @@ footer {
     bottom: 11px;
   }
   .srow {
-    grid-template-columns: 1fr;
     gap: 6px;
     padding: 20px 0 26px;
   }
@@ -1902,9 +1897,6 @@ footer {
   }
   .srow h3 {
     font-size: 22px;
-  }
-  .srow .price {
-    font-size: 38px;
   }
   .srow .acts {
     flex-direction: row;
@@ -4108,9 +4100,6 @@ main > section.video {
   .srow {
     padding: 14px 0 20px;
   }
-  .srow .price {
-    font-size: 34px;
-  }
   .srow .acts {
     gap: 12px;
     margin-top: 8px;
@@ -5723,10 +5712,6 @@ nav a.quiet {
 }
 .srow h3 {
   font-size: 24px;
-  grid-column: 1 / -1;
-}
-.srow .price {
-  font-size: clamp(44px, 4.4vw, 62px);
 }
 
 .rack {
@@ -5899,11 +5884,7 @@ footer {
   .contact {
     grid-template-columns: 1fr;
   }
-  .srow .price {
-    font-size: 44px;
-  }
   .srow h3,
-  .srow .price,
   .srow .cap {
     grid-row: auto;
   }
@@ -6165,9 +6146,6 @@ footer {
     gap: 34px;
     margin-top: 18px;
   }
-  .srow .price {
-    font-size: 42px;
-  }
   .srow h3 {
     font-size: 21px;
   }
@@ -6265,17 +6243,6 @@ footer {
   }
   #spec {
     grid-template-columns: 1fr 1fr;
-  }
-  .srow {
-    grid-template-columns: 1fr;
-  }
-  .srow .cap {
-    justify-self: start;
-  }
-}
-@media (max-width: 899px) {
-  html[lang="en"] .price {
-    font-size: clamp(26px, 7.6vw, 34px);
   }
 }
 @media (max-width: 380px) {
@@ -7643,14 +7610,25 @@ html[lang="en"] .xsvc .xcost {
 }
 
 .kinds a {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 18px;
   width: 100%;
   min-height: 44px;
   text-decoration: none;
+}
+.kinds .price {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  text-align: right;
+  font: 600 32px / 1.15 var(--latin);
+}
+@media (max-width: 1260px) {
+  .kinds .price {
+    font-size: 26px;
+  }
 }
 .kinds a b {
   text-decoration: underline;

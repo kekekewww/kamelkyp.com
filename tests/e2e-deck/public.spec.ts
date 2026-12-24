@@ -35,10 +35,7 @@ for (const lang of ["zh", "en"] as const) {
       "href",
       page.url(),
     );
-    await expect(page.locator("#services .srow .price")).toHaveCount(2);
-    await expect(
-      page.locator("#services .kinds").filter({ hasText: "NT$" }),
-    ).toHaveCount(0);
+    await expect(page.locator("#services .kinds a .price")).toHaveCount(4);
     await expect(page.locator("#contact #form .svcs")).toBeVisible();
     await expect(page.locator("iframe, video[src], audio[src]")).toHaveCount(0);
     if (emptySnapshot) {
@@ -67,10 +64,7 @@ for (const lang of ["zh", "en"] as const) {
     }) => {
       await visit(page, home);
       const link = page.locator(`#services a[href="${path}"]`);
-      const group = page
-        .locator("#services .srow")
-        .filter({ has: page.locator(`a[href="${path}"]`) });
-      const starting = await group.locator(".price").innerText();
+      const listed = await link.locator(".price").innerText();
       await link.click();
       await expect(page).toHaveURL(path);
       const cost = page.locator(".xsvc .xcost");
@@ -82,13 +76,7 @@ for (const lang of ["zh", "en"] as const) {
       );
       const amount = (text: string) =>
         Number(text.match(/NT\$([\d,]+)/)?.[1]?.replaceAll(",", ""));
-      const other = services.find(([c, k]) => c === category && k !== kind);
-      if (!other) throw new Error("Missing paired service");
-      const own = amount(await cost.innerText());
-      await visit(page, `${home}/${category}/${other[1]}`);
-      const paired = amount(await cost.innerText());
-      expect(amount(starting)).toBe(Math.min(own, paired));
-      await visit(page, path);
+      expect(amount(listed)).toBe(amount(await cost.innerText()));
       const book = page.locator(".xsvc a.xbook");
       const target = `${home}?service=${id}#contact`;
       await expect(book).toHaveAttribute("href", target);

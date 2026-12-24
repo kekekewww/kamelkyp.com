@@ -176,20 +176,6 @@ export function webAddress(raw: string): string | null {
   }
 }
 
-/** The lowest price of the group's published services, as the home page shows. */
-export function startingPrice(
-  state: BusinessState,
-  services: (typeof BUSINESS_SERVICES)[number]["services"],
-  edits: Record<string, string> = {},
-): number | null {
-  const amounts = services.flatMap(([id]) => {
-    const price = state.prices.find((item) => item.serviceId === id);
-    if (!price?.visible || !price.active) return [];
-    return [parseAmount(edits[id] ?? "") ?? price.active.values.baseTwd];
-  });
-  return amounts.length ? Math.min(...amounts) : null;
-}
-
 export const dayFields = (id: ServiceId) => [`${id}:from`, `${id}:to`] as const;
 /** The two boxes of a service: typed, else what visitors see. */
 export function dayValues(
@@ -273,12 +259,6 @@ export function review(
         );
       if (price.termAmounts.includes(now))
         notes.push(`服務條款裡也寫著 ${twd(now)}，記得一起看「${name}」。`);
-    }
-    for (const { title, services } of BUSINESS_SERVICES) {
-      const from = startingPrice(state, services);
-      const to = startingPrice(state, services, edits);
-      if (from !== null && to !== null && from !== to && items.length)
-        lines.push([`首頁的「${title}」`, `${twd(from)} 起`, `${twd(to)} 起`]);
     }
     return finish({ section, items });
   }

@@ -80,17 +80,9 @@ export function Prices({ data }: { data: DeckData }) {
               : en
                 ? "Song transitions"
                 : "歌曲銜接";
-          const min = rows.reduce((a, b) =>
-            (a.price?.amount ?? Infinity) <= (b.price?.amount ?? Infinity)
-              ? a
-              : b,
-          );
           return (
             <div className="srow" key={group} {...mark("link:prices")}>
               <h3>{label}</h3>
-              <p className="price">
-                <Cost cost={min.cost} />
-              </p>
               {site.home.sections.contact !== false && (
                 <a
                   className="cap"
@@ -106,6 +98,9 @@ export function Prices({ data }: { data: DeckData }) {
                   <li key={s.id}>
                     <a href={"/" + lang + s.path}>
                       <b>{s.label}</b>
+                      <span className="price">
+                        <Cost cost={s.cost} />
+                      </span>
                       <span {...mark("link:days")}>{s.turnaround}</span>
                     </a>
                   </li>
