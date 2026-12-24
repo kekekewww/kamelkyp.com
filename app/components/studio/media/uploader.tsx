@@ -30,6 +30,8 @@ import {
 } from "../../../lib/cms/media/summary";
 import type { MediaKind } from "../../../lib/cms/schemas/media-asset";
 import type { LocalizedText } from "../../../lib/cms/types";
+import { balance } from "../../deck/level";
+import { ConvertError } from "../../deck/lossless";
 import { useStudioSession } from "../ui/studio-session";
 import { useToast } from "../ui/toast";
 import { preflightUpload, UploadFailure, uploadFile } from "./upload-client";
@@ -52,6 +54,7 @@ type Phase =
   | { name: "idle"; message?: string }
   | { name: "reading"; file: File }
   | { name: "ready"; selected: Selected }
+  | { name: "converting"; selected: Selected; done: number }
   | {
       name: "uploading";
       selected: Selected;
@@ -234,6 +237,7 @@ export function MediaUploader({
   const toast = useToast();
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const converted = useRef(new WeakMap<File, Selected>());
   const abortRef = useRef<AbortController | null>(null);
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
   const [title, setTitle] = useState<LocalizedText>({ zh: "", en: "" });
@@ -280,9 +284,57 @@ export function MediaUploader({
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const start = async (selected: Selected) => {
+  /** A lossless song as AAC, kept so another try does not convert it again. */
+  const smaller = async (selected: Selected, signal: AbortSignal) => {
+    if (selected.kind !== "audio") return selected;
+    const known = converted.current.get(selected.file);
+    if (known) return known;
+    setPhase({ name: "converting", selected, done: 0 });
+    const { file, lossless, pcm } = await balance(selected.file, {
+      signal,
+      progress: (done) => {
+        if (done !== null) setPhase({ name: "converting", selected, done });
+      },
+    });
+    if (!lossless) return selected;
+    const next: Selected = {
+      ...selected,
+      file: new File(
+        [file],
+        `${selected.file.name.replace(/\.[^.]*$/, "")}.m4a`,
+        { type: file.type },
+      ),
+      mimeType: file.type,
+      metadata: {
+        ...selected.metadata,
+        durationMs: Math.round(pcm.duration * 1000),
+      },
+    };
+    converted.current.set(selected.file, next);
+    return next;
+  };
+
+  const start = async (original: Selected) => {
     const controller = new AbortController();
     abortRef.current = controller;
+    let selected = original;
+    try {
+      selected = await smaller(original, controller.signal);
+    } catch (error) {
+      setPhase(
+        controller.signal.aborted
+          ? { name: "ready", selected }
+          : {
+              name: "failed",
+              selected,
+              message:
+                error instanceof ConvertError
+                  ? error.message
+                  : "處理音檔失敗，沒有上傳。",
+            },
+      );
+      return;
+    }
     setPhase({
       name: "uploading",
       selected,
@@ -335,6 +387,7 @@ export function MediaUploader({
   };
 
   const selected =
+    phase.name === "converting" ||
     phase.name === "ready" ||
     phase.name === "uploading" ||
     phase.name === "failed"
@@ -409,6 +462,29 @@ export function MediaUploader({
               </>
             ) : null}
           </div>
+        </div>
+      ) : null}
+
+      {phase.name === "converting" ? (
+        <div className="studio-uploader__progress">
+          <progress
+            className="studio-progress"
+            max={1}
+            value={phase.done}
+            aria-label="正在處理音檔"
+          />
+          <p className="studio-uploader__status" aria-live="polite">
+            {phase.done
+              ? `正在轉成較小的檔… ${Math.floor(phase.done * 100)}%`
+              : "正在檢查音量…"}
+          </p>
+          <button
+            type="button"
+            className="studio-btn studio-btn--ghost studio-btn--compact"
+            onClick={() => abortRef.current?.abort()}
+          >
+            取消轉檔
+          </button>
         </div>
       ) : null}
 

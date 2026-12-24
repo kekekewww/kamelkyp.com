@@ -222,7 +222,10 @@ describe("Studio deck", () => {
   });
 
   it("rejects mislabeled files and replaces local names before upload", async () => {
-    const file = new File(["RIFFxxxxWAVE"], "sample.wav");
+    // A lossless file would be converted; an MP3 is stored as picked.
+    // Measuring its loudness waits on real timers between steps.
+    vi.useRealTimers();
+    const file = new File(["ID3xxxxxxxxx"], "sample.mp3");
     vi.stubGlobal(
       "OfflineAudioContext",
       class {
@@ -237,9 +240,9 @@ describe("Studio deck", () => {
         }
       },
     );
-    const result = await prepareAudio(file);
+    const result = await prepareAudio(file, { confirm: () => true });
     expect(result.file.name).not.toContain("sample");
-    expect(result.file.type).toBe("audio/wav");
+    expect(result.file.type).toBe("audio/mpeg");
     expect(result.metadata.waveform).toEqual([0.25]);
     await expect(
       prepareAudio(new File(["xxxx"], "sample.wav")),

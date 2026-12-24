@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { acceptAttribute } from "../../lib/cms/media/signatures";
 import type { Site, Track } from "../../lib/deck/schema";
+import type { Job } from "../deck/lossless";
 import { DeckPlayer, idle, type Side, type Ticket } from "../deck/player";
 import {
   CATEGORIES,
@@ -456,6 +457,28 @@ function Song({ id }: { id: string }) {
     return length ? showTime(Math.floor(length)) : "已經有檔案";
   };
   const accept = acceptAttribute("audio");
+  /** Uploads one version at the level of the others this song already has. */
+  const version =
+    (side: "after" | "before" | "vocal") => (file: File, job: Job) =>
+      files.audio(file, {
+        ...job,
+        partners: async () => {
+          const others = [
+            ["after", "完成版", item.afterId],
+            ["before", "處理前", item.beforeId],
+            ["vocal", "處理後人聲", item.vocalId],
+          ] as const;
+          await store.flush();
+          return Promise.all(
+            others
+              .filter(([other, , asset]) => other !== side && asset)
+              .map(async ([other, name, asset]) => ({
+                name,
+                lufs: await files.loudness(id, other, asset as string),
+              })),
+          );
+        },
+      });
   const [after, before] = [seconds(item.afterId), seconds(item.beforeId)];
   const gap =
     after && before ? Math.round(Math.abs(after - before)) : undefined;
@@ -547,7 +570,7 @@ function Song({ id }: { id: string }) {
               note={note(item.afterId, "還沒有檔案")}
               has={!!item.afterId}
               accept={accept}
-              send={files.audio}
+              send={version("after")}
               done={(file) => {
                 put("完成版", (track) => {
                   track.afterId = file.id;
@@ -574,7 +597,7 @@ function Song({ id }: { id: string }) {
                 note={note(item.beforeId, "選填，放了訪客就能比較前後")}
                 has={!!item.beforeId}
                 accept={accept}
-                send={files.audio}
+                send={version("before")}
                 done={(file) => {
                   put("處理前", (track) => {
                     // Replacing the file keeps the way it is compared.
@@ -621,7 +644,7 @@ function Song({ id }: { id: string }) {
                 note={note(item.vocalId, "還沒有檔案，先比較混音前後")}
                 has={!!item.vocalId}
                 accept={accept}
-                send={files.audio}
+                send={version("vocal")}
                 done={(file) => {
                   put("處理後人聲", (track) => {
                     track.vocalId = file.id;

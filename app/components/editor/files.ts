@@ -4,6 +4,8 @@ import {
   studioFetch,
   studioSessionExpired,
 } from "../../lib/cms/studio/session.client";
+import { decodeSong, measure, roomFor } from "../deck/level";
+import type { Job } from "../deck/lossless";
 import type { Analysis } from "../deck/music-controls";
 import { prepareAudio, type Ticket } from "../deck/player";
 import {
@@ -13,14 +15,22 @@ import {
 } from "../studio/media/upload-client";
 import { Expired, Offline, type Send } from "./store";
 
-export type Uploaded = { id: string; durationMs: number };
+export type Uploaded = { id: string; durationMs: number; lufs?: number };
 /**
  * Uploads for the draft. No request carries the original file name: it can
  * hold a singer's or a client's name, and picture names end up in an address.
  * Every method throws an Error whose message can be shown to the owner.
  */
 export type Files = {
-  audio: (file: File) => Promise<Uploaded>;
+  audio: (file: File, job?: Job) => Promise<Uploaded>;
+  /** How loud a picked file may end up, to agree before uploading a pair. */
+  room: (file: File) => Promise<number>;
+  /** Loudness of a stored version, or null when it cannot be measured. */
+  loudness: (
+    track: string,
+    side: "before" | "after" | "vocal",
+    id: string,
+  ) => Promise<number | null>;
   video: (file: File) => Promise<Uploaded>;
   picture: (file: File) => Promise<{ id: string }>;
   /** For DeckPlayer: plays the saved draft, so flush the store first. */
@@ -74,10 +84,53 @@ export function createFiles(
     if (!response.ok) throw new Error(FAILED);
     return ((await response.json()) as { id: string }).id;
   }
-  return {
-    async audio(file) {
+  /** Measured levels by stored file. */
+  const levels = new Map<string, number>();
+  /** The whole of a stored song; the server hands it out a part at a time. */
+  async function download(url: string) {
+    const parts: Blob[] = [];
+    for (let from = 0, size = 1; from < size; ) {
+      const response = await fetch(url, {
+        headers: { Range: `bytes=${from}-` },
+        cache: "no-store",
+      });
+      const range = /bytes (\d+)-(\d+)\/(\d+)/.exec(
+        response.headers.get("Content-Range") ?? "",
+      );
+      if (response.status !== 206 || !range) throw new Error(FAILED);
+      parts.push(await response.blob());
+      from = Number(range[2]) + 1;
+      size = Number(range[3]);
+    }
+    return new Blob(parts);
+  }
+  const self: Files = {
+    async room(file) {
       try {
-        const { file: ready, metadata: meta } = await prepareAudio(file);
+        return await roomFor(file);
+      } catch (error) {
+        throw reason(error);
+      }
+    },
+    async loudness(track, side, id) {
+      const known = levels.get(id);
+      if (known !== undefined) return known;
+      try {
+        const { url } = await self.ticket(track, side);
+        const { lufs } = await measure(await decodeSong(await download(url)));
+        levels.set(id, lufs);
+        return lufs;
+      } catch {
+        return null;
+      }
+    },
+    async audio(file, job) {
+      try {
+        const {
+          file: ready,
+          metadata: meta,
+          lufs,
+        } = await prepareAudio(file, job);
         const id = await put(ready, {
           "Content-Type": ready.type,
           "X-Peaks": btoa(
@@ -88,8 +141,9 @@ export function createFiles(
           "X-Volume": String(meta.volume),
           "X-Duration-Ms": String(meta.durationMs),
         });
+        levels.set(id, lufs);
         known({ [id]: meta });
-        return { id, durationMs: meta.durationMs };
+        return { id, durationMs: meta.durationMs, lufs };
       } catch (error) {
         throw reason(error);
       }
@@ -151,4 +205,5 @@ export function createFiles(
       return response.json();
     },
   };
+  return self;
 }
