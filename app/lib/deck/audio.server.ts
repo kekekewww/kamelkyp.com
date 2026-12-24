@@ -231,6 +231,7 @@ function rangeFor(
   size: number,
   mime: string,
   payload = 0,
+  jump = false,
 ) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header ?? "bytes=0-");
   if (!match || (!match[1] && !match[2])) return null;
@@ -241,21 +242,35 @@ function rangeFor(
   if (start >= size || end < start) return null;
   // Let a fast-start M4A reader finish its initial probes on a slow link
   // without waiting for full blocks. Keep suffix and bounded seeks intact.
-  // The index of a song can fill such a part on its own. WebKit, which names
-  // the end of the file, would then wait one more round trip for the first
-  // sound. Let its first part reach past the index. End on a multiple of
-  // 64 KiB: WebKit leaves a smaller remainder aside, and on a slow connection
-  // the sound runs dry in front of it and does not return.
   const part = 64 * 1024;
-  const indexed = payload > 0 && !!match[2];
-  const opening = indexed ? Math.ceil(payload / part + 1) * part : 2 * part;
-  const startup =
-    mime === "audio/mp4" &&
-    match[1] &&
-    start < opening &&
-    (end >= size - 1 || end - start >= BLOCK);
   let limit = BLOCK;
-  if (startup) limit = indexed ? Math.min(BLOCK, opening - start) : part;
+  const toEnd = end >= size - 1 || end - start >= BLOCK;
+  if (mime === "audio/mp4" && match[1] && toEnd) {
+    if (!payload) {
+      if (start < 2 * part) limit = part;
+    } else if (!match[2]) {
+      // Other browsers play while a part is still coming in.
+      if (start < part) limit = part;
+    } else {
+      // WebKit names the end of the file. The index can fill a short part on
+      // its own, which costs one more round trip before the first sound. Let
+      // the first part reach past the index. End on a multiple of 64 KiB:
+      // WebKit leaves a smaller remainder aside, and on a slow connection the
+      // sound runs dry in front of it and does not return.
+      const opening = Math.ceil(payload / part + 1) * part;
+      const past = start - opening;
+      // After a jump it waits for the whole part before it plays. Keep that
+      // one short. Parts end on this grid, so a start off the grid is a jump.
+      // A jump to just past the opening looks like reading on, so the player
+      // says when it is about to make one.
+      const grid = 2 * part;
+      if (past < 0) {
+        // Close to its end, a few bytes would not be worth the round trip.
+        limit = Math.min(BLOCK, past > -part ? grid - past : -past);
+      } else if (past ? past % grid : jump)
+        limit = Math.ceil(past / grid + 1) * grid - past;
+    }
+  }
   return { start, end: Math.min(end, size - 1, start + limit - 1) };
 }
 
@@ -310,6 +325,7 @@ export async function serveAudio(
     size,
     audio.mime_type,
     typeof payload.payload === "number" ? payload.payload : 0,
+    new URL(request.url).searchParams.has("jump"),
   );
   if (!range) {
     headers.set("Content-Range", `bytes */${size}`);
