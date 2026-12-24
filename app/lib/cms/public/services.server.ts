@@ -84,10 +84,13 @@ export async function listPublicServices(
   query: { area?: ServiceAreaKey; mode?: ReadMode; now?: Date } = {},
 ): Promise<PublicServiceItem[]> {
   const mode = query.mode ?? "published";
-  const terms = await loadTerms(db);
+  const [terms, entities] = await Promise.all([
+    loadTerms(db),
+    readEntities(db, "service", mode),
+  ]);
   const groupOrder = (id: string | null) =>
     (id ? terms.get(id)?.sortOrder : undefined) ?? Number.MAX_SAFE_INTEGER;
-  const rows = (await readEntities(db, "service", mode))
+  const rows = entities
     .filter(
       (item) =>
         isServiceVisible(item.content, locale) &&

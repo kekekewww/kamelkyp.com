@@ -80,12 +80,10 @@ export async function loader({
     const path = canonicalPath(new URL(request.url).pathname);
     const to = destination(path);
     if (to) throw redirect(to);
-    const data = await loadPublicDeck(
-      env.DB,
-      locale,
-      env,
-      /^\/(zh|en)\/?$/.test(path),
-    );
+    const [data, old] = await Promise.all([
+      loadPublicDeck(env.DB, locale, env, /^\/(zh|en)\/?$/.test(path)),
+      getPublicSiteContext(env.DB, env, locale).catch(() => null),
+    ]);
     if (!data) throw new Response(null, { status: 503 });
     if (
       /^\/(en|zh)\/(mixing|song-transition)\//.test(path) &&
@@ -97,9 +95,6 @@ export async function loader({
       )
     )
       throw new Response(null, { status: 404 });
-    const old = await getPublicSiteContext(env.DB, env, locale).catch(
-      () => null,
-    );
     const site = fallbackSiteContext(null, locale);
     site.brand.brandName = "Kamel";
     site.site.siteTitle =

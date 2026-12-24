@@ -68,6 +68,12 @@ const lookahead = 12;
 // so patience also ends the wait. A fast connection never gets that far.
 const opening = 2;
 const patience = 2500;
+// Before it plays, WebKit may never report more than the first second. Its
+// record of downloads does tell when a whole part has arrived. The first part
+// of a song is at least this long, and then holds 64 KiB or more of sound. If
+// it took no longer than this, the rest will come well ahead of the playhead.
+const firstPart = 128 * 1024;
+const swift = 1500;
 // Once started, a WebKit clock runs ahead for a third of a second and then
 // stands still until the sound catches up. Start a replacement that much early.
 const appleTolerance = 0.045;
@@ -539,6 +545,17 @@ export class Transport<S extends string> {
     return 0;
   }
 
+  // Says nothing about any place but the opening of the song.
+  private openedSwiftly({ audio }: Channel<S>) {
+    if (this.position || audio.readyState < 3) return false;
+    const parts = performance.getEntriesByName(audio.src, "resource");
+    return (parts as PerformanceResourceTiming[]).some(
+      (part) =>
+        part.encodedBodySize >= firstPart &&
+        part.responseEnd - part.startTime <= swift,
+    );
+  }
+
   // Playing in silence at the playhead spends sound as fast as a slow
   // connection delivers it. "ahead" asks to wait in front of the playhead.
   private supply(next: Standby<S>, channel: Channel<S>, remaining: number) {
@@ -846,7 +863,9 @@ export class Transport<S extends string> {
   private launch() {
     if (
       Date.now() < this.holding &&
-      this.channels.some((c) => this.bufferedAhead(c) < opening)
+      this.channels.some(
+        (c) => this.bufferedAhead(c) < opening && !this.openedSwiftly(c),
+      )
     )
       return;
     this.holding = 0;

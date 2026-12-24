@@ -13,10 +13,11 @@ export function previewDeck(env: Env) {
 }
 export async function deckEnabled(env: Env) {
   if (previewDeck(env)) return true;
-  return (
-    (await switches(env.DB)).redesign &&
-    !!(await env.DB.prepare("SELECT 1 FROM deck_published LIMIT 1").first())
-  );
+  const [release, { redesign }] = await Promise.all([
+    env.DB.prepare("SELECT 1 FROM deck_published LIMIT 1").first(),
+    switches(env.DB),
+  ]);
+  return redesign && !!release;
 }
 
 export function destination(pathname: string) {

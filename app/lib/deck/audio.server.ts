@@ -1,4 +1,10 @@
-import { base64url, decodeProtectedHeader, jwtVerify, SignJWT } from "jose";
+import {
+  base64url,
+  decodeJwt,
+  decodeProtectedHeader,
+  jwtVerify,
+  SignJWT,
+} from "jose";
 import { z } from "zod";
 import {
   canonicalMimeType,
@@ -7,7 +13,7 @@ import {
   SIGNATURE_BYTES,
 } from "../cms/media/signatures";
 import type { Env } from "../env.server";
-import { INDEX_SPACE, rechunk } from "./mp4.server";
+import { INDEX_SPACE, payloadStart, rechunk } from "./mp4.server";
 
 type Storage = Pick<Env, "DB" | "MEDIA">;
 type CanPlay = (trackId: string, audioId: string) => Promise<boolean>;
@@ -206,7 +212,9 @@ export async function issueTicket(
       await readBytes(env, audio, 0, Math.min(BLOCK, audio.size_bytes) - 1),
       audio.size_bytes,
     );
-  const token = await new SignJWT(indexed ? { layout: "aac1" } : {})
+  const token = await new SignJWT(
+    indexed ? { layout: "aac1", payload: payloadStart(indexed) } : {},
+  )
     .setProtectedHeader({ alg: "HS256", kid: audioId })
     .setSubject(trackId)
     .setAudience("deck")
@@ -218,7 +226,12 @@ export async function issueTicket(
 }
 
 /** A single request can fetch at most one block's worth, even with bytes=0-. */
-function rangeFor(header: string | null, size: number, mime: string) {
+function rangeFor(
+  header: string | null,
+  size: number,
+  mime: string,
+  payload = 0,
+) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header ?? "bytes=0-");
   if (!match || (!match[1] && !match[2])) return null;
   const start = match[1]
@@ -228,12 +241,21 @@ function rangeFor(header: string | null, size: number, mime: string) {
   if (start >= size || end < start) return null;
   // Let a fast-start M4A reader finish its initial probes on a slow link
   // without waiting for full blocks. Keep suffix and bounded seeks intact.
+  // The index of a song can fill such a part on its own. WebKit, which names
+  // the end of the file, would then wait one more round trip for the first
+  // sound. Let its first part reach past the index. End on a multiple of
+  // 64 KiB: WebKit leaves a smaller remainder aside, and on a slow connection
+  // the sound runs dry in front of it and does not return.
+  const part = 64 * 1024;
+  const indexed = payload > 0 && !!match[2];
+  const opening = indexed ? Math.ceil(payload / part + 1) * part : 2 * part;
   const startup =
     mime === "audio/mp4" &&
     match[1] &&
-    start < 128 * 1024 &&
+    start < opening &&
     (end >= size - 1 || end - start >= BLOCK);
-  const limit = startup ? 64 * 1024 : BLOCK;
+  let limit = BLOCK;
+  if (startup) limit = indexed ? Math.min(BLOCK, opening - start) : part;
   return { start, end: Math.min(end, size - 1, start + limit - 1) };
 }
 
@@ -247,20 +269,27 @@ export async function serveAudio(
   if (!["GET", "HEAD"].includes(request.method)) fail(405);
   if (!token || token.length > 2048) fail(403);
   let id: string | undefined;
+  let subject: string | undefined;
   try {
     id = decodeProtectedHeader(token).kid;
+    subject = decodeJwt(token).sub;
   } catch {
     fail(403);
   }
   if (typeof id !== "string" || id.length !== 36) fail(403);
-  const audio = await loadAudio(env, id);
+  if (typeof subject !== "string") fail(403);
+  // Look up the key and the present permission in one go. Nothing is read
+  // from storage or answered before both the signature and it are good.
+  const [audio, allowed] = await Promise.all([
+    loadAudio(env, id),
+    canPlay(subject, id),
+  ]);
   const { payload } = await jwtVerify(token, audio.keys.subarray(32), {
     algorithms: ["HS256"],
     audience: "deck",
     requiredClaims: ["exp", "sub"],
   }).catch(() => fail(403));
-  if (typeof payload.sub !== "string" || !(await canPlay(payload.sub, id)))
-    fail(403);
+  if (!allowed) fail(403);
 
   const shift = payload.layout === "aac1" ? INDEX_SPACE : 0;
   const size = audio.size_bytes + shift;
@@ -276,7 +305,12 @@ export async function serveAudio(
     headers.set("Content-Length", String(size));
     return new Response(null, { headers });
   }
-  const range = rangeFor(requested, size, audio.mime_type);
+  const range = rangeFor(
+    requested,
+    size,
+    audio.mime_type,
+    typeof payload.payload === "number" ? payload.payload : 0,
+  );
   if (!range) {
     headers.set("Content-Range", `bytes */${size}`);
     return new Response(null, { status: 416, headers });
@@ -307,6 +341,13 @@ export async function serveAudio(
   return new Response(result, { status: 206, headers });
 }
 
+// A song opens with several reads of its first block: the ticket, the probes
+// and the first sound. Keep the latest few, so that only one of them waits for
+// storage. An object is written once, so a copy is never out of date. This
+// holds sound only. Every request still checks the permission first.
+const openings = new Map<string, Uint8Array<ArrayBuffer>>();
+const OPENINGS = 12;
+
 async function readBytes(
   env: Storage,
   audio: Awaited<ReturnType<typeof loadAudio>>,
@@ -318,6 +359,8 @@ async function readBytes(
   // At most two adjacent encrypted blocks, fetched in one R2 operation.
   const first = Math.floor(start / BLOCK);
   const last = Math.floor(end / BLOCK);
+  const kept = last ? undefined : openings.get(audio.storage_key);
+  if (kept) return kept.slice(start, end + 1);
   const offset = first * (BLOCK + TAG);
   const length = Math.min(size, (last + 1) * BLOCK) + (last + 1) * TAG - offset;
   const object = await env.MEDIA.get(audio.storage_key, {
@@ -334,6 +377,14 @@ async function readBytes(
     const plain = await crypto.subtle
       .decrypt(algorithm(index), key, bytes)
       .catch(() => fail(502));
+    if (!index) {
+      openings.delete(audio.storage_key);
+      openings.set(audio.storage_key, new Uint8Array(plain));
+      for (const key of openings.keys()) {
+        if (openings.size <= OPENINGS) break;
+        openings.delete(key);
+      }
+    }
     const from = Math.max(start, index * BLOCK);
     const to = Math.min(end + 1, (index + 1) * BLOCK);
     result.set(

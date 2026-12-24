@@ -22,8 +22,12 @@ export async function loadPublicDeck(
   home = true,
 ) {
   const preview = previewDeck(env);
-  if (!preview && !(await switches(db)).redesign) return null;
-  const site = (await readPublished(db)) ?? (preview ? emptySite() : null);
+  const [open, published] = await Promise.all([
+    preview || switches(db).then((s) => s.redesign),
+    readPublished(db),
+  ]);
+  if (!open) return null;
+  const site = published ?? (preview ? emptySite() : null);
   return site && deckData(db, lang, env, site, home);
 }
 /** For owner-guarded routes only: works before any release or switch. */
