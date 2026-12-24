@@ -5,6 +5,8 @@ import {
   SIGNATURE_BYTES,
 } from "../../lib/cms/media/signatures";
 
+import { balance } from "./level";
+import type { Job } from "./lossless";
 import { type Permit, Transport } from "./transport";
 
 export interface DeckTrack {
@@ -57,7 +59,7 @@ export function analyse(
   };
 }
 
-export async function prepareAudio(file: File) {
+export async function prepareAudio(file: File, job: Job = {}) {
   const mimeType = canonicalMimeType(file.type, file.name);
   if (
     !checkUploadDeclaration({ mimeType, sizeBytes: file.size }, "audio").ok ||
@@ -68,14 +70,15 @@ export async function prepareAudio(file: File) {
   ) {
     throw new Error("請選擇支援的音檔，每檔最多 95 MB。");
   }
-  // Decode sequentially at reduced rate for metering only. Upload original samples.
-  const context = new OfflineAudioContext(1, 1, 12000);
-  const metadata = analyse(
-    await context.decodeAudioData(await file.arrayBuffer()),
-  );
+  // A lossless file is many times larger to fetch, so it is sent as AAC at the
+  // common level, and never as it is when that cannot be done.
+  const { file: ready, lossless, pcm, lufs } = await balance(file, job);
   return {
-    file: new File([file], crypto.randomUUID(), { type: mimeType }),
-    metadata,
+    file: new File([ready], crypto.randomUUID(), {
+      type: lossless ? ready.type : mimeType,
+    }),
+    metadata: analyse(pcm),
+    lufs,
   };
 }
 

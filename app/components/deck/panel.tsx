@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { acceptAttribute } from "../../lib/cms/media/signatures";
 import { formatDuration } from "../../lib/cms/media/summary";
+import { roomFor } from "./level";
+import { ConvertError } from "./lossless";
 import {
   DeckPlayer,
   type DeckTrack,
@@ -62,19 +64,33 @@ export function DeckPanel({
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState(idle);
   const [player] = useState(() => new DeckPlayer(setState));
-  const uploaded = useRef(new WeakMap<File, string>());
+  const uploaded = useRef(new WeakMap<File, { id: string; lufs: number }>());
+  const [converted, setConverted] = useState<number | null>(null);
+  const stopping = useRef<AbortController | null>(null);
   const active = tracks.find((t) => t.id === state.id && t.playable);
   useEffect(() => () => player.stop(), [player]);
   useEffect(() => {
     if (state.id && !active) player.stop();
   }, [state.id, active, player]);
 
-  async function store(file: File) {
+  /** `pair` is every file of one song; they are kept equally loud. */
+  async function store(file: File, pair: File[], ceiling?: number) {
     const existing = uploaded.current.get(file);
-    if (existing) return existing;
-    const prepared = await prepareAudio(file);
+    if (existing) return existing.id;
+    const prepared = await prepareAudio(file, {
+      signal: stopping.current?.signal,
+      progress: setConverted,
+      ceiling,
+      partners: async () =>
+        pair.flatMap((other) => {
+          const done = other !== file && uploaded.current.get(other);
+          return done
+            ? [{ name: other === pair[0] ? "完成版" : "處理前", ...done }]
+            : [];
+        }),
+    });
     const id = await upload(prepared.file, prepared.metadata);
-    uploaded.current.set(file, id);
+    uploaded.current.set(file, { id, lufs: prepared.lufs });
     return id;
   }
 
@@ -90,12 +106,20 @@ export function DeckPanel({
 
   async function add() {
     setBusy(true);
+    stopping.current = new AbortController();
     try {
       const additions: DeckTrack[] = [];
       for (const [index, item] of queue.entries()) {
         setNotice(`分析並上傳 ${index + 1} / ${queue.length}`);
-        const afterId = await store(item.after);
-        const beforeId = item.before ? await store(item.before) : null;
+        const pair = item.before ? [item.after, item.before] : [item.after];
+        const ceiling =
+          pair.length > 1 && !pair.every((f) => uploaded.current.has(f))
+            ? Math.min(...(await Promise.all(pair.map(roomFor))))
+            : undefined;
+        const afterId = await store(item.after, pair, ceiling);
+        const beforeId = item.before
+          ? await store(item.before, pair, ceiling)
+          : null;
         additions.push({
           id: item.id,
           title: item.title.trim(),
@@ -109,9 +133,10 @@ export function DeckPanel({
       setNotice("已加入歌曲草稿。");
     } catch (error) {
       setNotice(
-        error instanceof Error &&
-          (error.message.startsWith("請選擇支援") ||
-            error.message.startsWith("另一分頁"))
+        error instanceof ConvertError ||
+          (error instanceof Error &&
+            (error.message.startsWith("請選擇支援") ||
+              error.message.startsWith("另一分頁")))
           ? error.message
           : "未能加入歌曲。請檢查音檔格式、長度或登入狀態，再重試。未完成的項目已保留。",
       );
@@ -215,7 +240,20 @@ export function DeckPanel({
           </button>
         )}
       </section>
-      <div role="status">{notice}</div>
+      <div role="status">
+        {converted === null
+          ? notice
+          : `正在轉成較小的檔… ${Math.floor(converted * 100)}%`}
+      </div>
+      {converted !== null && (
+        <button
+          className="studio-btn studio-btn--ghost"
+          type="button"
+          onClick={() => stopping.current?.abort()}
+        >
+          取消轉檔
+        </button>
+      )}
       <section aria-label="歌曲清單" className="deck-list">
         {!tracks.length && (
           <p className="studio-hint">尚無歌曲。加入音檔後即可試聽。</p>

@@ -2,6 +2,7 @@ import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { acceptAttribute } from "../../lib/cms/media/signatures";
 import type { Site, Track } from "../../lib/deck/schema";
 import type { Item } from "../../lib/deck/site";
+import type { Job } from "../deck/lossless";
 import { useEditor } from "./context";
 import type { Uploaded } from "./files";
 import type { EditorStore } from "./store";
@@ -72,6 +73,8 @@ export function useUndo(after = "") {
 }
 
 /** One file: what is there now, replace, remove, and retry after a failure. */
+export const converting = (done: number) =>
+  `正在轉成較小的檔… ${Math.floor(done * 100)}%`;
 export function FileSlot<R>({
   slot,
   title,
@@ -89,7 +92,7 @@ export function FileSlot<R>({
   note?: ReactNode;
   has: boolean;
   accept: string;
-  send: (file: File) => Promise<R>;
+  send: (file: File, job: Job) => Promise<R>;
   /** May run after the panel closed. */
   done: (result: R) => void;
   remove?: () => void;
@@ -100,14 +103,28 @@ export function FileSlot<R>({
     busy: boolean;
     error: string;
     file: File | null;
-  }>(`upload:${slot}`, { busy: false, error: "", file: null });
+    /** How much of a conversion is done, while there is one. */
+    converted: number | null;
+    stop: (() => void) | null;
+  }>(`upload:${slot}`, {
+    busy: false,
+    error: "",
+    file: null,
+    converted: null,
+    stop: null,
+  });
   async function run(file: File) {
     if (cell.get().busy) return;
-    cell.set({ busy: true, error: "", file });
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    cell.set({ busy: true, error: "", file, stop });
     holdPage(slot, true);
     let result: R;
     try {
-      result = await send(file);
+      result = await send(file, {
+        signal: controller.signal,
+        progress: (converted) => cell.set({ converted }),
+      });
     } catch (error) {
       const reason = error instanceof Error ? error.message : "請再試一次。";
       cell.set({ busy: false, error: reason });
@@ -119,16 +136,23 @@ export function FileSlot<R>({
     cell.set({ busy: false, file: null });
     done(result);
   }
-  const { busy, error, file } = job;
+  const { busy, error, file, converted, stop } = job;
   const which = <span className="k-sr">：{title}</span>;
   return (
     <div className="k-m-file">
       {children}
       <div>
         <b>{title}</b>
-        <span role="status">{busy ? "正在傳…" : note}</span>
+        <span role="status">
+          {converted !== null ? converting(converted) : busy ? "正在傳…" : note}
+        </span>
         {error && <span className="k-warn">{error}</span>}
       </div>
+      {converted !== null && stop && (
+        <button type="button" className="k-btn" onClick={stop}>
+          取消轉檔{which}
+        </button>
+      )}
       {error && file && (
         <button type="button" className="k-btn" onClick={() => run(file)}>
           再試一次{which}

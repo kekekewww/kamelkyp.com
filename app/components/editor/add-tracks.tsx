@@ -5,6 +5,7 @@ import { useEditor } from "./context";
 import type { Uploaded } from "./files";
 import { Bilingual, Choice, Field, FileButton, Icon, newId } from "./ui";
 import {
+  converting,
   type Found,
   holdPage,
   LinkField,
@@ -130,6 +131,8 @@ type Form = {
   rows: Row[];
   /** The file row being sent, while uploading. */
   sending: string | null;
+  /** How much of that row's current file is converted, while it is. */
+  converted: number | null;
 };
 const BLANK: Form = {
   how: "file",
@@ -140,7 +143,10 @@ const BLANK: Form = {
   title: { zh: "", en: "" },
   rows: [],
   sending: null,
+  converted: null,
 };
+/** Stops the file being converted; the rows stay for another try. */
+let stopping: AbortController | null = null;
 const HOLD = "add-tracks";
 const MOST = 500;
 /** Files the server already has, so a retry never sends one twice. */
@@ -183,7 +189,8 @@ export function AddTracksPanel() {
   const { state, store, files, go, toast } = useEditor();
   const undo = useUndo();
   const [form, cell] = useAdding();
-  const { how, category, top, names, link, title, rows, sending } = form;
+  const { how, category, top, names, link, title, rows, sending, converted } =
+    form;
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
@@ -266,13 +273,40 @@ export function AddTracksPanel() {
     if (cell.get().sending) return;
     setRows(cell.get().rows.map((row) => ({ ...row, error: undefined })));
     let failed = 0;
+    const controller = new AbortController();
+    stopping = controller;
     for (const { id } of cell.get().rows) {
+      if (controller.signal.aborted) break;
       cell.set({ sending: id });
       const row = cell.get().rows.find((r) => r.id === id);
-      for (const file of [row?.after, row?.before]) {
+      const pair = [row?.after, row?.before].filter((file) => !!file);
+      let ceiling: number | undefined;
+      for (const file of pair) {
         if (!file || sent.has(file)) continue;
         try {
-          sent.set(file, await files.audio(file));
+          // Both versions have to end up equally loud: agree on it first.
+          if (pair.length > 1)
+            ceiling ??= Math.min(...(await Promise.all(pair.map(files.room))));
+          sent.set(
+            file,
+            await files.audio(file, {
+              signal: controller.signal,
+              progress: (done) => cell.set({ converted: done }),
+              ceiling,
+              partners: async () =>
+                pair.flatMap((other) => {
+                  const done = other !== file && sent.get(other);
+                  return done
+                    ? [
+                        {
+                          name: other === row?.after ? "完成版" : "處理前",
+                          lufs: done.lufs ?? null,
+                        },
+                      ]
+                    : [];
+                }),
+            }),
+          );
         } catch (error) {
           failed++;
           patch(id, {
@@ -283,6 +317,8 @@ export function AddTracksPanel() {
       }
     }
     cell.set({ sending: null });
+    stopping = null;
+    if (controller.signal.aborted) return toast("已取消，還沒加進草稿。");
     const now = cell.get();
     const left = problem(now, store.getState().site.home.tracks.length);
     if (failed)
@@ -423,9 +459,11 @@ export function AddTracksPanel() {
                         </small>
                       )}
                       <span role="status">
-                        {sending === row.id
-                          ? "正在傳…"
-                          : ready(row) && "傳好了"}
+                        {sending !== row.id
+                          ? ready(row) && "傳好了"
+                          : converted === null
+                            ? "正在傳…"
+                            : converting(converted)}
                       </span>
                       {row.error && <span className="k-warn">{row.error}</span>}
                     </div>
@@ -498,6 +536,15 @@ export function AddTracksPanel() {
           {busy
             ? `正在傳第 ${rows.findIndex((row) => row.id === sending) + 1} 首，共 ${rows.length} 首`
             : missing}
+          {converted !== null && (
+            <button
+              type="button"
+              className="k-btn"
+              onClick={() => stopping?.abort()}
+            >
+              取消轉檔
+            </button>
+          )}
         </div>
         {how === "file" && !busy && failed && done.length > 0 && (
           <button
