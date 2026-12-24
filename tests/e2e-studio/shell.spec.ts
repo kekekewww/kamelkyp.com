@@ -1,9 +1,17 @@
 import { expect, openStudio, test } from "./harness";
 
+test("Studio opens the page editor and preserves the query", async ({
+  page,
+}) => {
+  await page.goto("/studio?from=owner");
+  await expect(page).toHaveURL("/studio/edit?from=owner");
+  await expect(page.locator(".k-editor")).toBeVisible();
+});
+
 const NAV_GROUPS = ["內容", "網站", "設定", "營運"];
 
 const NAV_ITEMS: Array<[string, string]> = [
-  ["總覽", "/studio"],
+  ["總覽", "/studio/overview"],
   ["作品", "/studio/projects"],
   ["音樂", "/studio/music"],
   ["獲獎與肯定", "/studio/recognition"],
@@ -58,7 +66,7 @@ test("the shell names every section, link and badge in Chinese", async ({
   // The dashboard's attention count is read out with the Home item.
   await expect(
     nav.getByRole("link", { name: /^總覽，\d+ 項需要處理$/ }),
-  ).toHaveAttribute("href", "/studio");
+  ).toHaveAttribute("href", "/studio/overview");
 
   await expect(
     page.getByRole("link", { name: "跳至主要內容" }),

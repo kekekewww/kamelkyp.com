@@ -9,9 +9,18 @@
  * needs an explicit acknowledgement that lists the drafts; unused assets
  * delete after one confirm. The R2 object goes after the row; a failed object
  * delete is retried by the cron's orphan pass.
+ *
+ * Pictures of the two-page document (`lib/deck`) are not in the usage index.
+ * They are read from its draft and current release each time. While either
+ * uses a picture, or cannot be read, delete and archive are refused.
  */
 import { redirect } from "react-router";
 import { z } from "zod";
+import {
+  type DeckPictureUse,
+  type DeckPictureUses,
+  readDeckPictureUses,
+} from "../../deck/picture-usage.server";
 import type { Env } from "../../env.server";
 import { findBrandViolations } from "../brand-guard.server";
 import { CmsError, isCmsError, mapD1Error } from "../db/errors";
@@ -67,6 +76,7 @@ interface LibraryRow {
   asset: MediaAsset;
   /** Distinct places (entry + field) that reference the asset. */
   usageCount: number;
+  usageUnknown?: boolean;
   /** Usage rows in live content (blocks deletion). */
   publishedUsageCount: number;
 }
@@ -90,6 +100,16 @@ function decodeCursor(cursor: string | undefined) {
   }
 }
 
+/** Null when the document cannot be read: the uses are then unknown. */
+async function deckUsesOrNull(db: D1Database): Promise<DeckPictureUses | null> {
+  try {
+    return await readDeckPictureUses(db);
+  } catch {
+    console.warn("deck_picture_uses_unavailable");
+    return null;
+  }
+}
+
 /** Library page: newest first; archived assets only in the archived view. */
 export async function listLibrary(
   db: D1Database,
@@ -98,6 +118,8 @@ export async function listLibrary(
   const limit = Math.min(Math.max(filters.limit ?? 48, 1), 100);
   const cursor = decodeCursor(filters.cursor);
   const text = filters.q?.trim().toLowerCase().slice(0, 200) || null;
+  // Counts only. Delete and archive check again and refuse when unknown.
+  const deck = (await deckUsesOrNull(db))?.uses;
   const rows = await db
     .prepare(
       `SELECT ${COLUMNS},
@@ -111,8 +133,10 @@ export async function listLibrary(
          AND (?3 IS NULL OR instr(lower(a.filename || ' ' || a.title_i18n || ' ' || a.alt_i18n || ' ' ||
                a.caption_i18n || ' ' || COALESCE(a.credit, '') || ' ' || a.tags_json), ?3) > 0)
          AND (?4 IS NULL
-           OR (?4 = 'used' AND EXISTS (SELECT 1 FROM media_usages u WHERE u.asset_id = a.id))
-           OR (?4 = 'unused' AND NOT EXISTS (SELECT 1 FROM media_usages u WHERE u.asset_id = a.id)))
+           OR (?4 = 'used') = (
+             EXISTS (SELECT 1 FROM media_usages u WHERE u.asset_id = a.id)
+             OR a.id IN (SELECT value FROM json_each(?9))))
+         AND (?10 = 0 OR a.kind <> 'image')
          AND (?5 = 0 OR (a.kind = 'image' AND (
                trim(COALESCE(json_extract(a.alt_i18n, '$.zh'), '')) = '' OR
                trim(COALESCE(json_extract(a.alt_i18n, '$.en'), '')) = '')))
@@ -129,13 +153,20 @@ export async function listLibrary(
       cursor?.createdAt ?? null,
       cursor?.id ?? null,
       limit + 1,
+      JSON.stringify([...(deck?.keys() ?? [])]),
+      !deck && filters.usage === "unused" ? 1 : 0,
     )
     .all<LibraryDbRow>();
-  const items = rows.results.slice(0, limit).map((row) => ({
-    asset: mediaAssetFromRow(row),
-    usageCount: row.usage_count,
-    publishedUsageCount: row.published_count,
-  }));
+  const items = rows.results.slice(0, limit).map((row) => {
+    const uses = deck?.get(row.id) ?? [];
+    return {
+      asset: mediaAssetFromRow(row),
+      usageUnknown: !deck && row.kind === "image",
+      usageCount: row.usage_count + uses.length,
+      publishedUsageCount:
+        row.published_count + uses.filter((use) => use.live).length,
+    };
+  });
   const last = items[items.length - 1];
   return {
     items,
@@ -347,6 +378,42 @@ export async function updateAssetMetadata(
   return updated;
 }
 
+/** The two-page document uses the picture. Nothing may take it away. */
+export class DeckUseError extends Error {
+  readonly uses: DeckPictureUse[];
+
+  constructor(uses: DeckPictureUse[]) {
+    super("media_asset_in_page_use");
+    this.name = "DeckUseError";
+    this.uses = uses;
+  }
+}
+
+/** Whether the document uses the picture is unknown, so nothing is changed. */
+export class DeckUnreadableError extends Error {
+  constructor(cause: unknown) {
+    super("media_asset_use_unknown", { cause });
+    this.name = "DeckUnreadableError";
+  }
+}
+
+/** Holds while the document still has the revision that was checked. */
+const DECK_UNCHANGED =
+  "(SELECT revision FROM page_documents WHERE id = 1) = ?2";
+
+/** Refuses a picture in use; otherwise the revision this was true for. */
+async function requireNoDeckUse(db: D1Database, id: string): Promise<number> {
+  let deck: DeckPictureUses;
+  try {
+    deck = await readDeckPictureUses(db);
+  } catch (error) {
+    throw new DeckUnreadableError(error);
+  }
+  const uses = deck.uses.get(id);
+  if (uses) throw new DeckUseError(uses);
+  return deck.revision;
+}
+
 async function setAssetArchived(
   db: D1Database,
   id: string,
@@ -354,19 +421,27 @@ async function setAssetArchived(
   now: Date = new Date(),
 ): Promise<MediaAsset> {
   const timestamp = now.toISOString();
-  const result = await db
-    .prepare(
-      archived
-        ? "UPDATE media_assets SET archived_at = ?2, updated_at = ?2 WHERE id = ?1 AND archived_at IS NULL"
-        : "UPDATE media_assets SET archived_at = NULL, updated_at = ?2 WHERE id = ?1",
-    )
-    .bind(id, timestamp)
-    .run();
+  if (archived) {
+    const revision = await requireNoDeckUse(db, id);
+    await db
+      .prepare(
+        `UPDATE media_assets SET archived_at = ?3, updated_at = ?3
+         WHERE id = ?1 AND archived_at IS NULL AND ${DECK_UNCHANGED}`,
+      )
+      .bind(id, revision, timestamp)
+      .run();
+  } else {
+    await db
+      .prepare(
+        "UPDATE media_assets SET archived_at = NULL, updated_at = ?2 WHERE id = ?1",
+      )
+      .bind(id, timestamp)
+      .run();
+  }
   const asset = await getAsset(db, id);
   if (!asset) throw new CmsError("not_found");
-  if ((result.meta.changes ?? 0) === 0 && archived && !asset.archivedAt) {
-    throw new CmsError("invalid_state");
-  }
+  // The document was saved or published after the check.
+  if (archived && !asset.archivedAt) throw new CmsError("stale_revision");
   return asset;
 }
 
@@ -395,14 +470,24 @@ export async function deleteAsset(
   if (published.length > 0) {
     throw new CmsError("media_asset_in_published_use", { usages: published });
   }
+  // Not acknowledgeable: deleting would leave the page without its picture.
+  const revision = await requireNoDeckUse(db, id);
   if (detail.usages.length > 0 && !options.acknowledgeDraftUsages) {
     throw new DraftUsageError(detail.usages);
   }
+  let deleted: unknown;
   try {
-    await db.prepare("DELETE FROM media_assets WHERE id = ?").bind(id).run();
+    deleted = await db
+      .prepare(
+        `DELETE FROM media_assets WHERE id = ?1 AND ${DECK_UNCHANGED} RETURNING id`,
+      )
+      .bind(id, revision)
+      .first();
   } catch (error) {
     mapD1Error(error);
   }
+  // The document was saved or published after the check: the file stays too.
+  if (!deleted) throw new CmsError("stale_revision");
   const { asset } = detail;
   if (bucket && asset.source === "r2" && asset.storageKey) {
     try {
@@ -422,6 +507,7 @@ export interface LibraryItemView {
   createdAt: string;
   archived: boolean;
   usageCount: number;
+  usageUnknown?: boolean;
   publishedUsageCount: number;
   missingAlt: boolean;
 }
@@ -459,6 +545,7 @@ function toItemView(row: LibraryRow, config: MediaConfig): LibraryItemView {
     createdAt: row.asset.createdAt,
     archived: row.asset.archivedAt !== null,
     usageCount: row.usageCount,
+    usageUnknown: row.usageUnknown,
     publishedUsageCount: row.publishedUsageCount,
     missingAlt: missingAlt(row.asset),
   };
@@ -566,6 +653,22 @@ function parseAssetMetadataForm(formData: FormData): AssetMetadataPatch {
 }
 
 function deleteError(error: unknown) {
+  if (error instanceof DeckUseError) {
+    const names = [...new Set(error.uses.map((use) => use.label))].join("、");
+    return actionError("media_asset_in_page_use", {
+      status: 409,
+      message: `網頁的草稿或已發布的版本正在使用這張圖，不能封存或刪除：${names}。請先換掉圖片並發布。`,
+      details: { uses: error.uses },
+    });
+  }
+  if (error instanceof DeckUnreadableError) {
+    console.warn("deck_picture_uses_unavailable");
+    return actionError("media_asset_use_unknown", {
+      status: 503,
+      message:
+        "現在讀不到網頁內容，無法確認有沒有用到這個檔案，所以沒有封存或刪除。請稍後再試。",
+    });
+  }
   if (error instanceof DraftUsageError) {
     return actionError("media_asset_in_draft_use", {
       status: 409,
@@ -682,6 +785,8 @@ export interface MediaDetailData {
   asset: MediaAsset;
   summary: MediaSummary;
   usages: MediaUsage[];
+  /** Uses in the two-page document. Null: unknown, so treat it as in use. */
+  deckUses?: DeckPictureUse[] | null;
   publicUrl: string | null;
   image: ImageSources | null;
   analysis: MediaAnalysisStatus;
@@ -701,6 +806,7 @@ export async function loadMediaDetail({
   const config = readMediaConfig(env);
   const detail = await getAssetWithUsages(db, params.id ?? "");
   if (!detail) throw new Response("Not Found", { status: 404 });
+  const deck = await deckUsesOrNull(db);
   const publicUrl = assetUrl(detail.asset, config);
   let analysable = false;
   if (publicUrl && detail.asset.kind === "audio") {
@@ -710,6 +816,7 @@ export async function loadMediaDetail({
     asset: detail.asset,
     summary: toMediaSummary(detail.asset, config),
     usages: detail.usages,
+    deckUses: deck && (deck.uses.get(detail.asset.id) ?? []),
     publicUrl,
     image:
       detail.asset.kind === "image"

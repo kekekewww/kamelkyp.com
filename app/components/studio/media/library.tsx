@@ -354,6 +354,8 @@ function Filters({ filters }: { filters: MediaLibraryData["filters"] }) {
 }
 
 function usageLabel(item: LibraryItemView): string {
+  if (item.usageUnknown)
+    return item.usageCount ? "使用中，總數待確認" : "使用情況待確認";
   if (item.usageCount === 0) return "未使用";
   return `用於 ${item.usageCount} 處`;
 }

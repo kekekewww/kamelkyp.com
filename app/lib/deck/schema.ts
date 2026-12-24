@@ -63,6 +63,10 @@ const recognition = z.strictObject({
     .refine((s) => s.length !== 10 || z.iso.date().safeParse(s).success),
   url: link.optional(),
   description: copy.optional(),
+  /** An award's place, e.g. 第一名. Older entries do not have it. */
+  rank: copy.optional(),
+  /** Small picture beside an award. Releases without it stay as they were. */
+  coverId: id.optional(),
 });
 function list<T extends z.ZodType<{ id: string }>>(schema: T) {
   return z

@@ -53,8 +53,8 @@ export function buildSecurityHeaders({
       "form-action 'self'",
       `script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com`,
       studio
-        ? "frame-src 'self' https://www.youtube-nocookie.com https://drive.google.com"
-        : "frame-src https://www.youtube-nocookie.com https://drive.google.com https://challenges.cloudflare.com",
+        ? "frame-src 'self' https://www.youtube-nocookie.com https://www.instagram.com https://drive.google.com"
+        : "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://drive.google.com https://challenges.cloudflare.com",
       "connect-src 'self' https://challenges.cloudflare.com",
       studio ? "media-src 'self' https: blob:" : "media-src 'self' https:",
       studio

@@ -25,8 +25,7 @@ interface AdminPriceVersion {
   effectiveFrom: string;
 }
 
-export async function publishPriceVersion(input: {
-  db: D1Database;
+interface PriceVersionInput {
   serviceId: ServiceId;
   baseTwd: number;
   perSongAfterFiveTwd: number;
@@ -46,54 +45,87 @@ export async function publishPriceVersion(input: {
    * `price_history_changed` is thrown.
    */
   expectedVersionCount?: number;
-}): Promise<AdminPriceVersion> {
-  if (!isServiceId(input.serviceId)) throw new Error("invalid_service_id");
-  const values = PriceInputSchema.parse(input);
-  const action = input.action ?? "publish";
-  const replacesVersionId = input.replacesVersionId ?? null;
-  if ((action === "publish") !== (replacesVersionId === null)) {
-    throw new Error("invalid_publish_action");
-  }
-  const id = crypto.randomUUID();
-  // One batch (a D1 transaction): the version and its publish metadata.
-  const [inserted] = await input.db.batch([
-    input.db
-      .prepare(
-        "INSERT INTO price_versions (id, service_id, base_twd, per_song_after_five_twd, " +
-          "student_discount_bps, rush_bps, consultation_bps, source_prep_bps, effective_from) " +
-          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 " +
-          "WHERE ?10 IS NULL OR " +
-          "(SELECT COUNT(*) FROM price_versions WHERE service_id = ?2) = ?10",
-      )
-      .bind(
-        id,
-        input.serviceId,
-        values.baseTwd,
-        values.perSongAfterFiveTwd,
-        values.studentDiscountBps,
-        values.rushBps,
-        values.consultationBps,
-        values.sourcePrepBps,
-        values.effectiveFrom,
-        input.expectedVersionCount ?? null,
+}
+
+export async function publishPriceVersion({
+  db,
+  ...input
+}: PriceVersionInput & { db: D1Database }): Promise<AdminPriceVersion> {
+  const [version] = await publishPriceVersions(db, [input]);
+  if (!version) throw new Error("invalid_publish_action");
+  return version;
+}
+
+/** Versions of different services, inserted together or not at all. */
+export async function publishPriceVersions(
+  db: D1Database,
+  inputs: readonly PriceVersionInput[],
+): Promise<AdminPriceVersion[]> {
+  const versions = inputs.map((input) => {
+    if (!isServiceId(input.serviceId)) throw new Error("invalid_service_id");
+    const values = PriceInputSchema.parse(input);
+    const action = input.action ?? "publish";
+    const replacesVersionId = input.replacesVersionId ?? null;
+    if ((action === "publish") !== (replacesVersionId === null)) {
+      throw new Error("invalid_publish_action");
+    }
+    return {
+      version: {
+        id: crypto.randomUUID() as string,
+        serviceId: input.serviceId,
+        ...values,
+      },
+      publishedAt: input.publishedAt ?? new Date().toISOString(),
+      action,
+      replacesVersionId,
+    };
+  });
+  const first = versions[0]?.version.id;
+  if (!first) return [];
+  const expected = JSON.stringify(
+    Object.fromEntries(
+      inputs.flatMap(({ serviceId, expectedVersionCount }) =>
+        expectedVersionCount === undefined
+          ? []
+          : [[serviceId, expectedVersionCount]],
       ),
-    input.db
-      .prepare(
-        "INSERT INTO price_version_publications " +
-          "(version_id, published_at, action, replaces_version_id) " +
-          "SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM price_versions WHERE id = ?1)",
-      )
-      .bind(
-        id,
-        input.publishedAt ?? new Date().toISOString(),
-        action,
-        replacesVersionId,
-      ),
-  ]);
-  if (!inserted?.meta.changes) throw new Error("price_history_changed");
-  return {
-    id,
-    serviceId: input.serviceId,
-    ...values,
-  };
+    ),
+  );
+  // One batch (a D1 transaction). The first insert checks every count, the
+  // others follow it; publish metadata follows its version.
+  const results = await db.batch(
+    versions.flatMap(({ version, publishedAt, action, replacesVersionId }) => [
+      db
+        .prepare(
+          "INSERT INTO price_versions (id, service_id, base_twd, per_song_after_five_twd, " +
+            "student_discount_bps, rush_bps, consultation_bps, source_prep_bps, effective_from) " +
+            "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 WHERE " +
+            (version.id === first
+              ? "NOT EXISTS (SELECT 1 FROM json_each(?10) e WHERE e.value <> " +
+                "(SELECT COUNT(*) FROM price_versions v WHERE v.service_id = e.key))"
+              : "EXISTS (SELECT 1 FROM price_versions WHERE id = ?10)"),
+        )
+        .bind(
+          version.id,
+          version.serviceId,
+          version.baseTwd,
+          version.perSongAfterFiveTwd,
+          version.studentDiscountBps,
+          version.rushBps,
+          version.consultationBps,
+          version.sourcePrepBps,
+          version.effectiveFrom,
+          version.id === first ? expected : first,
+        ),
+      db
+        .prepare(
+          "INSERT INTO price_version_publications " +
+            "(version_id, published_at, action, replaces_version_id) " +
+            "SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM price_versions WHERE id = ?1)",
+        )
+        .bind(version.id, publishedAt, action, replacesVersionId),
+    ]),
+  );
+  if (!results[0]?.meta.changes) throw new Error("price_history_changed");
+  return versions.map(({ version }) => version);
 }

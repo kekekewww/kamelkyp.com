@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { findBrandViolations } from "../cms/brand-guard.server";
 import { type Site, SiteSchema } from "./schema";
+import {
+  applyUnits,
+  type Collection,
+  rows,
+  UNIT,
+  visible,
+  withStops,
+} from "./site";
 
 export async function switches(db: D1Database) {
   const row = await db
@@ -26,21 +34,28 @@ export async function readDraft(db: D1Database) {
     publishedId: row.published_id,
   };
 }
-export async function readPublished(db: D1Database): Promise<Site | null> {
+/** The release visitors get, stops included, with its unlisted items. */
+export async function readLive(db: D1Database): Promise<Site | null> {
   const row = await db
     .prepare("SELECT snapshot, muted FROM deck_published")
     .first<{ snapshot: string; muted: string }>();
   if (!row) return null;
-  const site = SiteSchema.parse(JSON.parse(row.snapshot));
-  const muted = new Set<string>(JSON.parse(row.muted));
-  site.home.tracks = site.home.tracks.filter((t) => t.listed);
-  for (const t of site.home.tracks) if (muted.has(t.id)) t.playable = false;
-  site.home.videos = site.home.videos.filter((v) => v.listed);
-  site.software.projects = site.software.projects.filter((p) => p.listed);
-  site.software.recognitions = site.software.recognitions.filter(
-    (r) => r.listed,
+  return withStops(
+    SiteSchema.parse(JSON.parse(row.snapshot)),
+    JSON.parse(row.muted) as string[],
   );
-  return site;
+}
+export async function readPublished(db: D1Database): Promise<Site | null> {
+  const site = await readLive(db);
+  return site && visible(site);
+}
+export async function readVersion(db: D1Database, id: string): Promise<Site> {
+  const snapshot = await db
+    .prepare("SELECT snapshot FROM publish_versions WHERE id=?")
+    .bind(id)
+    .first<string>("snapshot");
+  if (!snapshot) fail(404);
+  return SiteSchema.parse(JSON.parse(snapshot));
 }
 export async function history(db: D1Database) {
   return (
@@ -52,20 +67,27 @@ export async function history(db: D1Database) {
   ).results;
 }
 const revision = z.int().nonnegative();
+const target = z.strictObject({
+  collection: z.enum(["tracks", "videos", "projects", "recognitions"]),
+  id: z.string().min(1).max(96),
+});
 const command = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("save"), revision, site: SiteSchema }),
-  z.strictObject({ op: z.literal("publish"), revision }),
+  z.strictObject({
+    op: z.literal("publish"),
+    revision,
+    /** Only these changes (see site.ts). Without it, the whole draft. */
+    units: z.array(z.string().regex(UNIT)).min(1).max(3000).optional(),
+  }),
+  // Both change what visitors see at once and keep every other draft edit.
+  z.strictObject({ op: z.literal("withdraw"), revision, item: target }),
+  z.strictObject({ op: z.literal("rollback"), revision, version: z.uuid() }),
   z.strictObject({
     op: z.literal("restore"),
     revision,
     version: z.uuid(),
     page: z.enum(["home", "software"]).optional(),
-    item: z
-      .strictObject({
-        collection: z.enum(["tracks", "videos", "projects", "recognitions"]),
-        id: z.string().min(1).max(96),
-      })
-      .optional(),
+    item: target.optional(),
   }),
 ]);
 function fail(status: number): never {
@@ -80,14 +102,87 @@ async function validateAudio(db: D1Database, site: Site) {
         .filter((id) => id !== null),
     ),
   ];
+  const videos = [
+    ...new Set(
+      site.home.videos
+        .filter((v) => v.source === "file")
+        .map((v) => v.sourceId),
+    ),
+  ];
+  if (videos.length) {
+    const count = await db
+      .prepare(
+        "SELECT count(*) AS n FROM deck_audio WHERE mime_type LIKE 'video/%' AND id IN (SELECT value FROM json_each(?))",
+      )
+      .bind(JSON.stringify(videos))
+      .first<number>("n");
+    if (count !== videos.length) fail(422);
+  }
   if (!ids.length) return;
   const count = await db
     .prepare(
-      "SELECT count(*) AS n FROM deck_audio WHERE id IN (SELECT value FROM json_each(?))",
+      "SELECT count(*) AS n FROM deck_audio WHERE mime_type LIKE 'audio/%' AND id IN (SELECT value FROM json_each(?))",
     )
     .bind(JSON.stringify(ids))
     .first<number>("n");
   if (count !== ids.length) fail(422);
+}
+
+function find(site: Site, collection: Collection, id: string) {
+  return (rows(site, collection) as { id: string; listed: boolean }[]).find(
+    (row) => row.id === id,
+  );
+}
+
+/** Songs stopped now or before they were deleted. */
+async function stopped(db: D1Database, draft: Site) {
+  const muted = await db
+    .prepare("SELECT muted FROM page_documents WHERE id=1")
+    .first<string>("muted");
+  const off = [await readLive(db), draft].flatMap((site) =>
+    site ? site.home.tracks.filter((t) => !t.playable).map((t) => t.id) : [],
+  );
+  return [...new Set([...(JSON.parse(muted ?? "[]") as string[]), ...off])];
+}
+
+type State = Awaited<ReturnType<typeof readDraft>>;
+/** Adds one immutable version and points visitors to it, or changes nothing. */
+async function release(
+  db: D1Database,
+  state: State,
+  next: Site,
+  draft = state.site,
+) {
+  const parsed = SiteSchema.safeParse(next);
+  if (!parsed.success || !SiteSchema.safeParse(draft).success) fail(422);
+  if (findBrandViolations(parsed.data).length) fail(422);
+  await validateAudio(db, parsed.data);
+  // The release says itself which of its songs play. A stop of a song that is
+  // gone is remembered, in case an old version brings the song back.
+  const present = new Set(parsed.data.home.tracks.map((t) => t.id));
+  const muted = (await stopped(db, state.site)).filter(
+    (id) => !present.has(id),
+  );
+  const version = crypto.randomUUID();
+  const [insert, update] = await db.batch([
+    db
+      .prepare(
+        "INSERT INTO publish_versions(id,revision,snapshot) SELECT ?,revision+1,? FROM page_documents WHERE id=1 AND revision=?",
+      )
+      .bind(version, JSON.stringify(parsed.data), state.revision),
+    db
+      .prepare(
+        "UPDATE page_documents SET published_id=?,draft=?,revision=revision+1,muted=? WHERE id=1 AND revision=?",
+      )
+      .bind(
+        version,
+        JSON.stringify(draft),
+        JSON.stringify(muted),
+        state.revision,
+      ),
+  ]);
+  if (!insert.meta.changes || !update.meta.changes) fail(409);
+  return { site: draft, revision: state.revision + 1, publishedId: version };
 }
 
 // A single optimistic revision protects both pages and their list order.
@@ -98,44 +193,41 @@ export async function changeSite(db: D1Database, input: unknown) {
   const cmd = parsed.data;
   const state = await readDraft(db);
   if (state.revision !== cmd.revision) fail(409);
-  if (cmd.op === "publish") {
-    if (findBrandViolations(state.site).length) fail(422);
-    await validateAudio(db, state.site);
-    const version = crypto.randomUUID();
-    const [insert, update] = await db.batch([
-      db
-        .prepare(
-          "INSERT INTO publish_versions(id,revision,snapshot) SELECT ?,revision+1,draft FROM page_documents WHERE id=1 AND revision=?",
-        )
-        .bind(version, cmd.revision),
-      db
-        .prepare(
-          "UPDATE page_documents SET published_id=?,revision=revision+1,muted='[]' WHERE id=1 AND revision=?",
-        )
-        .bind(version, cmd.revision),
-    ]);
-    if (!insert.meta.changes || !update.meta.changes) fail(409);
-    return { ...state, revision: cmd.revision + 1, publishedId: version };
+  if (cmd.op === "publish")
+    return release(
+      db,
+      state,
+      cmd.units
+        ? applyUnits(await readLive(db), state.site, cmd.units)
+        : state.site,
+    );
+  if (cmd.op === "withdraw") {
+    const live = await readLive(db);
+    const { collection, id } = cmd.item;
+    const hide = (from: Site) => {
+      const site = structuredClone(from);
+      const row = find(site, collection, id);
+      if (row) row.listed = false;
+      return site;
+    };
+    if (!live || !find(live, collection, id)) fail(404);
+    return release(db, state, hide(live), hide(state.site));
+  }
+  if (cmd.op === "rollback") {
+    const old = await readVersion(db, cmd.version);
+    // Going back never restarts a song the owner stopped since.
+    return release(db, state, withStops(old, await stopped(db, state.site)));
   }
   let site: Site;
   if (cmd.op === "restore") {
-    const snapshot = await db
-      .prepare("SELECT snapshot FROM publish_versions WHERE id=?")
-      .bind(cmd.version)
-      .first<string>("snapshot");
-    if (!snapshot) fail(404);
-    const old = SiteSchema.parse(JSON.parse(snapshot));
+    const old = await readVersion(db, cmd.version);
     if (cmd.item) {
       if (cmd.page) fail(422);
       const { collection, id } = cmd.item;
-      const rows = (s: Site) =>
-        collection === "tracks" || collection === "videos"
-          ? s.home[collection]
-          : s.software[collection];
-      const item = rows(old).find((row) => row.id === id);
+      const item = find(old, collection, id);
       if (!item) fail(404);
       const draft = structuredClone(state.site);
-      const current: { id: string }[] = rows(draft);
+      const current: { id: string }[] = rows(draft, collection);
       const index = current.findIndex((row) => row.id === id);
       if (index < 0) current.push(item);
       else current[index] = item;

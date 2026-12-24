@@ -104,7 +104,7 @@ test("the home attention row deep-links to the student price queue", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openStudio(page, "/studio");
+  await openStudio(page, "/studio/overview");
   await page.getByRole("link", { name: "確認學生價" }).click();
   await expect(page).toHaveURL(/\/studio\/commissions#student-reviews$/);
   const section = page.locator("#student-reviews");

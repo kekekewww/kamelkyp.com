@@ -8,12 +8,17 @@ import {
   changeSite,
   history,
   readDraft,
+  readLive,
+  readVersion,
   switches,
 } from "../../../lib/deck/store.server";
-export const loader = withOwner(async ({ db }) => {
+export const loader = withOwner(async ({ db, request }) => {
+  const version = new URL(request.url).searchParams.get("version");
+  if (version) return json({ site: await readVersion(db, version) });
   const draft = await readDraft(db);
   return json({
     ...draft,
+    live: await readLive(db),
     analysis: await analysisFor(db, draft.site),
     versions: await history(db),
     switches: await switches(db),

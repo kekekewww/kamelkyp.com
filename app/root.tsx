@@ -10,10 +10,18 @@ import {
   ScrollRestoration,
   useLocation,
   useRouteError,
+  useRouteLoaderData,
 } from "react-router";
 import type { Route } from "./+types/root";
+import contactStyles from "./components/deck/contact.css?url";
+import { DeckError } from "./components/deck/error";
+import deckStyles from "./components/deck/home.css?url";
+import machineStyles from "./components/deck/music.css?url";
+import sharedStyles from "./components/deck/shared.css?url";
+import softwareStyles from "./components/deck/software.css?url";
 import { PlaybackProvider } from "./components/media/playback-provider";
 import { RevealRoot } from "./components/motion/reveal-root";
+import { cloudflareContext } from "./lib/cloudflare/context";
 import { getSiteCopy } from "./lib/i18n/copy";
 import { localePath } from "./lib/i18n/path";
 import { MotionTierSync } from "./lib/motion/reduced-motion";
@@ -31,8 +39,11 @@ import servicesPageStyles from "./styles/pages/services.css?url";
 import workPageStyles from "./styles/pages/work.css?url";
 import writingPageStyles from "./styles/pages/writing.css?url";
 import tokenStyles from "./styles/tokens.css?url";
-
-export const links: Route.LinksFunction = () => [
+export function loader({ context }: Route.LoaderArgs) {
+  const { deck, env } = context.get(cloudflareContext);
+  return { deck, origin: deck ? env.APP_ORIGIN : undefined };
+}
+const legacyStyles = [
   { rel: "stylesheet", href: tokenStyles },
   { rel: "stylesheet", href: globalStyles },
   { rel: "stylesheet", href: layoutStyles },
@@ -51,6 +62,24 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const deck = useRouteLoaderData<typeof loader>("root")?.deck;
+  const error = useRouteError();
+  // The owner's page frame looks like the public page it edits, and the editor
+  // around it brings its own styles.
+  const frame = /^\/studio\/preview\/page\//i.test(location.pathname);
+  const editor = /^\/studio\/edit\/?$/i.test(location.pathname);
+  const software =
+    (deck || frame) &&
+    !error &&
+    /^\/(zh|en|studio\/preview\/page)\/software\/?$/i.test(location.pathname);
+  const styles =
+    editor && !error
+      ? []
+      : deck || (frame && !error)
+        ? software
+          ? [softwareStyles, sharedStyles]
+          : [deckStyles, machineStyles, contactStyles, sharedStyles]
+        : legacyStyles.map((s) => s.href);
   // Studio chrome is Traditional Chinese, so Studio pages are zh-Hant like
   // /zh (content fields carry their own lang attributes); preview pages
   // render public content in the previewed locale (?locale).
@@ -70,11 +99,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#090D12" />
+        {deck ? (
+          <meta name="theme-color" content="#D9E0E3" />
+        ) : (
+          <meta name="theme-color" content="#090D12" />
+        )}
         <Meta />
         <Links nonce="" />
+        {styles.map((href) => (
+          <link key={href} rel="stylesheet" href={href} />
+        ))}
       </head>
-      <body>
+      <body
+        className={
+          deck || frame
+            ? software
+              ? "v-a"
+              : error ||
+                  (!frame &&
+                    location.pathname.split("/").filter(Boolean).length > 1)
+                ? "deck-sub"
+                : undefined
+            : undefined
+        }
+      >
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -84,6 +132,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  if (useRouteLoaderData<typeof loader>("root")?.deck) return <Outlet />;
   return (
     <PlaybackProvider>
       <MotionTierSync />
@@ -100,6 +149,9 @@ export function ErrorBoundary() {
   const locale = location.pathname.startsWith("/en") ? "en" : "zh";
   const copy = getSiteCopy(locale);
   const status = isRouteErrorResponse(error) ? error.status : 500;
+  const info = useRouteLoaderData<typeof loader>("root");
+  if (info?.deck)
+    return <DeckError lang={locale} status={status} origin={info.origin} />;
   const notFound = status === 404;
   const title = notFound ? copy.error404Title : copy.errorGenericTitle;
 

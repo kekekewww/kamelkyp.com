@@ -240,9 +240,8 @@ export function DeckPanel({
                 <button
                   type="button"
                   className="studio-btn studio-btn--primary"
-                  disabled={
-                    !track.playable || busy || (selected && state.loading)
-                  }
+                  disabled={!track.playable || busy}
+                  aria-busy={selected && state.loading}
                   onClick={() => player.toggle(track, ticket)}
                 >
                   {!track.playable
@@ -266,7 +265,7 @@ export function DeckPanel({
                           key={side}
                           className={`studio-btn studio-btn--${state.side === side ? "primary" : "secondary"}`}
                           aria-pressed={state.side === side}
-                          disabled={state.loading || busy}
+                          disabled={busy}
                           onClick={() => {
                             if (state.side !== side)
                               void player.select(track, side, ticket);
@@ -288,7 +287,7 @@ export function DeckPanel({
                     value={state.seconds}
                     aria-label="播放進度"
                     aria-valuetext={time(state.seconds)}
-                    disabled={state.loading || !state.duration || busy}
+                    disabled={!state.duration || busy}
                     onChange={(e) =>
                       player.seek(track, e.currentTarget.valueAsNumber, ticket)
                     }

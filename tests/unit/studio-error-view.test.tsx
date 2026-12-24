@@ -43,7 +43,9 @@ describe("Studio error view", () => {
     expect(html).toContain(
       ">請重新整理頁面再試一次。這個分頁中未儲存的編輯會保留。<",
     );
-    expect(html).toMatch(/<a[^>]*href="\/studio"[^>]*>回到 Studio 總覽<\/a>/);
+    expect(html).toMatch(
+      /<a[^>]*href="\/studio\/overview"[^>]*>回到 Studio 總覽<\/a>/,
+    );
     expect(html).not.toContain("重新登入");
   });
 
@@ -51,7 +53,9 @@ describe("Studio error view", () => {
     const html = render(404);
     expect(html).toContain(">找不到這個 Studio 頁面<");
     expect(html).toContain(">請檢查網址，或回到 Studio 總覽。<");
-    expect(html).toMatch(/<a[^>]*href="\/studio"[^>]*>回到 Studio 總覽<\/a>/);
+    expect(html).toMatch(
+      /<a[^>]*href="\/studio\/overview"[^>]*>回到 Studio 總覽<\/a>/,
+    );
   });
 
   it("shows the sign-in view as a full-page link back to the attempted page", () => {

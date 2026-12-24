@@ -1,4 +1,5 @@
 export interface Env {
+  DECK_PREVIEW?: string;
   DB: D1Database;
   SUBMISSION_RATE_LIMITER: RateLimit;
   TURNSTILE_SECRET: string;

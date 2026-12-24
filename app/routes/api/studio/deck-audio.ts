@@ -13,6 +13,19 @@ export const action = withOwnerMutation(async ({ request, env }) => {
       await ticket(env, true, await request.json().catch(() => null)),
     );
   if (request.method !== "PUT") throw new Response(null, { status: 405 });
+  if (request.headers.get("Content-Type")?.startsWith("video/"))
+    return json(
+      await uploadAudio(
+        env,
+        request,
+        {
+          durationMs: Number(request.headers.get("X-Duration-Ms")),
+          waveform: [0],
+          volume: 0,
+        },
+        "video",
+      ),
+    );
   const peaks = request.headers.get("X-Peaks") ?? "";
   if (
     !/^[A-Za-z0-9+/]{1,48000}={0,2}$/.test(peaks) ||

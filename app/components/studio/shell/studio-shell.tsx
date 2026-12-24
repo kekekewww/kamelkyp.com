@@ -12,7 +12,11 @@ import { activeNavItem, GO_TO_SHORTCUTS, STUDIO_NAV } from "./nav";
 
 function StudioWordmark() {
   return (
-    <Link className="studio-wordmark" to="/studio" aria-label="KAMEL STUDIO">
+    <Link
+      className="studio-wordmark"
+      to="/studio/overview"
+      aria-label="KAMEL STUDIO"
+    >
       <span className="studio-wordmark__brand" aria-hidden="true">
         Kamel
       </span>
@@ -164,6 +168,9 @@ export function StudioShell({
           ))}
         </nav>
         <div className="studio-sidebar__foot">
+          <a className="studio-nav__link" href="/studio/edit">
+            <span>直接改網頁</span>
+          </a>
           <a
             className="studio-nav__link"
             href="/studio/preview/home?drafts=1"

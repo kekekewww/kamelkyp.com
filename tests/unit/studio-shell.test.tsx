@@ -42,7 +42,7 @@ describe("Studio navigation", () => {
 
   it("keeps every go-to shortcut key", () => {
     expect([...GO_TO_SHORTCUTS]).toEqual([
-      ["h", "/studio"],
+      ["h", "/studio/overview"],
       ["p", "/studio/projects"],
       ["m", "/studio/music"],
       ["r", "/studio/recognition"],
@@ -56,7 +56,7 @@ describe("Studio navigation", () => {
   });
 
   it("resolves the active item by the longest matching path", () => {
-    expect(activeNavItem("/studio")?.label).toBe("總覽");
+    expect(activeNavItem("/studio/overview")?.label).toBe("總覽");
     expect(activeNavItem("/studio/projects/new")?.label).toBe("作品");
     expect(activeNavItem("/studio/services/abc")?.label).toBe("服務");
     expect(activeNavItem("/studio/services/pricing")?.label).toBe("價格");

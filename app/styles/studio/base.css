@@ -1151,6 +1151,33 @@
   padding-inline: var(--space-2);
 }
 
+/* Phones: the order controls and row menu would squeeze the title column to
+   nothing, so the controls take their own line and title and badges span the
+   link. DOM order is kept. Project rows have their own rules (projects.css). */
+@media (max-width: 767px) {
+  .studio-row:not(.projects-list *) {
+    flex-wrap: wrap;
+  }
+
+  .studio-row:not(.projects-list *) > .studio-row__handle {
+    flex-basis: 100%;
+  }
+
+  /* The spacer only aligns columns; on its own line it would be a blank row. */
+  .studio-row > .studio-row__handle:has(> .p3-handle-spacer) {
+    display: none;
+  }
+
+  .studio-row__link:not(.projects-list *) > .studio-row__title,
+  .studio-row__link:not(.projects-list *) > .studio-row__badges {
+    grid-column: 1 / -1;
+  }
+
+  .studio-row__link:not(.projects-list *) > .studio-row__title {
+    overflow-wrap: anywhere;
+  }
+}
+
 .studio-order {
   display: flex;
   align-items: center;

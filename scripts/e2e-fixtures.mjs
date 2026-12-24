@@ -1,17 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-/*
- * The e2e database fixtures: the one list that both the loopback runner
- * (scripts/run-loopback-e2e.mjs, a local D1) and the preview workflow
- * (.github/workflows/deploy-preview.yml, the remote preview D1) apply.
- *
- * The preview D1 is shared by every pull request's preview run and is never
- * reset. Each seed therefore first removes what an interrupted run left
- * behind, so seeding again is always safe. It only writes rows it owns
- * (`e2e-*` ids), or it saves the rows it replaces so that its cleanup can
- * put them back (terms-e2e.sql). The workflow runs one preview at a time.
- */
+// Fixtures publish synthetic documents and must stay on local D1.
 export const E2E_DATABASE = "kamelkyp-preview";
 
 /** Applied in this order; the first failure stops the seeding. */
@@ -32,11 +22,12 @@ export const CLEANUP_FILES = [
 
 const wranglerCli = "node_modules/wrangler/bin/wrangler.js";
 
-/**
- * `wrangler d1 execute` for one fixture file. `target` is `["--remote"]` or
- * `["--local", "--config", <generated config>]`.
- */
 export function executeFixture(file, target, env = process.env) {
+  if (
+    !target.includes("--local") ||
+    target.some((arg) => arg.startsWith("--remote"))
+  )
+    throw new Error("local_fixtures_only");
   const result = spawnSync(
     process.execPath,
     [wranglerCli, "d1", "execute", E2E_DATABASE, ...target, "--file", file],
@@ -63,7 +54,7 @@ export function cleanupFixtures(target, env) {
   return failed;
 }
 
-// CLI for the preview workflow: node scripts/e2e-fixtures.mjs <seed|cleanup> --remote
+// Local fixture CLI.
 // Wrangler defaults to the local D1, so the target is always explicit.
 if (
   process.argv[1] &&
@@ -72,10 +63,11 @@ if (
   const [command, ...target] = process.argv.slice(2);
   if (
     !["seed", "cleanup"].includes(command) ||
-    !(target.includes("--remote") || target.includes("--local"))
+    !target.includes("--local") ||
+    target.some((arg) => arg.startsWith("--remote"))
   ) {
     console.error(
-      "usage: node scripts/e2e-fixtures.mjs <seed|cleanup> <--remote | --local --config <file>>",
+      "usage: node scripts/e2e-fixtures.mjs <seed|cleanup> --local --config <file>",
     );
     process.exit(2);
   }

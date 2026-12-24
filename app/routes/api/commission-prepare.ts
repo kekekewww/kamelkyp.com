@@ -7,6 +7,7 @@ import {
 } from "../../lib/commission/availability.server";
 import { prepareSubmission } from "../../lib/commission/prepare-submission.server";
 import { enforceSubmissionRateLimit } from "../../lib/commission/submission-rate-limit.server";
+import { previewDeck } from "../../lib/deck/gate.server";
 import { isLocale, type Locale } from "../../lib/i18n/locale";
 import { isServiceId } from "../../lib/services/service-id";
 
@@ -93,7 +94,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     const parsed = EnvelopeSchema.parse(rawEnvelope);
     if (!isLocale(parsed.locale)) throw new Error("locale_invalid");
     locale = parsed.locale;
-    if (!(await isCommissionEnabled(env.DB)))
+    if (previewDeck(env) || !(await isCommissionEnabled(env.DB)))
       return commissionClosedResponse(locale);
     if (
       typeof parsed.draft === "object" &&

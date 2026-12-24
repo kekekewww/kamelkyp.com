@@ -3,6 +3,7 @@ import { deleteOrphanAttempts } from "../app/lib/cases/retention.server";
 import { createCloudflareContextProvider } from "../app/lib/cloudflare/context";
 import { rebuildAllUsages } from "../app/lib/cms/db/usage.server";
 import { cleanupPendingUploads } from "../app/lib/cms/media/cleanup.server";
+import { deckEnabled, destination } from "../app/lib/deck/gate.server";
 import type { Env } from "../app/lib/env.server";
 import { refreshFxRate } from "../app/lib/pricing/fx-repository.server";
 import { createCspNonce } from "../app/lib/security/csp-nonce.server";
@@ -19,6 +20,7 @@ import {
   deploymentMode,
   isIndexableRequest,
 } from "../app/lib/seo/origin.server";
+import { canonicalPath } from "../app/lib/seo/urls";
 
 const requestHandler = createRequestHandler(
   async () => {
@@ -40,12 +42,28 @@ export default {
     const nonce = createCspNonce();
     const requestId = request.headers.get("cf-ray") ?? crypto.randomUUID();
     let response: Response;
+    const path = canonicalPath(url.pathname);
+    const deck =
+      (path === "/" ||
+        /^\/(zh|en)(\/|\.|$)/.test(path) ||
+        path === "/sitemap.xml") &&
+      !/^\/(zh|en)\/commission\/success/.test(path) &&
+      (await deckEnabled(env).catch(() => false));
+    const to = deck ? destination(path) : null;
 
     try {
-      response = await requestHandler(
-        request,
-        createCloudflareContextProvider(env, ctx, { nonce, requestId }),
-      );
+      response =
+        to && !path.endsWith(".data")
+          ? new Response(null, { status: 302, headers: { Location: to } })
+          : await requestHandler(
+              request,
+              createCloudflareContextProvider(
+                env,
+                ctx,
+                { nonce, requestId },
+                deck,
+              ),
+            );
     } catch {
       safeErrorLog({
         code: "request_failed",
@@ -70,7 +88,7 @@ export default {
       headers.set(name, value);
     }
     headers.set("X-Request-ID", requestId);
-    if (requiresNoStore(url.pathname, response.status)) {
+    if (deck || requiresNoStore(url.pathname, response.status)) {
       headers.set("Cache-Control", "no-store");
     }
 

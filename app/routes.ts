@@ -16,7 +16,7 @@ export default [
   // root's middleware, so it covers the shell and the preview branch alike.
   route("studio", "routes/studio/root.tsx", [
     layout("routes/studio/shell.tsx", [
-      index("routes/studio/home.tsx"),
+      route("overview", "routes/studio/overview.tsx"),
       route("projects", "routes/studio/projects/list.tsx"),
       route("projects/new", "routes/studio/projects/new.tsx"),
       route("projects/:id", "routes/studio/projects/edit.tsx"),
@@ -60,6 +60,9 @@ export default [
       ),
       route("commissions/cleanup", "routes/studio/commissions/cleanup.ts"),
     ]),
+    index("routes/studio/home.tsx"),
+    route("edit", "routes/studio/edit.tsx"),
+    route("preview/page/:page", "routes/studio/preview/page.tsx"),
     route("preview", "routes/studio/preview/layout.tsx", [
       route("home", "routes/studio/preview/home.tsx"),
       route("projects/:id", "routes/studio/preview/project.tsx"),
@@ -71,8 +74,11 @@ export default [
     ]),
   ]),
   route("api/deck/audio", "routes/api/deck.ts"),
+  route("api/deck/picture/:id", "routes/api/deck-picture.ts"),
+  route("api/studio/business", "routes/api/studio/business-panel.ts"),
   route("api/studio/deck", "routes/api/studio/deck.ts"),
   route("api/studio/deck/audio", "routes/api/studio/deck-audio.ts"),
+  route("api/studio/deck/picture/:id", "routes/api/studio/deck-picture.ts"),
   route("api/studio/session", "routes/api/studio/session.ts"),
   route("api/studio/slug-check", "routes/api/studio/slug-check.ts"),
   route("api/studio/media-search", "routes/api/studio/media-search.ts"),
@@ -111,6 +117,8 @@ export default [
   index("routes/language-redirect.tsx"),
   route(":lang", "routes/public/layout.tsx", [
     index("routes/public/home.tsx"),
+    route("software", "routes/public/software.tsx"),
+    route("*", "routes/public/missing.tsx"),
     route("commission", "routes/public/commission-index.tsx"),
     route("commission/success", "routes/public/commission-success.tsx"),
     route("commission/:category", "routes/public/commission-category.tsx"),

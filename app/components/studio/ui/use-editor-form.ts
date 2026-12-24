@@ -177,6 +177,8 @@ export function useEditorForm({
         baseline.current = snapshot();
         setDirty(false);
         writeBackup(key, null);
+        // Nothing is backed up now, so the next edit must not wait its turn.
+        lastBackup.current = 0;
         setBackup(null);
         dispatch({ type: "success", at: new Date().toISOString() });
       }

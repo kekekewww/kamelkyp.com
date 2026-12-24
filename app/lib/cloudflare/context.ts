@@ -2,6 +2,7 @@ import { createContext, RouterContextProvider } from "react-router";
 import type { Env } from "../env.server";
 
 interface CloudflareContextValue {
+  deck?: boolean;
   env: Env;
   ctx: ExecutionContext;
   security: {
@@ -16,8 +17,14 @@ export function createCloudflareContextProvider(
   env: Env,
   ctx: ExecutionContext,
   security: CloudflareContextValue["security"],
+  deck = false,
 ) {
   const provider = new RouterContextProvider();
-  provider.set(cloudflareContext, { env, ctx, security });
+  provider.set(cloudflareContext, {
+    env,
+    ctx,
+    security,
+    ...(deck ? { deck } : {}),
+  });
   return provider;
 }

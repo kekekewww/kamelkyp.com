@@ -7,8 +7,12 @@ import {
   isCommissionEnabled,
 } from "../../app/lib/commission/availability.server";
 import { CommissionDraftSchema } from "../../app/lib/commission/schema";
-import { TERM_DOCUMENT_IDS } from "../../app/lib/commission/term-outline";
+import {
+  SERVICE_TERM_DOCUMENT,
+  TERM_DOCUMENT_IDS,
+} from "../../app/lib/commission/term-outline";
 import type { Env } from "../../app/lib/env.server";
+import { SERVICE_IDS, type ServiceId } from "../../app/lib/services/service-id";
 import { action as prepare } from "../../app/routes/api/commission-prepare";
 import { action as submit } from "../../app/routes/api/commission-submit";
 import { loader } from "../../app/routes/public/commission-service";
@@ -64,9 +68,43 @@ beforeAll(async () => {
     .run();
 });
 
-function args(locale: string, endpoint: string) {
+function serviceDetails(service: ServiceId) {
+  const song = { order: 1, url: "https://example.com/source" };
+  const transition = { targetDuration: "1:00", transitionStyle: "Test" };
+  switch (service) {
+    case "simple_transition":
+      return {
+        ...transition,
+        songs: [{ ...song, transitionAt: "0:30" }],
+        sequenceConfirmed: true,
+        seamless: true,
+        consultation: false,
+      };
+    case "edit_transition":
+      return {
+        ...transition,
+        songs: [{ ...song, segmentDuration: "1:00", transitionPoint: "0:30" }],
+        referenceUrls: [],
+        cuts: "",
+        reorderNotes: "",
+        tempoPitchNotes: "",
+        introOutroNotes: "",
+        effectNotes: "",
+      };
+    default:
+      return {
+        genre: "Test",
+        referenceUrls: ["https://example.com/reference"],
+        bpm: "unknown",
+        key: "unknown",
+        direction: "test",
+      };
+  }
+}
+
+function args(locale: string, endpoint: string, serviceId: ServiceId) {
   const draft = CommissionDraftSchema.parse({
-    serviceId: "full_mix",
+    serviceId,
     displayName: "Test",
     email: "test@example.com",
     contacts: [{ platform: "Test", account: "test" }],
@@ -81,11 +119,7 @@ function args(locale: string, endpoint: string) {
     portfolioConsent: false,
     rush: false,
     sourcePrep: false,
-    genre: "Test",
-    referenceUrls: ["https://example.com/reference"],
-    bpm: "unknown",
-    key: "unknown",
-    direction: "test",
+    ...serviceDetails(serviceId),
   });
   return {
     request: new Request(`https://example.com/api/commission/${endpoint}`, {
@@ -97,9 +131,11 @@ function args(locale: string, endpoint: string) {
       body: JSON.stringify({
         locale,
         draft,
-        termVersionIds: ["common", "full-mix", "privacy"].map(
-          (doc) => `test-${doc}-${locale}`,
-        ),
+        termVersionIds: [
+          "common",
+          SERVICE_TERM_DOCUMENT[serviceId],
+          "privacy",
+        ].map((doc) => `test-${doc}-${locale}`),
         termsAccepted: true,
         turnstileToken: "test",
       }),
@@ -149,17 +185,19 @@ it("keeps all eight wizard URLs and both actions closed despite complete publica
             } as unknown as LoaderFunctionArgs),
           ).rejects.toMatchObject({ status: 404 });
         }
-        for (const [endpoint, action] of [
-          ["prepare", prepare],
-          ["submit", submit],
-        ] as const) {
-          const response = await action(args(lang, endpoint));
-          expect(response.status).toBe(403);
-          expect(await response.json()).toMatchObject({
-            ok: false,
-            error: { code: "commission_closed" },
-          });
-          expect(response.headers.get("cache-control")).toBe("no-store");
+        for (const serviceId of SERVICE_IDS) {
+          for (const [endpoint, action] of [
+            ["prepare", prepare],
+            ["submit", submit],
+          ] as const) {
+            const response = await action(args(lang, endpoint, serviceId));
+            expect(response.status).toBe(403);
+            expect(await response.json()).toMatchObject({
+              ok: false,
+              error: { code: "commission_closed" },
+            });
+            expect(response.headers.get("cache-control")).toBe("no-store");
+          }
         }
       }
     }
@@ -171,11 +209,15 @@ it("keeps all eight wizard URLs and both actions closed despite complete publica
       "UPDATE site_switch SET commission_enabled = 1 WHERE id = 1",
     ).run();
     for (const lang of languages) {
-      expect(await (await prepare(args(lang, "prepare"))).json()).toMatchObject(
-        { ok: true, data: { readyToSubmit: true } },
-      );
+      for (const serviceId of SERVICE_IDS) {
+        expect(
+          await (await prepare(args(lang, "prepare", serviceId))).json(),
+        ).toMatchObject({ ok: true, data: { readyToSubmit: true } });
+      }
     }
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(
+      languages.length * SERVICE_IDS.length,
+    );
   } finally {
     vi.unstubAllGlobals();
     await env.DB.prepare(

@@ -50,8 +50,10 @@ export const links = () => [{ rel: "stylesheet", href: studioStyles }];
 export default function StudioRoot() {
   const data = useLoaderData<typeof loader>();
   const location = useLocation();
-  // Preview pages render the public shell; no Studio chrome or scope there.
+  // Preview pages render the public shell and the page editor is a surface of
+  // its own; no Studio chrome or scope there.
   const preview =
+    /^\/studio\/edit\/?$/i.test(location.pathname) ||
     location.pathname === "/studio/preview" ||
     location.pathname.startsWith("/studio/preview/");
   const content = (

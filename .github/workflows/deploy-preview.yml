@@ -8,8 +8,7 @@ on:
 permissions:
   contents: read
 
-# A new push supersedes its own pull request's older run; that run's
-# fixture cleanup still runs (if: always()).
+# A new push supersedes its own pull request's older run.
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -19,10 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: preview
-    # Every run migrates, seeds, tests and cleans the one shared, persistent
-    # preview D1 (kamelkyp-preview). Runs of different pull requests take
-    # turns: one at a time, the others wait in order (queue: max) instead of
-    # replacing each other.
+    # Serialize migrations on the shared D1. Preview tests never seed it.
     concurrency:
       group: preview-d1
       queue: max
@@ -73,6 +69,7 @@ jobs:
           ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
           WORKERS_DEV_SUBDOMAIN: ${{ vars.WORKERS_DEV_SUBDOMAIN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          DECK_PREVIEW: "on"
           # Content Studio media; unset → no R2 binding, uploads stay off.
           R2_MEDIA_BUCKET: ${{ vars.R2_MEDIA_BUCKET }}
           MEDIA_PUBLIC_BASE_URL: ${{ vars.MEDIA_PUBLIC_BASE_URL }}
@@ -97,13 +94,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy --config build/server/.wrangler.generated.jsonc --secrets-file .wrangler.secrets.json
-      # The same fixture list as the loopback runner (scripts/e2e-fixtures.mjs).
-      - name: Seed isolated E2E fixtures
-        id: seed-fixtures
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/e2e-fixtures.mjs seed --remote
       - name: Remove generated deployment configuration and secrets
         if: always()
         shell: bash
@@ -119,6 +109,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test deployed preview
         env:
+          E2E_DECK: "1"
           PREVIEW_URL: ${{ steps.preview-url.outputs.url }}
           # Cloudflare Access answers the owner-only paths before the Worker
           # (docs/runbooks/cloudflare-setup.md §5): the tests then expect its
@@ -134,11 +125,3 @@ jobs:
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7
-      # Whenever seeding started, even if it or the tests failed or the run
-      # was cancelled.
-      - name: Remove isolated E2E fixtures
-        if: always() && contains(fromJSON('["success", "failure", "cancelled"]'), steps.seed-fixtures.outcome)
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/e2e-fixtures.mjs cleanup --remote

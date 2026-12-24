@@ -1,0 +1,90 @@
+/* Prices, days, footer links and email in the page editor's drawer. */
+.k-editor .k-biz-fields {
+  display: grid;
+  gap: 24px;
+}
+.k-biz-item + .k-biz-item {
+  margin-top: 10px;
+}
+.k-biz-item + .k-hint {
+  margin-top: 10px;
+}
+.k-biz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.k-biz-row b {
+  font-weight: 600;
+}
+.k-biz-money,
+.k-biz-days,
+.k-biz-days span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.k-biz-days i {
+  font-style: normal;
+}
+.k-editor .k-biz .k-biz-money input {
+  width: 132px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.k-editor .k-biz .k-biz-days input {
+  width: 72px;
+  text-align: center;
+}
+.k-biz input:disabled {
+  background: var(--soft);
+  color: var(--ink2);
+}
+.k-biz .k-link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+/* Prices and days: two areas of one panel. */
+.k-biz-area {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.k-biz-area h3 {
+  margin: 0;
+}
+.k-biz-area h4 {
+  margin: 0 0 6px;
+  color: var(--ink2);
+  font-size: 15px;
+  font-weight: 600;
+}
+/* What visitors see of one section, then its own buttons. */
+.k-biz-acts,
+.k-editor .k-foot > .k-biz-acts {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: 0;
+}
+.k-biz-acts .k-chip {
+  margin-right: auto;
+}
+.k-biz-area > div[role="status"]:empty,
+.k-foot > div[role="status"]:empty {
+  position: absolute;
+}
+/* Overview: the lines of one section sit under its name. */
+.k-change > .k-pick {
+  align-items: center;
+  margin-top: 6px;
+}

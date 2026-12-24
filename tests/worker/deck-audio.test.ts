@@ -142,6 +142,68 @@ describe("private deck audio", () => {
     }
   });
 
+  it("limits M4A startup reads while preserving exact probes, later reads and authorization", async () => {
+    // Synthetic ftyp signature and payload for byte serving, not a decoder fixture.
+    const chunk = 64 * 1024;
+    const bytes = new Uint8Array(2 * block);
+    bytes.set(data);
+    bytes.set(data.subarray(11, block + 11), block);
+    bytes.set([0, 0, 0, 16]);
+    bytes.set(new TextEncoder().encode("ftypM4A "), 4);
+    const request = source(bytes);
+    request.headers.set("Content-Type", "audio/mp4");
+    const { id } = await uploadAudio(env, request, metadata);
+    const { token } = await issueTicket(env, track, id, allow);
+
+    for (const [range, start, length] of [
+      ["bytes=0-1", 0, 2],
+      ["bytes=0-", 0, chunk],
+      [`bytes=${chunk}-${bytes.length - 1}`, chunk, chunk],
+      [`bytes=2-${block + 2}`, 2, chunk],
+      [`bytes=0-${block - 1}`, 0, block],
+      [`bytes=${2 * chunk - 1}-`, 2 * chunk - 1, chunk],
+      [`bytes=${2 * chunk}-`, 2 * chunk, block],
+    ] as const) {
+      const res = await play(token, range);
+      expect(res.status).toBe(206);
+      expect(res.headers.get("Content-Type")).toBe("audio/mp4");
+      expect(res.headers.get("Content-Range")).toBe(
+        `bytes ${start}-${start + length - 1}/${bytes.length}`,
+      );
+      expect(res.headers.get("Content-Length")).toBe(String(length));
+      expect(res.headers.get("Cache-Control")).toContain("no-store");
+      const body = new Uint8Array(await res.arrayBuffer());
+      expect(body.byteLength).toBe(length);
+      expect(body.every((b, i) => b === bytes[start + i])).toBe(true);
+    }
+    // An explicit read to EOF can fit within a single encrypted block.
+    const short = source(bytes.slice(0, 3 * chunk));
+    short.headers.set("Content-Type", "audio/mp4");
+    const small = await uploadAudio(env, short, metadata);
+    const fresh = await issueTicket(env, track, small.id, allow);
+    const tail = await play(fresh.token, `bytes=${chunk}-${3 * chunk - 1}`);
+    expect(tail.status).toBe(206);
+    expect(tail.headers.get("Content-Range")).toBe(
+      `bytes ${chunk}-${2 * chunk - 1}/${3 * chunk}`,
+    );
+    expect((await tail.arrayBuffer()).byteLength).toBe(chunk);
+
+    const stale = await issueTicket(env, track, id, allow, Date.now() - 181000);
+    await expect(play(stale.token, "bytes=0-")).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(
+      serveAudio(
+        env,
+        new Request("https://example.test/audio", {
+          headers: { Range: `bytes=${chunk}-` },
+        }),
+        token,
+        deny,
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
   it("binds media and track together and checks permission even on an issued ticket", async () => {
     const { id } = await uploadAudio(env, source(), metadata);
     const { token, expiresAt } = await issueTicket(env, track, id, allow);
@@ -164,5 +226,21 @@ describe("private deck audio", () => {
         },
       ),
     ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("tells how long a ticket is still valid and refuses it from then on", async () => {
+    const { id } = await uploadAudio(env, source(), metadata);
+    for (const ms of [0, 1, 999]) {
+      const now = 1_800_000_000_000 + ms;
+      const permit = await issueTicket(env, track, id, allow, now);
+      expect(permit.expiresAt).toBe(1_800_000_180_000);
+      expect(permit.validFor).toBe(permit.expiresAt - now);
+      expect(permit.validFor).toBeGreaterThan(179_000);
+      expect(permit.validFor).toBeLessThanOrEqual(180_000);
+    }
+    const old = await issueTicket(env, track, id, allow, Date.now() - 170_000);
+    expect((await play(old.token, undefined, "HEAD")).status).toBe(200);
+    const over = await issueTicket(env, track, id, allow, Date.now() - 180_000);
+    await expect(play(over.token)).rejects.toMatchObject({ status: 403 });
   });
 });

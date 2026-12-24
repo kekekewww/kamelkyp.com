@@ -98,8 +98,9 @@ export default function Deck() {
       <DeckPanel
         tracks={tracks}
         saveMany={saveMany}
-        ticket={(id, side) =>
+        ticket={(id, side, signal) =>
           send("/audio", {
+            signal,
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id, side }),

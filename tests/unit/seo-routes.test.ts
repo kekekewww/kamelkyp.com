@@ -37,6 +37,7 @@ const SERVICE_PAGES = SERVICE_CATALOG.map((service) =>
 );
 const DETAIL = ["/works/:slug", "/writing/:slug"];
 const NOINDEX = [
+  "/*",
   "/commission/success",
   "/commission/:category",
   "/commission/:category/:service",
@@ -44,7 +45,7 @@ const NOINDEX = [
 const REDIRECT = ["/other", "/other/:slug"];
 
 const CLASSES: Record<string, readonly string[]> = {
-  sitemap: SITEMAP_STATIC_PATHS,
+  sitemap: [...SITEMAP_STATIC_PATHS, "/software"],
   service: SERVICE_PAGES,
   detail: DETAIL,
   noindex: NOINDEX,
