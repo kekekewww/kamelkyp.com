@@ -1156,3 +1156,63 @@ describe.each([false, true])("coming back (WebKit: %s)", (apple) => {
     20_000,
   );
 });
+
+// WebKit may report under a second of sound until it plays. Its record of
+// downloads then tells whether the first part of the song came quickly.
+describe("the first note on WebKit", () => {
+  const PATIENCE = 2500;
+  let record: (url: string) => { size: number; took: number }[];
+  beforeEach(() => {
+    engine(true);
+    world.rate = 0.2;
+    record = () => [{ size: 128 * 1024, took: 1500 }];
+    vi.spyOn(performance, "getEntriesByName").mockImplementation((name) =>
+      record(name).map(
+        ({ size, took }) =>
+          ({
+            encodedBodySize: size,
+            startTime: 100,
+            responseEnd: 100 + took,
+          }) as PerformanceResourceTiming,
+      ),
+    );
+  });
+  // How long the loaded song waited before it was told to play.
+  async function wait(seconds = 0) {
+    const track = source("song");
+    press(() => void player.open(track, "before", seconds));
+    await until(() => loaded(1).filter((a) => a.readyState).length === 2);
+    const from = now();
+    await until(() => loaded(1).every((a) => !a.paused));
+    return now() - from;
+  }
+
+  it("starts as soon as a whole first part came quickly", async () => {
+    expect(await wait()).toBeLessThan(1200);
+  });
+
+  it.each<[string, typeof record]>([
+    ["nothing is on record", () => []],
+    ["the part came slowly", () => [{ size: 128 * 1024, took: 1501 }]],
+    [
+      "only probes and short parts came",
+      () => [
+        { size: 2, took: 300 },
+        { size: 64 * 1024, took: 300 },
+      ],
+    ],
+    [
+      "one of the two sides is slow",
+      (url) => [
+        { size: 128 * 1024, took: url.includes("before") ? 300 : 4000 },
+      ],
+    ],
+  ])("keeps the full wait when %s", async (_name, entries) => {
+    record = entries;
+    expect(await wait()).toBeGreaterThanOrEqual(PATIENCE - 100);
+  });
+
+  it("keeps the full wait away from the opening of the song", async () => {
+    expect(await wait(90)).toBeGreaterThanOrEqual(PATIENCE - 100);
+  });
+});

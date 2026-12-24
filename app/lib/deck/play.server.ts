@@ -16,8 +16,11 @@ async function resolveFile(
   side: Side | "video",
 ) {
   const db = env.DB;
-  if (!draft && !previewDeck(env) && !(await switches(db)).redesign) return;
-  const site = draft ? (await readDraft(db)).site : await readPublished(db);
+  const [open, site] = await Promise.all([
+    draft || previewDeck(env) || switches(db).then((s) => s.redesign),
+    draft ? readDraft(db).then((d) => d.site) : readPublished(db),
+  ]);
+  if (!open) return;
   if (side === "video") {
     const video = site?.home.videos.find(
       (v) => v.id === id && v.source === "file" && v.embed,
@@ -52,7 +55,8 @@ export async function ticket(env: Env, draft: boolean, input: unknown) {
     env,
     `${draft ? "d" : "p"}:${side}:${id}`,
     audioId,
-    authorize(env, draft),
+    // Just looked up. Every read of the sound asks again.
+    async () => true,
     Date.now(),
     side !== "video",
   );

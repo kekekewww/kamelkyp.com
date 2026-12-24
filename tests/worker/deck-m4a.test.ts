@@ -1,10 +1,11 @@
 import { env } from "cloudflare:workers";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   issueTicket,
   serveAudio,
   uploadAudio,
 } from "../../app/lib/deck/audio.server";
+import { payloadStart, rechunk } from "../../app/lib/deck/mp4.server";
 import { stream, ticket } from "../../app/lib/deck/play.server";
 import { changeSite } from "../../app/lib/deck/store.server";
 import { m4aFixture } from "../helpers/deck-mp4";
@@ -224,4 +225,135 @@ it("selects the indexed layout through both players and enforces draft scope and
       status: 403,
     });
   }
+});
+
+// WebKit names the end of the file. Other browsers send "bytes=0-".
+it("brings WebKit the index and the first sound in one aligned part", async () => {
+  const id = await upload();
+  const { token } = await issueTicket(env, track, id, allow, Date.now(), true);
+  const head = rechunk(bytes.slice(0, block), size);
+  if (!head) throw new Error("Expected a rechunked M4A header");
+  const payload = payloadStart(head);
+  expect(payload).toBe(base + shift);
+
+  const first = await read(token, `bytes=0-${total - 1}`);
+  const [, end] = /^bytes 0-(\d+)\//.exec(
+    first.headers.get("Content-Range") ?? "",
+  ) ?? ["", ""];
+  const next = Number(end) + 1;
+  expect(next % 65536).toBe(0);
+  expect(next - payload).toBeGreaterThanOrEqual(65536);
+  expect(next - payload).toBeLessThan(2 * 65536);
+  const opening = new Uint8Array(await first.arrayBuffer());
+  expect(opening.length).toBe(next);
+  expect(opening.every((b, i) => b === head[i])).toBe(true);
+
+  // From there on the parts are full, and the bytes join up.
+  const second = await read(token, `bytes=${next}-${total - 1}`);
+  expect(second.headers.get("Content-Range")).toBe(
+    `bytes ${next}-${next + block - 1}/${total}`,
+  );
+  const rest = new Uint8Array(await second.arrayBuffer());
+  expect(rest.every((b, i) => b === bytes[next - shift + i])).toBe(true);
+
+  // A read that starts inside the first part ends where the first part ends.
+  const inside = await read(token, `bytes=70000-${total - 1}`);
+  expect(inside.headers.get("Content-Range")).toBe(
+    `bytes 70000-${next - 1}/${total}`,
+  );
+  // Open reads and files without the rewritten index keep the short parts.
+  const open = await read(token, "bytes=0-");
+  expect(open.headers.get("Content-Range")).toBe(`bytes 0-65535/${total}`);
+  const plain = await issueTicket(env, track, id, allow);
+  const old = await read(plain.token, `bytes=0-${size - 1}`);
+  expect(old.headers.get("Content-Range")).toBe(`bytes 0-65535/${size}`);
+});
+
+it("opens a song with one storage read and still asks for permission every time", async () => {
+  const id = await upload();
+  const get = vi.fn((...args: Parameters<R2Bucket["get"]>) =>
+    env.MEDIA.get(...args),
+  );
+  const counted = { DB: env.DB, MEDIA: { get } as unknown as R2Bucket };
+  const canPlay = vi.fn(allow);
+  const ask = (token: string, range: string) =>
+    serveAudio(
+      counted,
+      new Request("https://example.test/audio", { headers: { Range: range } }),
+      token,
+      canPlay,
+    );
+  const now = Date.now();
+  const { token } = await issueTicket(counted, track, id, allow, now, true);
+  for (const range of ["bytes=0-1", `bytes=0-${total - 1}`, "bytes=0-"])
+    expect((await ask(token, range)).status).toBe(206);
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(canPlay.mock.calls).toEqual(Array(3).fill([track, id]));
+
+  // The sound is at hand now. That must not open it to anyone.
+  canPlay.mockResolvedValue(false);
+  await expect(ask(token, "bytes=0-1")).rejects.toMatchObject({ status: 403 });
+  canPlay.mockResolvedValue(true);
+  const stale = await issueTicket(
+    counted,
+    track,
+    id,
+    allow,
+    now - 181000,
+    true,
+  );
+  for (const bad of [stale.token, `${token}x`])
+    await expect(ask(bad, "bytes=0-1")).rejects.toMatchObject({ status: 403 });
+
+  // A refused read further on never reaches the storage.
+  canPlay.mockResolvedValue(false);
+  await expect(ask(token, `bytes=${3 * block}-`)).rejects.toMatchObject({
+    status: 403,
+  });
+  await expect(ask(`${token}x`, `bytes=${3 * block}-`)).rejects.toMatchObject({
+    status: 403,
+  });
+  expect(get).toHaveBeenCalledTimes(1);
+});
+
+it("refuses a song at once after its stop although its opening is at hand", async () => {
+  const runtime = createTestEnv({ DB: env.DB, MEDIA: env.MEDIA });
+  const afterId = await upload();
+  const { revision } = (await env.DB.prepare(
+    "SELECT revision FROM page_documents WHERE id=1",
+  ).first<{ revision: number }>()) ?? { revision: 0 };
+  const song = {
+    id: "opening",
+    title: { zh: "測試", en: "Test" },
+    afterId,
+    playable: true,
+  };
+  const site = { schema_version: 1, home: { tracks: [song] }, software: {} };
+  await changeSite(env.DB, { op: "save", revision, site });
+  await changeSite(env.DB, { op: "publish", revision: revision + 1 });
+  await env.DB.prepare(
+    "UPDATE site_switch SET redesign_enabled=1 WHERE id=1",
+  ).run();
+  const live = await ticket(runtime, false, { id: song.id, side: "after" });
+  const get = () =>
+    stream(
+      runtime,
+      new Request(new URL(live.url, "https://example.test"), {
+        headers: { Range: "bytes=0-1" },
+      }),
+      false,
+    );
+  expect((await get()).status).toBe(206);
+  // The site switch and the stop of one song both count from the next read.
+  await env.DB.prepare(
+    "UPDATE site_switch SET redesign_enabled=0 WHERE id=1",
+  ).run();
+  await expect(get()).rejects.toMatchObject({ status: 403 });
+  await env.DB.prepare(
+    "UPDATE site_switch SET redesign_enabled=1 WHERE id=1",
+  ).run();
+  expect((await get()).status).toBe(206);
+  song.playable = false;
+  await changeSite(env.DB, { op: "save", revision: revision + 2, site });
+  await expect(get()).rejects.toMatchObject({ status: 403 });
 });

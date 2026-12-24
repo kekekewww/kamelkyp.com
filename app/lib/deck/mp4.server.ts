@@ -158,3 +158,12 @@ export function rechunk(bytes: Uint8Array, size: number) {
     throw error;
   }
 }
+
+/** Where the sound begins in a file that "rechunk" returned. */
+export function payloadStart(bytes: Uint8Array) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+  let at = 0;
+  // "mdat". Its presence and the boxes before it have been checked.
+  while (view.getUint32(at + 4) !== 0x6d646174) at += view.getUint32(at);
+  return at + 8;
+}
