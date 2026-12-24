@@ -45,9 +45,22 @@
   flex-wrap: wrap;
 }
 .works .tabs button,
-.works .slots b {
+.works .slots b,
+.works .slots small {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+.works .slots small {
+  hyphens: auto;
+}
+/* A video row keeps its small print under the title, like the other rows. */
+.works .t-yt .nm {
+  flex: 1;
+  min-width: 0;
+}
+.works .t-yt .nm b,
+.works .t-yt .nm small {
+  display: block;
 }
 .works .slots li {
   min-width: 0;

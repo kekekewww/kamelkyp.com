@@ -6417,18 +6417,15 @@ footer {
   box-shadow: inset 0 0 0 3px #22272a;
 }
 .spine[aria-current] .n-play {
-  display: none;
-}
-.spine[aria-current] .n-pause {
-  display: block;
+  opacity: 1;
 }
 .spine[aria-current].on {
   background: #22272a;
   color: #fbf3e6;
   box-shadow: none;
 }
-.spine.on .n-pause {
-  display: none !important;
+.spine.on .n-play {
+  display: none;
 }
 .spine.on .n-bars {
   display: flex;

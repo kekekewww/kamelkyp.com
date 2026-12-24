@@ -10,14 +10,16 @@ export const CODES = {
 } as const;
 
 const CODE = /\{([^{}]*)\}/g;
-const BRACE = /[{}｛｝]/;
+const BRACE = /[{}｛｝﹛﹜]/;
+/** Look-alike braces from a Chinese keyboard. They never work as a code. */
+export const WIDE_BRACE = /[｛｝﹛﹜]/;
 
 /** What in a line would keep it from being used, as typed. */
 export function unknownCodes(text: string, allowed: readonly string[]) {
   const rest = text.replace(CODE, (all, name) =>
     allowed.includes(name) ? "" : all,
   );
-  return rest.match(/\{[^{}]*\}|[{}｛｝]/g) ?? [];
+  return rest.match(/\{[^{}]*\}|[{}｛｝﹛﹜]/g) ?? [];
 }
 
 /** The finished line, or null to keep what the page shows without it. */

@@ -8,7 +8,7 @@ import {
   type PageName,
   unitValue,
 } from "../../lib/deck/site";
-import { unknownCodes } from "../deck/search-fill";
+import { unknownCodes, WIDE_BRACE } from "../deck/search-fill";
 import { useEditor } from "./context";
 import { describe } from "./describe";
 import { Lines } from "./dialogs";
@@ -43,13 +43,18 @@ export function TextsPanel() {
                   (code) => `${lang === "zh" ? "中文" : "英文"}的 ${code}`,
                 ),
               );
+              const wide = wrong.some((line) => WIDE_BRACE.test(line));
               return (
                 <div key={key}>
                   <TextPair name={`${title}${label}`} field={key} long />
                   {wrong.length > 0 && (
                     <p className="k-warn" role="alert">
-                      不認得的代號：{wrong.join("、")}
-                      。改好之前，網頁用原本的文字。
+                      不認得的代號：{wrong.join("、")}。
+                      {wide &&
+                        (codes.length
+                          ? "大括號打成全形了，請改成半形 { }。"
+                          : "這一格不能用代號，請拿掉大括號。")}
+                      改好之前，網頁用原本的文字。
                     </p>
                   )}
                 </div>
