@@ -13,6 +13,13 @@ export function comparable(track: Track) {
   return playable(track) && track.comparison !== "none" && !!track.beforeId;
 }
 
+export type Saved = {
+  id: string;
+  side: Side;
+  seconds: number;
+  file: string | null;
+};
+
 type State = {
   track: Track;
   side: Side;
@@ -165,5 +172,29 @@ export class MusicPlayer {
       this.choose(
         this.remaining[Math.floor(Math.random() * this.remaining.length)],
       );
+  }
+
+  /** What a later visit to this page needs to go on with the same song. */
+  snapshot(): Saved | null {
+    const { status, track, side, seconds } = this.state;
+    if (status === "idle") return null;
+    return { id: track.id, side, seconds, file: track.afterId };
+  }
+
+  /** Shows the saved song paused. It reads nothing until the next press. */
+  restore({ id, side, seconds, file }: Saved) {
+    // A stopped or removed song is not in the pool and stays away.
+    const track = this.pool.find((t) => t.id === id);
+    if (!track || !playable(track) || this.state.status !== "idle") return;
+    this.history = [track];
+    this.cursor = 0;
+    this.remaining = this.pool.filter((t) => t !== track);
+    this.update({
+      track,
+      side: sides(track).includes(side) ? side : "after",
+      // A replaced file makes the old position meaningless.
+      seconds: file === track.afterId && seconds > 0 ? seconds : 0,
+      status: "paused",
+    });
   }
 }

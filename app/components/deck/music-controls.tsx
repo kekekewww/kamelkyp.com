@@ -67,9 +67,50 @@ function Wave({
       .join(" ");
   }, [samples, duration]);
   const x = 420 * Math.min(1, seconds / duration);
+  // On touch screens the range only drags from its thumb, so music.css lets
+  // the press fall through to the wave, which takes it from anywhere.
+  const press = useRef<{ x: number; y: number; dragging: boolean } | null>(
+    null,
+  );
+  function jump(e: React.PointerEvent<HTMLDivElement>) {
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    const at = ((e.clientX - left) / width) * duration;
+    player.seek(Math.max(0, Math.min(at, duration - 0.05)));
+  }
   return (
     <div className="wavebox">
-      <div className="wave">
+      <div
+        className="wave"
+        onPointerDown={(e) => {
+          const range = (e.target as Element).tagName === "INPUT";
+          if (range || !e.isPrimary || e.button !== 0) return;
+          press.current = { x: e.clientX, y: e.clientY, dragging: false };
+        }}
+        onPointerMove={(e) => {
+          const from = press.current;
+          if (!from) return;
+          if (!from.dragging) {
+            const dx = Math.abs(e.clientX - from.x);
+            const dy = Math.abs(e.clientY - from.y);
+            if (dx < 8 && dy < 8) return;
+            // A vertical swipe scrolls the page and leaves the song alone.
+            if (dy >= dx) {
+              press.current = null;
+              return;
+            }
+            from.dragging = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          jump(e);
+        }}
+        onPointerUp={(e) => {
+          if (press.current) jump(e);
+          press.current = null;
+        }}
+        onPointerCancel={() => {
+          press.current = null;
+        }}
+      >
         <svg
           aria-hidden="true"
           viewBox="0 0 420 100"

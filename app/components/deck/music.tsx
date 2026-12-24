@@ -3,6 +3,7 @@ import type { Site, Track } from "../../lib/deck/schema";
 import { useMark } from "./edit";
 import { type Analysis, Machine } from "./music-controls";
 import { comparable, MusicPlayer, playable } from "./music-player";
+import { keepSong, takeSong } from "./resume";
 import { picture, Video } from "./video";
 
 type Props = {
@@ -177,6 +178,10 @@ function Works({
           className={`slots s-${film || tab === "orig" ? "orig" : tab === "join" ? "join" : "mix"}`}
         >
           {visible.map((track) => {
+            const subtitle = track.subtitle?.[lang].trim();
+            const note = subtitle ? (
+              <small id={`sub-${track.id}`}>{subtitle}</small>
+            ) : null;
             const current = active === track;
             const on = current && playing;
             const audio = player && playable(track);
@@ -214,6 +219,7 @@ function Works({
                       </i>
                     </span>
                     <b>{title}</b>
+                    {note}
                     {seconds > 0 && (
                       <span className="num">
                         {Math.floor(seconds / 60)}:
@@ -227,6 +233,7 @@ function Works({
             const name = (
               <span className="nm">
                 <b>{title}</b>
+                {note}
               </span>
             );
             const action = on
@@ -254,6 +261,7 @@ function Works({
                     data-id={track.id}
                     aria-current={current || undefined}
                     aria-label={`${action} ${title}${compare}`}
+                    aria-describedby={note ? `sub-${track.id}` : undefined}
                     onClick={() => {
                       if (current) player.toggle();
                       else player.choose(track);
@@ -323,11 +331,16 @@ export function Music({ site, analysis, lang, order, renderSection }: Props) {
   useEffect(() => {
     if (!player) return;
     const pause = () => player.pause();
+    const leave = () => {
+      player.pause();
+      keepSong(player);
+    };
+    takeSong(player);
     window.addEventListener("deck-video", pause);
-    window.addEventListener("pagehide", pause);
+    window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("deck-video", pause);
-      window.removeEventListener("pagehide", pause);
+      window.removeEventListener("pagehide", leave);
       player.dispose();
     };
   }, [player]);
