@@ -95,7 +95,6 @@ exports[`twelve public pages with every search field empty > /en is unchanged 1`
 <div id="spec">
 <div class="srow">
 <h3>Mixing</h3>
-<p class="price">From NT$4,000</p>
 <a class="cap" href="#contact" data-pick="mix" aria-label="Book Mixing">
 <span>Book</span>
 </a>
@@ -103,12 +102,14 @@ exports[`twelve public pages with every search field empty > /en is unchanged 1`
 <li>
 <a href="/en/mixing/vocal">
 <b>Vocal mixing</b>
+<span class="price">From NT$4,000</span>
 <span>5–7 business days</span>
 </a>
 </li>
 <li>
 <a href="/en/mixing/full">
 <b>Full song mixing</b>
+<span class="price">From NT$7,000</span>
 <span>7–14 business days</span>
 </a>
 </li>
@@ -116,7 +117,6 @@ exports[`twelve public pages with every search field empty > /en is unchanged 1`
 </div>
 <div class="srow">
 <h3>Song transitions</h3>
-<p class="price">From NT$1,000</p>
 <a class="cap" href="#contact" data-pick="transition" aria-label="Book Song transitions">
 <span>Book</span>
 </a>
@@ -124,12 +124,14 @@ exports[`twelve public pages with every search field empty > /en is unchanged 1`
 <li>
 <a href="/en/song-transition/simple">
 <b>Simple transition</b>
+<span class="price">From NT$1,000</span>
 <span>2–3 business days</span>
 </a>
 </li>
 <li>
 <a href="/en/song-transition/edit">
 <b>Edited transition</b>
+<span class="price">From NT$4,500</span>
 <span>4–6 business days</span>
 </a>
 </li>
@@ -2085,7 +2087,6 @@ exports[`twelve public pages with every search field empty > /zh is unchanged 1`
 <div id="spec">
 <div class="srow">
 <h3>混音</h3>
-<p class="price">NT$4,000 起</p>
 <a class="cap" href="#contact" data-pick="mix" aria-label="委託混音">
 <span>委託</span>
 </a>
@@ -2093,12 +2094,14 @@ exports[`twelve public pages with every search field empty > /zh is unchanged 1`
 <li>
 <a href="/zh/mixing/vocal">
 <b>人聲混音</b>
+<span class="price">NT$4,000 起</span>
 <span>5～7 個工作日</span>
 </a>
 </li>
 <li>
 <a href="/zh/mixing/full">
 <b>完整歌曲混音</b>
+<span class="price">NT$7,000 起</span>
 <span>7～14 個工作日</span>
 </a>
 </li>
@@ -2106,7 +2109,6 @@ exports[`twelve public pages with every search field empty > /zh is unchanged 1`
 </div>
 <div class="srow">
 <h3>歌曲銜接</h3>
-<p class="price">NT$1,000 起</p>
 <a class="cap" href="#contact" data-pick="transition" aria-label="委託歌曲銜接">
 <span>委託</span>
 </a>
@@ -2114,12 +2116,14 @@ exports[`twelve public pages with every search field empty > /zh is unchanged 1`
 <li>
 <a href="/zh/song-transition/simple">
 <b>簡單銜接</b>
+<span class="price">NT$1,000 起</span>
 <span>2～3 個工作日</span>
 </a>
 </li>
 <li>
 <a href="/zh/song-transition/edit">
 <b>剪輯銜接</b>
+<span class="price">NT$4,500 起</span>
 <span>4～6 個工作日</span>
 </a>
 </li>
