@@ -50,9 +50,6 @@ function Now() {
       <svg className="n-play" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M7 4.5 19.5 12 7 19.5z" />
       </svg>
-      <svg className="n-pause" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-      </svg>
       <span className="n-bars">
         <i />
         <i />
@@ -187,6 +184,12 @@ function Works({
             const audio = player && playable(track);
             const video = filmOf(track);
             const title = track.title[lang];
+            const name = (
+              <span className="nm">
+                <b>{title}</b>
+                {note}
+              </span>
+            );
             if (!audio && video) {
               const seconds = Math.floor((video.durationMs ?? 0) / 1000);
               return (
@@ -218,8 +221,7 @@ function Works({
                         </svg>
                       </i>
                     </span>
-                    <b>{title}</b>
-                    {note}
+                    {name}
                     {seconds > 0 && (
                       <span className="num">
                         {Math.floor(seconds / 60)}:
@@ -230,12 +232,6 @@ function Works({
                 </li>
               );
             }
-            const name = (
-              <span className="nm">
-                <b>{title}</b>
-                {note}
-              </span>
-            );
             const action = on
               ? lang === "zh"
                 ? "暫停"

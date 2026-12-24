@@ -69,9 +69,18 @@ function Wave({
   const x = 420 * Math.min(1, seconds / duration);
   // On touch screens the range only drags from its thumb, so music.css lets
   // the press fall through to the wave, which takes it from anywhere.
-  const press = useRef<{ x: number; y: number; dragging: boolean } | null>(
-    null,
-  );
+  // Only the pointer that pressed first may move or end the drag.
+  const press = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    dragging: boolean;
+  } | null>(null);
+  const mine = (e: React.PointerEvent) =>
+    press.current?.id === e.pointerId ? press.current : null;
+  function release(e: React.PointerEvent) {
+    if (mine(e)) press.current = null;
+  }
   function jump(e: React.PointerEvent<HTMLDivElement>) {
     const { left, width } = e.currentTarget.getBoundingClientRect();
     const at = ((e.clientX - left) / width) * duration;
@@ -84,10 +93,13 @@ function Wave({
         onPointerDown={(e) => {
           const range = (e.target as Element).tagName === "INPUT";
           if (range || !e.isPrimary || e.button !== 0) return;
-          press.current = { x: e.clientX, y: e.clientY, dragging: false };
+          // A mouse is primary too, even while a finger is already dragging.
+          if (press.current && !mine(e)) return;
+          const { pointerId: id, clientX: x, clientY: y } = e;
+          press.current = { id, x, y, dragging: false };
         }}
         onPointerMove={(e) => {
-          const from = press.current;
+          const from = mine(e);
           if (!from) return;
           if (!from.dragging) {
             const dx = Math.abs(e.clientX - from.x);
@@ -104,11 +116,16 @@ function Wave({
           jump(e);
         }}
         onPointerUp={(e) => {
-          if (press.current) jump(e);
-          press.current = null;
+          if (mine(e)) jump(e);
+          release(e);
         }}
-        onPointerCancel={() => {
-          press.current = null;
+        onPointerCancel={release}
+        // Without capture yet, a mouse let go outside sends no pointerup here.
+        onPointerLeave={(e) => {
+          if (!mine(e)?.dragging) release(e);
+        }}
+        onLostPointerCapture={(e) => {
+          if (e.target === e.currentTarget) release(e);
         }}
       >
         <svg
