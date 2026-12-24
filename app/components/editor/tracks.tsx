@@ -480,6 +480,21 @@ function Song({ id }: { id: string }) {
             )
           }
         />
+        <Bilingual
+          label="小字"
+          hint="選填，顯示在曲名旁邊或下面，空著就不顯示。不要寫歌手或客戶的名字。"
+          value={item.subtitle ?? { zh: "", en: "" }}
+          onChange={(subtitle) =>
+            change(
+              `改${name}的小字`,
+              (_site, track) => {
+                if (subtitle.zh || subtitle.en) track.subtitle = subtitle;
+                else delete track.subtitle;
+              },
+              "subtitle",
+            )
+          }
+        />
         <Choice
           label="分類"
           value={category}

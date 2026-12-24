@@ -23,6 +23,11 @@
   opacity: 0;
   cursor: inherit;
 }
+@media (pointer: coarse) {
+  .machine .wave input {
+    pointer-events: none;
+  }
+}
 .machine .wave:focus-within,
 .machine .knob:focus-within {
   outline: 3px solid #8e2f1a;
