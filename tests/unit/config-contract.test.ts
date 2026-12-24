@@ -36,7 +36,10 @@ async function render(
       assets: { directory: "../client" },
       compatibility_date: "2026-08-10",
       r2_buckets: [{ binding: "MEDIA", bucket_name: "kamelkyp-media-local" }],
-      vars: { STUDIO_DEV_OWNER_EMAIL: "leaked@example.com" },
+      vars: {
+        DECK_PREVIEW: "on",
+        STUDIO_DEV_OWNER_EMAIL: "leaked@example.com",
+      },
     }),
   );
 
@@ -45,6 +48,7 @@ async function render(
     encoding: "utf8",
     env: {
       ...process.env,
+      DECK_PREVIEW: undefined,
       ...variables,
       WRANGLER_SOURCE_CONFIG: source,
       WRANGLER_OUTPUT_CONFIG: output,
@@ -86,6 +90,7 @@ describe("cloud project configuration", () => {
     const result = await render("preview", {
       ...required,
       PR_NUMBER: "42",
+      DECK_PREVIEW: "on",
       WORKERS_DEV_SUBDOMAIN: "example-workers",
     });
 
@@ -97,6 +102,7 @@ describe("cloud project configuration", () => {
         main: "./index.js",
         assets: { directory: "../client" },
         vars: {
+          DECK_PREVIEW: "on",
           APP_ORIGIN: "https://kamelkyp-com-pr-42.example-workers.workers.dev",
         },
       });
@@ -136,6 +142,7 @@ describe("cloud project configuration", () => {
   it("renders the production Worker name and origin exactly", async () => {
     const result = await render("production", {
       ...required,
+      DECK_PREVIEW: "on",
       APP_ORIGIN: "https://kamelkyp.com",
     });
 
@@ -143,6 +150,7 @@ describe("cloud project configuration", () => {
       expect(result.status).toBe(0);
       const config = await result.readOutput();
       expect(config.name).toBe("kamelkyp-com");
+      expect(config.vars).not.toHaveProperty("DECK_PREVIEW");
       expect(config.vars.APP_ORIGIN).toBe("https://kamelkyp.com");
       // Frankfurter v1 serves only ECB currencies, which exclude TWD.
       expect(config.vars.FX_API_URL).toBe(
@@ -211,6 +219,7 @@ describe("cloud project configuration", () => {
       expect(result.status).toBe(0);
       const config = await result.readOutput();
       expect(config.r2_buckets).toEqual([]);
+      expect(config.vars).not.toHaveProperty("DECK_PREVIEW");
       expect(config.vars.IMAGE_TRANSFORMATIONS).toBe("off");
       expect(config.vars).not.toHaveProperty("MEDIA_PUBLIC_BASE_URL");
       expect(JSON.stringify(config)).not.toContain("STUDIO_DEV_OWNER");
@@ -320,6 +329,24 @@ describe("cloud project configuration", () => {
     expect(ci).toMatch(/jobs:\s*\n\s+quality:/);
     expect(ci).toMatch(/\n\s+worker:/);
     expect(preview).toContain("name: preview");
+    const steps = preview.split(/\n {6}- /);
+    const renderStep = steps.filter((step) => step.includes("DECK_PREVIEW:"));
+    expect(renderStep).toHaveLength(1);
+    expect(renderStep[0]).toContain('DECK_PREVIEW: "on"');
+    expect(renderStep[0]).toContain(
+      "run: node scripts/render-wrangler-config.mjs preview",
+    );
+    expect(
+      steps.find((step) => step.includes("run: npm run test:e2e")),
+    ).toContain('E2E_DECK: "1"');
+    expect(preview).not.toMatch(
+      /e2e-fixtures|tests\/fixtures|commission_enabled|term_publications|E2E_LOOPBACK/,
+    );
+    const production = await readFile(
+      ".github/workflows/deploy-production.yml",
+      "utf8",
+    );
+    expect(production).not.toMatch(/DECK_PREVIEW|E2E_DECK/);
     expect(preview).toMatch(/jobs:\s*\n\s+deploy:/);
     expect(preview).not.toContain("\\${");
     expect(preview).not.toMatch(/^ {4}env:\r?\n {6}CLOUDFLARE_API_TOKEN:/m);

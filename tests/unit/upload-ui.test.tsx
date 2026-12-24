@@ -654,7 +654,7 @@ describe("asset detail view", () => {
     expect(html).toContain("試聽結束（秒）");
     expect(html).toContain('name="previewStartSeconds:number"');
     expect(html).not.toContain('name="focal"');
-    expect(html).toContain("沒有任何地方使用，可以放心刪除。");
+    expect(html).toContain("目前的草稿和已發布內容都沒有使用這個檔案。");
   });
 });
 

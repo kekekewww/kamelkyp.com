@@ -4,7 +4,7 @@ import termsFixture from "../fixtures/terms-e2e.sql?raw";
 import termsCleanup from "../fixtures/terms-e2e-cleanup.sql?raw";
 
 /**
- * The terms e2e fixture also runs against the shared, persistent preview D1
+ * The terms e2e fixture runs only on an isolated local D1
  * (scripts/e2e-fixtures.mjs). It must never take the place of a version or a
  * publication the owner made, and its cleanup must put the owner's
  * publications and both immutability triggers back.

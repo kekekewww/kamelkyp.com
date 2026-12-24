@@ -26,7 +26,7 @@ export const STUDIO_NAV: readonly StudioNavGroup[] = [
     items: [
       {
         label: "總覽",
-        to: "/studio",
+        to: "/studio/overview",
         shortcut: "h",
         end: true,
         count: "attention",

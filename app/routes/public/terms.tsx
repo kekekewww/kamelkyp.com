@@ -6,6 +6,7 @@ import {
 import type { PublicRouteHandle } from "../../components/layout/public-shell";
 import { usePublicSite } from "../../components/layout/use-public-site";
 import { TermsPage } from "../../components/legal/legal-pages";
+import { cloudflareContext } from "../../lib/cloudflare/context";
 import { pageMeta } from "../../lib/cms/public/meta";
 import { getCommissionServiceNames } from "../../lib/cms/public/services.server";
 import { listPublishedTerms } from "../../lib/content/public-content.server";
@@ -18,7 +19,9 @@ export async function loader(args: LoaderFunctionArgs) {
   const { locale, db } = getPublicLoaderContext(args);
   const [terms, serviceNames] = await Promise.all([
     listPublishedTerms(db, locale, "terms"),
-    getCommissionServiceNames(db, locale),
+    args.context.get(cloudflareContext).deck
+      ? {}
+      : getCommissionServiceNames(db, locale),
   ]);
   return { locale, terms, serviceNames };
 }

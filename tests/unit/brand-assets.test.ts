@@ -120,9 +120,8 @@ describe("web app manifest", () => {
     const root = new TextDecoder().decode(
       new Uint8Array(readFileSync("app/root.tsx")),
     );
-    const theme = root.match(
-      /name="theme-color" content="(#[0-9a-fA-F]{6})"/,
-    )?.[1];
+    expect(root).toContain('name="theme-color" content="#D9E0E3"');
+    const theme = root.match(/name="theme-color" content="(#090D12)"/)?.[1];
     expect(bg).toBeTruthy();
     for (const value of [manifest.theme_color, manifest.background_color]) {
       expect(value.toLowerCase()).toBe(bg?.toLowerCase());

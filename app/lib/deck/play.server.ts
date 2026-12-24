@@ -1,36 +1,60 @@
 import { z } from "zod";
 import type { Env } from "../env.server";
 import { issueTicket, serveAudio } from "./audio.server";
+import { previewDeck } from "./gate.server";
 import { Side } from "./schema";
 import { readDraft, readPublished, switches } from "./store.server";
 
-const target = z.strictObject({ id: z.string().min(1).max(96), side: Side });
-async function findTrack(db: D1Database, draft: boolean, id: string) {
-  if (!draft && !(await switches(db)).redesign) return;
+const target = z.strictObject({
+  id: z.string().regex(/^[a-zA-Z0-9_-]{1,96}$/),
+  side: z.union([Side, z.literal("video")]),
+});
+async function resolveFile(
+  env: Env,
+  draft: boolean,
+  id: string,
+  side: Side | "video",
+) {
+  const db = env.DB;
+  if (!draft && !previewDeck(env) && !(await switches(db)).redesign) return;
   const site = draft ? (await readDraft(db)).site : await readPublished(db);
-  return site?.home.tracks.find(
+  if (side === "video") {
+    const video = site?.home.videos.find(
+      (v) => v.id === id && v.source === "file" && v.embed,
+    );
+    if (
+      video?.placement === "track" &&
+      !site?.home.tracks.some((t) => t.videoId === id && t.playable)
+    )
+      return;
+    return video?.sourceId;
+  }
+  const track = site?.home.tracks.find(
     (t) => t.id === id && t.playable && t.source === "file",
   );
+  return track?.[`${side}Id`];
 }
-function authorize(db: D1Database, draft: boolean) {
-  return async (subject: string, audioId: string) => {
-    if (!subject.startsWith(draft ? "d:" : "p:")) return false;
-    const t = await findTrack(db, draft, subject.slice(2));
-    return !!t && [t.beforeId, t.afterId, t.vocalId].includes(audioId);
+function authorize(env: Env, draft: boolean) {
+  return async (subject: string, file: string) => {
+    const [scope, side, id] = subject.split(":");
+    const parsed = target.safeParse({ side, id });
+    if (!parsed.success || scope !== (draft ? "d" : "p")) return false;
+    return file === (await resolveFile(env, draft, id, parsed.data.side));
   };
 }
 export async function ticket(env: Env, draft: boolean, input: unknown) {
   const parsed = target.safeParse(input);
   if (!parsed.success) throw new Response(null, { status: 422 });
   const { id, side } = parsed.data;
-  const track = await findTrack(env.DB, draft, id);
-  const audioId = track?.[`${side}Id`];
+  const audioId = await resolveFile(env, draft, id, side);
   if (!audioId) throw new Response(null, { status: 403 });
-  const { token, expiresAt } = await issueTicket(
+  const { token, expiresAt, validFor } = await issueTicket(
     env,
-    (draft ? "d:" : "p:") + id,
+    `${draft ? "d" : "p"}:${side}:${id}`,
     audioId,
-    authorize(env.DB, draft),
+    authorize(env, draft),
+    Date.now(),
+    side !== "video",
   );
   return {
     url:
@@ -38,6 +62,7 @@ export async function ticket(env: Env, draft: boolean, input: unknown) {
       "?ticket=" +
       encodeURIComponent(token),
     expiresAt,
+    validFor,
   };
 }
 export function stream(env: Env, request: Request, draft: boolean) {
@@ -45,7 +70,7 @@ export function stream(env: Env, request: Request, draft: boolean) {
     env,
     request,
     new URL(request.url).searchParams.get("ticket") ?? "",
-    authorize(env.DB, draft),
+    authorize(env, draft),
   );
 }
 export function json(value: unknown) {

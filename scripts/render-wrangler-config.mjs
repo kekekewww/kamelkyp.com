@@ -130,7 +130,7 @@ if (imageTransformations !== "on" && imageTransformations !== "off") {
 // The Studio dev owner exists only in a local .dev.vars; never render it.
 const generatedVars = Object.fromEntries(
   Object.entries(generated.vars ?? {}).filter(
-    ([name]) => !name.startsWith("STUDIO_DEV_"),
+    ([name]) => name !== "DECK_PREVIEW" && !name.startsWith("STUDIO_DEV_"),
   ),
 );
 
@@ -183,6 +183,9 @@ const config = {
     // v2: Frankfurter v1 serves only ECB currencies, which exclude TWD.
     FX_API_URL: "https://api.frankfurter.dev/v2/rate/TWD/USD",
     APP_ORIGIN: appOrigin,
+    ...(environment === "preview" && process.env.DECK_PREVIEW === "on"
+      ? { DECK_PREVIEW: "on" }
+      : {}),
     ...(mediaPublicBaseUrl
       ? { MEDIA_PUBLIC_BASE_URL: mediaPublicBaseUrl }
       : {}),

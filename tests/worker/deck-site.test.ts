@@ -143,8 +143,7 @@ it("refuses stale writers, missing assets, invalid batches and requests without 
   expect((await history(db)).some((v) => v.revision === 1)).toBe(false);
   expect(await readPublished(db)).toBeNull();
 });
-it("scopes draft and public tickets and revokes issued ranges immediately on stop", async () => {
-  await db.prepare("UPDATE page_documents SET revision=10").run();
+async function sample() {
   const samples = new Uint8Array(844).fill(128);
   samples.set(new TextEncoder().encode("RIFF    WAVEfmt "));
   const header = new DataView(samples.buffer);
@@ -177,7 +176,11 @@ it("scopes draft and public tickets and revokes issued ranges immediately on sto
       },
     }),
   );
-  const { id: afterId } = (await response.json()) as { id: string };
+  return ((await response.json()) as { id: string }).id;
+}
+it("scopes draft and public tickets and revokes issued ranges immediately on stop", async () => {
+  await db.prepare("UPDATE page_documents SET revision=10").run();
+  const afterId = await sample();
   const site = SiteSchema.parse({
     schema_version: 1,
     home: { tracks: [{ id: "test", title, afterId }] },
@@ -215,5 +218,77 @@ it("scopes draft and public tickets and revokes issued ranges immediately on sto
     await expect(
       stream(runtime, request(isDraft ? draft.url : live.url), isDraft),
     ).rejects.toMatchObject({ status: 403 });
+  }
+});
+it("lets only the owner hear a draft's processed vocal, until it is stopped or taken off", async () => {
+  await db.batch([
+    db.prepare("UPDATE page_documents SET revision=20"),
+    db.prepare("UPDATE site_switch SET redesign_enabled=1"),
+  ]);
+  const [afterId, beforeId, vocalId] = [
+    await sample(),
+    await sample(),
+    await sample(),
+  ];
+  const site = SiteSchema.parse({
+    schema_version: 1,
+    home: {
+      tracks: [{ id: "voice", title, afterId, beforeId, comparison: "vocal" }],
+    },
+    software: {},
+  });
+  const [track] = site.home.tracks;
+  let revision = 20;
+  const save = async () => {
+    await changeSite(db, { op: "save", revision: revision++, site });
+  };
+  const input = JSON.stringify({ id: "voice", side: "vocal" });
+  const ask = async (valid = true) =>
+    upload(
+      await args(
+        {
+          method: "POST",
+          body: input,
+          headers: { "Content-Type": "application/json" },
+        },
+        valid,
+      ),
+    );
+  const range = (url: string) =>
+    new Request(origin + url, { headers: { Range: "bytes=10-14" } });
+
+  // Without a file there is nothing to hear, and nobody is told it plays.
+  await save();
+  await expect(ask()).rejects.toMatchObject({ status: 403 });
+  await changeSite(db, { op: "publish", revision: revision++ });
+
+  track.vocalId = vocalId;
+  await save();
+  await expect(ask(false)).rejects.toMatchObject({ status: 403 });
+  const response = await ask();
+  expect(response.headers.get("Cache-Control")).toContain("no-store");
+  const draft = (await response.json()) as { url: string; expiresAt: number };
+  expect(draft.url).toMatch(/^\/api\/studio\/deck\/audio\?ticket=/);
+  expect(draft.expiresAt - Date.now()).toBeLessThanOrEqual(180000);
+  expect((await stream(runtime, range(draft.url), true)).status).toBe(206);
+
+  // A visitor gets neither a ticket for it nor any use out of the owner's.
+  await expect(ticket(runtime, false, JSON.parse(input))).rejects.toMatchObject(
+    { status: 403 },
+  );
+  await expect(stream(runtime, range(draft.url), false)).rejects.toMatchObject({
+    status: 403,
+  });
+
+  for (const change of [
+    { playable: false },
+    { playable: true, vocalId: null },
+  ]) {
+    Object.assign(track, change);
+    await save();
+    await expect(ask()).rejects.toMatchObject({ status: 403 });
+    await expect(stream(runtime, range(draft.url), true)).rejects.toMatchObject(
+      { status: 403 },
+    );
   }
 });

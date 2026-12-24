@@ -110,7 +110,10 @@ export default async function globalSetup(): Promise<void> {
  * fetcher button) would do nothing. React marks hydrated nodes with a
  * `__reactFiber$…` key.
  */
-export async function openStudio(page: Page, path = "/studio"): Promise<void> {
+export async function openStudio(
+  page: Page,
+  path = "/studio/overview",
+): Promise<void> {
   await page.goto(path);
   await expect(page.locator("#studio-main")).toBeVisible();
   await page.waitForFunction(() => {

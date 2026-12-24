@@ -6,7 +6,7 @@ import mediaFixture from "../fixtures/media-e2e.sql?raw";
 import mediaCleanup from "../fixtures/media-e2e-cleanup.sql?raw";
 
 /**
- * The CMS e2e fixture also runs against the shared, persistent preview D1
+ * The CMS e2e fixture runs only on an isolated local D1
  * (scripts/e2e-fixtures.mjs), where an owner track may hold the one showreel
  * slot (music_tracks_single_showreel; a draft legacy-showreel from migration
  * 0007 counts too). The seed must not fail on it, and the cleanup must give

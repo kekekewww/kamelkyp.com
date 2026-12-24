@@ -166,7 +166,12 @@ export function publicMeta(
   if (input.noindex) tags.push({ name: "robots", content: "noindex" });
   if (seo && canonical) {
     tags.push({ tagName: "link", rel: "canonical", href: canonical });
-    for (const link of localeAlternates(seo.origin, seo.pathname, locales)) {
+    for (const link of localeAlternates(
+      seo.origin,
+      seo.pathname,
+      locales,
+      seo.defaultLocale,
+    )) {
       tags.push({
         tagName: "link",
         rel: "alternate",

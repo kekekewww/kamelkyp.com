@@ -7,6 +7,7 @@ import {
   SIGNATURE_BYTES,
 } from "../cms/media/signatures";
 import type { Env } from "../env.server";
+import { INDEX_SPACE, rechunk } from "./mp4.server";
 
 type Storage = Pick<Env, "DB" | "MEDIA">;
 type CanPlay = (trackId: string, audioId: string) => Promise<boolean>;
@@ -90,6 +91,7 @@ export async function uploadAudio(
   env: Storage,
   request: Request,
   metadata: z.input<typeof analysis>,
+  kind: "audio" | "video" = "audio",
 ) {
   if (!env.MEDIA) fail(503);
   const parsed = analysis.safeParse(metadata);
@@ -100,7 +102,7 @@ export async function uploadAudio(
   const mime = canonicalMimeType(request.headers.get("Content-Type"), "");
   const check = checkUploadDeclaration(
     { sizeBytes: size, mimeType: mime },
-    "audio",
+    kind,
   );
   if (!check.ok) fail(check.status);
 
@@ -189,23 +191,34 @@ export async function issueTicket(
   audioId: string,
   canPlay: CanPlay,
   now = Date.now(),
+  optimizeSeek = false,
 ) {
   if (!env.MEDIA) fail(503);
   if (!(await canPlay(trackId, audioId))) fail(403);
   const audio = await loadAudio(env, audioId);
   const exp = Math.floor(now / 1000) + 180;
-  const token = await new SignJWT({})
+  // The layout is immutable for each ticket. Pre-existing tickets and
+  // unsupported containers continue to address the original byte stream.
+  const indexed =
+    optimizeSeek &&
+    audio.mime_type === "audio/mp4" &&
+    rechunk(
+      await readBytes(env, audio, 0, Math.min(BLOCK, audio.size_bytes) - 1),
+      audio.size_bytes,
+    );
+  const token = await new SignJWT(indexed ? { layout: "aac1" } : {})
     .setProtectedHeader({ alg: "HS256", kid: audioId })
     .setSubject(trackId)
     .setAudience("deck")
     .setJti(crypto.randomUUID())
     .setExpirationTime(exp)
     .sign(audio.keys.subarray(32));
-  return { token, expiresAt: exp * 1000 };
+  // The device's clock may be wrong. Tell it how long this lasts from now on.
+  return { token, expiresAt: exp * 1000, validFor: exp * 1000 - now };
 }
 
 /** A single request can fetch at most one block's worth, even with bytes=0-. */
-function rangeFor(header: string | null, size: number) {
+function rangeFor(header: string | null, size: number, mime: string) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header ?? "bytes=0-");
   if (!match || (!match[1] && !match[2])) return null;
   const start = match[1]
@@ -213,7 +226,15 @@ function rangeFor(header: string | null, size: number) {
     : Math.max(0, size - Number(match[2]));
   const end = match[1] && match[2] ? Number(match[2]) : size - 1;
   if (start >= size || end < start) return null;
-  return { start, end: Math.min(end, size - 1, start + BLOCK - 1) };
+  // Let a fast-start M4A reader finish its initial probes on a slow link
+  // without waiting for full blocks. Keep suffix and bounded seeks intact.
+  const startup =
+    mime === "audio/mp4" &&
+    match[1] &&
+    start < 128 * 1024 &&
+    (end >= size - 1 || end - start >= BLOCK);
+  const limit = startup ? 64 * 1024 : BLOCK;
+  return { start, end: Math.min(end, size - 1, start + limit - 1) };
 }
 
 export async function serveAudio(
@@ -241,7 +262,8 @@ export async function serveAudio(
   if (typeof payload.sub !== "string" || !(await canPlay(payload.sub, id)))
     fail(403);
 
-  const size = audio.size_bytes;
+  const shift = payload.layout === "aac1" ? INDEX_SPACE : 0;
+  const size = audio.size_bytes + shift;
   const headers = new Headers({
     ...NO_STORE,
     "Accept-Ranges": "bytes",
@@ -254,7 +276,7 @@ export async function serveAudio(
     headers.set("Content-Length", String(size));
     return new Response(null, { headers });
   }
-  const range = rangeFor(requested, size);
+  const range = rangeFor(requested, size, audio.mime_type);
   if (!range) {
     headers.set("Content-Range", `bytes */${size}`);
     return new Response(null, { status: 416, headers });
@@ -265,6 +287,34 @@ export async function serveAudio(
   if (request.method === "HEAD")
     return new Response(null, { status: 206, headers });
 
+  let result: Uint8Array<ArrayBuffer>;
+  if (shift && start < BLOCK + shift) {
+    // Only the first source block can contain rewritten boxes. Read at most
+    // one more block when the response spans the boundary.
+    const last = Math.min(
+      audio.size_bytes - 1,
+      Math.max(BLOCK - 1, end - shift),
+    );
+    const indexed = rechunk(
+      await readBytes(env, audio, 0, last),
+      audio.size_bytes,
+    );
+    if (!indexed) fail(502);
+    result = indexed.slice(start, end + 1);
+  } else {
+    result = await readBytes(env, audio, start - shift, end - shift);
+  }
+  return new Response(result, { status: 206, headers });
+}
+
+async function readBytes(
+  env: Storage,
+  audio: Awaited<ReturnType<typeof loadAudio>>,
+  start: number,
+  end: number,
+) {
+  if (!env.MEDIA) fail(503);
+  const size = audio.size_bytes;
   // At most two adjacent encrypted blocks, fetched in one R2 operation.
   const first = Math.floor(start / BLOCK);
   const last = Math.floor(end / BLOCK);
@@ -291,5 +341,5 @@ export async function serveAudio(
       from - start,
     );
   }
-  return new Response(result, { status: 206, headers });
+  return result;
 }

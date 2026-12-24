@@ -5,6 +5,8 @@
  * rendered with classes, no inline style), preview range (audio/video), tags,
  * every usage with a link, audio analysis status with "Test CORS", archive,
  * and delete with the safety rules (refused while live; drafts listed).
+ * A picture the page editor's draft or release uses can be neither archived
+ * nor deleted.
  */
 import { useId, useState } from "react";
 import { Link, useFetcher } from "react-router";
@@ -20,6 +22,7 @@ import {
   type MediaProvider,
 } from "../../../lib/cms/schemas/media-asset";
 import type { ActionResult } from "../../../lib/cms/studio/responses";
+import type { DeckPictureUse } from "../../../lib/deck/picture-usage.server";
 import { studioDate } from "../../../lib/time/studio-display";
 import { StudioPage } from "../shell/studio-page";
 import { SaveStateIndicator } from "../ui/badges";
@@ -264,17 +267,71 @@ function Facts({ data }: { data: MediaDetailData }) {
   );
 }
 
+const DECK_USE: Record<
+  DeckPictureUse["collection"],
+  { type: string; field: string; panel: string }
+> = {
+  recognitions: { type: "得獎", field: "小圖", panel: "recognition" },
+  videos: { type: "影片", field: "封面", panel: "video" },
+  projects: { type: "開發作品", field: "畫面", panel: "project" },
+};
+
+const RECOGNITION_TYPE: Record<NonNullable<DeckPictureUse["kind"]>, string> = {
+  award: "得獎",
+  publication: "發表",
+  press: "報導",
+};
+
+function DeckUseRow({ use }: { use: DeckPictureUse }) {
+  const { type, field, panel } = DECK_USE[use.collection];
+  // An item the draft no longer has cannot be opened; its list can.
+  const hash = use.draft
+    ? `${panel}/${encodeURIComponent(use.itemId)}`
+    : use.collection;
+  return (
+    <li className="studio-usages__row">
+      <span className="studio-usages__type">
+        {use.kind ? RECOGNITION_TYPE[use.kind] : type}
+      </span>
+      <Link className="studio-usages__link" to={`/studio/edit#${hash}`}>
+        {use.label}
+      </Link>
+      <span className="studio-usages__fields">
+        {use.draft ? field : `${field}（草稿已換掉，發布後才會停用）`}
+      </span>
+      {use.live ? (
+        <span className="studio-badge studio-badge--published">已上線</span>
+      ) : (
+        <span className="studio-badge studio-badge--draft">僅草稿</span>
+      )}
+    </li>
+  );
+}
+
 function Usages({ data }: { data: MediaDetailData }) {
   const groups = groupUsages(data.usages);
+  const { deckUses = [] } = data;
   return (
     <section className="studio-asset__section" aria-labelledby="asset-usages">
       <h2 className="studio-section-label" id="asset-usages">
         使用位置
       </h2>
-      {groups.length === 0 ? (
-        <p className="studio-hint">沒有任何地方使用，可以放心刪除。</p>
+      {deckUses === null ? (
+        <p className="studio-hint" role="status">
+          現在讀不到網頁內容，無法確認網頁有沒有用到這個檔案。
+        </p>
+      ) : null}
+      {groups.length === 0 && !deckUses?.length ? (
+        deckUses && (
+          <p className="studio-hint">
+            目前的草稿和已發布內容都沒有使用這個檔案。
+          </p>
+        )
       ) : (
         <ul className="studio-usages">
+          {deckUses?.map((use) => (
+            <DeckUseRow key={`${use.collection}|${use.itemId}`} use={use} />
+          ))}
           {groups.map((group) => (
             <li className="studio-usages__row" key={group.key}>
               <span className="studio-usages__type">
@@ -315,7 +372,15 @@ function DangerZone({ data }: { data: MediaDetailData }) {
   const groups = groupUsages(data.usages);
   const live = groups.filter((group) => group.live);
   const drafts = groups.filter((group) => !group.live);
-  const { asset } = data;
+  const { asset, deckUses = [] } = data;
+  const deckBlock =
+    deckUses === null
+      ? "現在讀不到網頁內容，無法確認有沒有用到這個檔案，暫時不能封存或刪除。請稍後重新整理。"
+      : deckUses.length > 0
+        ? `網頁的草稿或已發布的版本正在使用這張圖，不能封存或刪除：${[
+            ...new Set(deckUses.map((use) => use.label)),
+          ].join("、")}。請先換掉圖片並發布。`
+        : null;
   // The message follows the echoed intent, never `asset.archivedAt`: the
   // loader data is already revalidated when the fetcher settles.
   useFetcherSettled(archiveFetcher, {
@@ -341,23 +406,28 @@ function DangerZone({ data }: { data: MediaDetailData }) {
       <h2 className="studio-section-label" id="asset-danger">
         封存與刪除
       </h2>
-      <StudioForm fetcher={archiveFetcher} className="studio-asset__archive">
-        <input type="hidden" name="id" value={asset.id} />
-        <button
-          type="submit"
-          name="intent"
-          value={asset.archivedAt ? "restore" : "archive"}
-          className="studio-btn studio-btn--secondary studio-btn--compact"
-        >
-          {asset.archivedAt ? "還原" : "封存"}
-        </button>
-        <span className="studio-hint">
-          {asset.archivedAt
-            ? "已封存：不會出現在選擇器中；使用它的項目仍可正常運作。"
-            : "封存後不會出現在選擇器中；使用它的項目仍可正常運作。"}
-        </span>
-      </StudioForm>
-      {live.length > 0 ? (
+      {deckBlock ? <p className="studio-asset__blocked">{deckBlock}</p> : null}
+      {asset.archivedAt || !deckBlock ? (
+        <StudioForm fetcher={archiveFetcher} className="studio-asset__archive">
+          <input type="hidden" name="id" value={asset.id} />
+          <button
+            type="submit"
+            name="intent"
+            value={asset.archivedAt ? "restore" : "archive"}
+            className="studio-btn studio-btn--secondary studio-btn--compact"
+          >
+            {asset.archivedAt ? "還原" : "封存"}
+          </button>
+          <span className="studio-hint">
+            {!asset.archivedAt
+              ? "封存後不會出現在選擇器中；使用它的項目仍可正常運作。"
+              : deckUses?.length
+                ? "已封存：網頁現在不會顯示這張圖，還原後才會出現。"
+                : "已封存：不會出現在選擇器中；使用它的項目仍可正常運作。"}
+          </span>
+        </StudioForm>
+      ) : null}
+      {deckBlock ? null : live.length > 0 ? (
         <p className="studio-asset__blocked">
           {`已發布的內容正在使用這個檔案。請先在這些項目中取消發布或替換：${live
             .map((group) => group.usage.label)
@@ -421,13 +491,16 @@ function DangerZone({ data }: { data: MediaDetailData }) {
                 </ul>
               </>
             ) : (
-              <p>沒有任何地方使用它。</p>
+              <p>目前的草稿和已發布內容都沒有使用這個檔案。</p>
             )}
             <p>
               {asset.source === "r2"
                 ? "檔案會從儲存空間移除，且無法復原。"
                 : "連結會從媒體庫移除，且無法復原。"}
             </p>
+            {asset.kind === "image" && (
+              <p>如果舊版本用過這張圖，刪除後再退回該版本，圖片將無法顯示。</p>
+            )}
             {deleteError ? (
               <p className="studio-field__error" role="alert">
                 {deleteError}

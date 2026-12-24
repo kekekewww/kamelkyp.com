@@ -1,0 +1,43 @@
+.ctext button.mail {
+  display: flex;
+  align-items: flex-start;
+}
+fieldset.chips {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.sheet > .contact-fields:not([hidden]) {
+  display: contents;
+}
+#cables .wire:nth-of-type(5) {
+  --i: 0;
+}
+#cables .wire:nth-of-type(6) {
+  --i: 1;
+}
+#cables .wire:nth-of-type(7) {
+  --i: 2;
+}
+.rack.connecting #cables .wire path {
+  stroke-dashoffset: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rack.in #cables .wire path {
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1)
+      calc(var(--i) * 0.28s);
+  }
+}
+.rack h3,
+.contact h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 899px), (max-height: 500px) and (max-width: 1000px) {
+  .contact.is-phone .unit {
+    margin-bottom: 0;
+  }
+  .process .rack ol {
+    grid-template-rows: repeat(4, minmax(70px, auto));
+  }
+}

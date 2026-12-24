@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import type { Locator } from "@playwright/test";
+import { installMeter } from "./deck-meter";
 import { expect, openStudio, test } from "./harness";
 
 // The project declares only the subset of Node Buffer used by tests.
@@ -41,6 +42,8 @@ function tone(name: string, period: number) {
 test("studio deck uploads two drafts, seeks across blocks, switches at the same time and stops", async ({
   page,
 }) => {
+  const measure = process.env.DECK_MEASURE === "1";
+  if (measure) await installMeter(page);
   await openStudio(page, "/studio/music");
   await page.getByRole("link", { name: "前後試聽與多檔上傳" }).click();
   const label = `test-${Date.now()}`;
@@ -56,17 +59,66 @@ test("studio deck uploads two drafts, seeks across blocks, switches at the same 
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: label, exact: true }) });
   await expect(song).toBeVisible({ timeout: 15000 });
-  await song.getByRole("button", { name: "試聽" }).click();
-  await song.getByRole("button", { name: "暫停" }).click();
+  const tickets: string[] = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === "/api/studio/deck/audio"
+    )
+      tickets.push(request.postDataJSON().side);
+  });
+  const pause = song.getByRole("button", { name: "暫停" });
+  const play = song.getByRole("button", { name: "播放", exact: true });
+  const before = song.getByRole("button", { name: "處理前" });
+  const after = song.getByRole("button", { name: "完成版" });
   const slider = song.getByRole("slider");
+  await song.getByRole("button", { name: "試聽" }).click();
+  await expect(after).toHaveAttribute("aria-pressed", "true");
+  await pause.click();
+  await expect(play).toBeEnabled();
   await slider.fill("39");
-  await song.getByRole("button", { name: "處理前" }).click();
+  await before.press("Space");
+  await expect(before).toHaveAttribute("aria-pressed", "true");
+  await expect(after).toHaveAttribute("aria-pressed", "false");
+  await expect(before).toBeFocused();
   await expect(slider).toBeEnabled();
   await expect(slider).toHaveValue("39");
-  await song.getByRole("button", { name: "播放", exact: true }).click();
+  await play.click();
   await expect
     .poll(async () => Number(await slider.inputValue()))
     .toBeGreaterThan(39);
+  if (measure) await page.evaluate(() => window.deckMeter?.());
+  await before.focus();
+  await page.keyboard.press("Tab");
+  await expect(after).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(after).toHaveAttribute("aria-pressed", "true");
+  await expect(before).toHaveAttribute("aria-pressed", "false");
+  await expect(after).toBeFocused();
+  await expect(pause).toBeEnabled();
+  const switched = Number(await slider.inputValue());
+  expect(switched).toBeGreaterThan(39);
+  await expect
+    .poll(async () => Number(await slider.inputValue()))
+    .toBeGreaterThan(switched + 0.3);
+  await before.press("Space");
+  await expect(before).toHaveAttribute("aria-pressed", "true");
+  await expect(before).toBeFocused();
+  await expect(pause).toBeEnabled();
+  await expect
+    .poll(async () => Number(await slider.inputValue()))
+    .toBeGreaterThan(switched + 0.6);
+  if (measure) {
+    const result = await page.evaluate(() => window.deckMeter?.());
+    console.log("Deck A/B", page.context().browser()?.version(), result);
+    expect(result?.dropped).toBe(false);
+    expect(result?.windows).toBeGreaterThanOrEqual(50);
+    expect(result?.longestQuietMs).toBe(0);
+  }
+  await pause.click();
+  await expect(play).toBeEnabled();
+  expect(Number(await slider.inputValue())).toBeGreaterThan(switched);
+  expect(tickets.sort()).toEqual(["after", "before"]);
   await song.getByRole("checkbox").click();
   await expect(song.getByRole("checkbox")).not.toBeChecked();
   await expect(song.getByRole("button", { name: "已停播" })).toBeDisabled();

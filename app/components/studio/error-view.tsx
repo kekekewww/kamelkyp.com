@@ -51,7 +51,7 @@ export function StudioErrorView({
               重新登入
             </a>
           ) : (
-            <Link className="studio-link" to="/studio">
+            <Link className="studio-link" to="/studio/overview">
               回到 Studio 總覽
             </Link>
           )}

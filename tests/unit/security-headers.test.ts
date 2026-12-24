@@ -21,8 +21,15 @@ describe("strict response security headers", () => {
     expect(csp).toContain(
       "script-src 'self' 'nonce-nonce-value' https://challenges.cloudflare.com",
     );
-    expect(csp).toContain(
-      "frame-src https://www.youtube-nocookie.com https://drive.google.com https://challenges.cloudflare.com",
+    expect(
+      csp
+        .match(/frame-src ([^;]+)/)?.[1]
+        .split(" ")
+        .sort(),
+    ).toEqual(
+      "https://www.youtube-nocookie.com https://drive.google.com https://www.instagram.com https://challenges.cloudflare.com"
+        .split(" ")
+        .sort(),
     );
     expect(csp).toContain(
       "connect-src 'self' https://challenges.cloudflare.com",
@@ -118,8 +125,15 @@ describe("Studio header surfaces", () => {
     const csp = headers.get("Content-Security-Policy") ?? "";
     expect(csp).toContain("img-src 'self' https: data: blob:");
     expect(csp).toContain("media-src 'self' https: blob:");
-    expect(csp).toContain(
-      "frame-src 'self' https://www.youtube-nocookie.com https://drive.google.com",
+    expect(
+      csp
+        .match(/frame-src ([^;]+)/)?.[1]
+        .split(" ")
+        .sort(),
+    ).toEqual(
+      "'self' https://www.youtube-nocookie.com https://drive.google.com https://www.instagram.com"
+        .split(" ")
+        .sort(),
     );
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("style-src 'self'");

@@ -86,7 +86,7 @@ test("the media library registers a URL, edits alt text and deletes an unused as
   await expect(
     page
       .getByRole("region", { name: "使用位置" })
-      .getByText("沒有任何地方使用，可以放心刪除。"),
+      .getByText("目前的草稿和已發布內容都沒有使用這個檔案。"),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "刪除…" }).click();

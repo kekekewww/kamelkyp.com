@@ -1,15 +1,7 @@
-/** `/studio`: Studio home (admin-architecture §4.2). */
-import { useLoaderData } from "react-router";
-import { StudioHome } from "../../components/studio/home/studio-home";
-import { getStudioHome } from "../../lib/cms/repositories/studio-home.server";
+import { redirect } from "react-router";
 import { withOwner } from "../../lib/cms/studio/auth.server";
-import homeStyles from "../../styles/studio/home.css?url";
 
-export const links = () => [{ rel: "stylesheet", href: homeStyles }];
-
-export const loader = withOwner(({ db, now }) => getStudioHome(db, now));
-
-export default function StudioHomeRoute() {
-  const model = useLoaderData<typeof loader>();
-  return <StudioHome model={model} />;
-}
+// Only the index redirects. Nested routes keep their own loaders and URLs.
+export const loader = withOwner(({ request }) =>
+  redirect(`/studio/edit${new URL(request.url).search}`),
+);

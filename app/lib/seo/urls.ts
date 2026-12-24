@@ -11,6 +11,7 @@ import { switchLocalePath } from "../i18n/path";
 /** Public layout loader data: the absolute origin of this deployment. */
 export interface PublicSeoContext {
   origin: string;
+  defaultLocale?: Locale;
 }
 
 /** Equal to `<html lang>` (app/root.tsx). */
@@ -54,14 +55,15 @@ export function localeAlternates(
   origin: string,
   pathname: string,
   locales: readonly Locale[],
+  defaultLocale: Locale = X_DEFAULT_LOCALE,
 ): Array<{ hrefLang: string; href: string }> {
   const rendered = LOCALES.filter((locale) => locales.includes(locale));
   if (rendered.length < 2) return [];
   const path = canonicalPath(pathname);
   const href = (locale: Locale) =>
     absoluteUrl(origin, switchLocalePath(path, locale));
-  const fallback = rendered.includes(X_DEFAULT_LOCALE)
-    ? X_DEFAULT_LOCALE
+  const fallback = rendered.includes(defaultLocale)
+    ? defaultLocale
     : (rendered[0] as Locale);
   return [
     ...rendered.map((locale) => ({

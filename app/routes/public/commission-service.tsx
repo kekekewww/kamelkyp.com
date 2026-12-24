@@ -8,6 +8,7 @@ import type { PublicRouteHandle } from "../../components/layout/public-shell";
 import { pageMeta } from "../../lib/cms/public/meta";
 import { loadCommissionWizard } from "../../lib/commission/availability.server";
 import { getPublicLoaderContext } from "../../lib/content/public-loader.server";
+import { previewDeck } from "../../lib/deck/gate.server";
 import type { ServiceId } from "../../lib/services/service-id";
 
 const ROUTE_SERVICES: Record<string, ServiceId> = {
@@ -40,6 +41,7 @@ export async function loader(args: LoaderFunctionArgs) {
   if (!serviceId) throw new Response("Not Found", { status: 404 });
 
   const { locale, db, env } = getPublicLoaderContext(args);
+  if (previewDeck(env)) throw new Response(null, { status: 404 });
   // A service without an active price or effective terms is closed: 404,
   // never a 500 (wp2 §4.6). Missing FX only hides the US$ figures.
   const wizard = await loadCommissionWizard(db, locale, serviceId, new Date());

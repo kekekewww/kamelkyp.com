@@ -7,35 +7,13 @@ import {
   idle,
   prepareAudio,
 } from "../../app/components/deck/player";
+import {
+  advancePlayback,
+  expectFade,
+  FakeAudio,
+  installAudio,
+} from "./deck-audio-fake";
 
-class FakeAudio {
-  static latest: FakeAudio;
-  currentTime = 0;
-  paused = true;
-  src = "";
-  duration = 60;
-  onloadedmetadata?: () => void;
-  onplay?: () => void;
-  onpause?: () => void;
-  ontimeupdate?: () => void;
-  constructor() {
-    FakeAudio.latest = this;
-  }
-  load() {
-    if (this.src) this.onloadedmetadata?.();
-  }
-  async play() {
-    this.paused = false;
-    this.onplay?.();
-  }
-  pause() {
-    this.paused = true;
-    this.onpause?.();
-  }
-  removeAttribute() {
-    this.src = "";
-  }
-}
 const track: DeckTrack = {
   id: "sample",
   title: "測試音",
@@ -53,7 +31,7 @@ describe("Studio deck", () => {
   let player: DeckPlayer;
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubGlobal("Audio", FakeAudio);
+    installAudio();
     ticket.mockClear();
     player = new DeckPlayer((value) => {
       state = value;
@@ -65,40 +43,80 @@ describe("Studio deck", () => {
     vi.useRealTimers();
   });
 
-  it("pairs at the actual playhead and seeks on either side", async () => {
-    await player.toggle(track, ticket);
-    const first = FakeAudio.latest;
-    first.currentTime = 12.375;
+  it("plays both previews together and crossfades without reloading", async () => {
+    const pending = player.toggle(track, ticket);
+    expect(ticket).toHaveBeenCalledTimes(2);
+    await pending;
+    const before = FakeAudio.side("before");
+    const after = FakeAudio.side("after");
+    before.currentTime = 12.375;
+    after.currentTime = 12.375;
     await player.select(track, "before", ticket);
-    expect(first.paused).toBe(true);
-    expect(first.src).toBe("");
-    expect(FakeAudio.latest.currentTime).toBe(12.375);
-    expect(FakeAudio.latest.paused).toBe(false);
-    expect(state.side).toBe("before");
-    player.seek(track, 23.75, ticket);
-    await player.toggle(track, ticket);
+    expectFade(after, before);
+    vi.advanceTimersByTime(20);
     await player.select(track, "after", ticket);
-    expect(FakeAudio.latest.currentTime).toBe(23.75);
-    expect(FakeAudio.latest.paused).toBe(true);
-    player.seek(track, 80, ticket);
+    expectFade(before, after);
+    vi.advanceTimersByTime(100);
+    expect(state.side).toBe("after");
+    expect(before.currentTime).toBe(12.375);
+    expect(after.currentTime).toBe(12.375);
+    expect(ticket).toHaveBeenCalledTimes(2);
+    expect(FakeAudio.side("before")).toBe(before);
+    expect(FakeAudio.side("after")).toBe(after);
+    player.stop();
+    expect(state).toEqual(idle);
+    for (const audio of [before, after]) {
+      expect(audio.paused).toBe(true);
+      expect(audio.src).toBe("");
+    }
+  });
+
+  it("seeks both sides, ignores an inactive end and stays paused on selection", async () => {
+    await player.toggle(track, ticket);
+    const before = FakeAudio.side("before");
+    const after = FakeAudio.side("after");
+    before.onended?.();
+    expect(state.playing).toBe(true);
+    await player.seek(track, 23.75, ticket);
+    await player.toggle(track, ticket);
+    await player.select(track, "before", ticket);
+    for (const audio of [before, after]) {
+      expect(audio.currentTime).toBe(23.75);
+      expect(audio.paused).toBe(true);
+    }
+    expect(ticket).toHaveBeenCalledTimes(2);
+    await player.seek(track, 80, ticket);
     expect(state.seconds).toBe(60);
   });
 
-  it("renews during streaming and on a seek from expired pause", async () => {
+  it("renews both previews one minute early and seeks from expired pause", async () => {
     await player.toggle(track, ticket);
-    FakeAudio.latest.currentTime = 18;
-    vi.advanceTimersByTime(117000);
-    FakeAudio.latest.ontimeupdate?.();
-    await vi.advanceTimersByTimeAsync(0);
+    const active = FakeAudio.side("after");
+    active.currentTime = 18;
+    vi.advanceTimersByTime(59999);
+    active.ontimeupdate?.();
     expect(ticket).toHaveBeenCalledTimes(2);
-    expect(FakeAudio.latest.currentTime).toBe(18);
+    vi.advanceTimersByTime(1);
+    active.ontimeupdate?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ticket).toHaveBeenCalledTimes(4);
+    expect(active.paused).toBe(false);
+    await advancePlayback();
+    expect(active.src).toBe("");
     expect(state.playing).toBe(true);
+    for (const audio of [FakeAudio.side("before"), FakeAudio.side("after")]) {
+      expect(audio.currentTime).toBeCloseTo(18.1);
+      expect(audio.paused).toBe(false);
+    }
     await player.toggle(track, ticket);
     vi.advanceTimersByTime(121000);
     await player.seek(track, 33, ticket);
-    expect(ticket).toHaveBeenCalledTimes(3);
+    expect(ticket).toHaveBeenCalledTimes(6);
     expect(state.playing).toBe(false);
-    expect(FakeAudio.latest.currentTime).toBe(33);
+    for (const audio of [FakeAudio.side("before"), FakeAudio.side("after")]) {
+      expect(audio.currentTime).toBe(33);
+      expect(audio.paused).toBe(true);
+    }
   });
 
   it("stops pending loads and never requests stopped or absent sources", async () => {
@@ -107,21 +125,83 @@ describe("Studio deck", () => {
     await pending;
     await player.toggle({ ...track, playable: false }, ticket);
     await player.select({ ...track, beforeId: null }, "before", ticket);
-    expect(ticket).toHaveBeenCalledTimes(1);
+    expect(ticket).toHaveBeenCalledTimes(2);
     expect(state).toEqual(idle);
+    expect(FakeAudio.all.every((audio) => audio.paused)).toBe(true);
+  });
+
+  it("uses mute to switch when Web Audio is unavailable", async () => {
+    installAudio(false);
+    await player.toggle(track, ticket);
+    const before = FakeAudio.side("before");
+    const after = FakeAudio.side("after");
+    expect(before.muted).toBe(true);
+    expect(after.muted).toBe(false);
+    await player.select(track, "before", ticket);
+    expect(before.muted).toBe(false);
+    expect(after.muted).toBe(true);
+    expect(ticket).toHaveBeenCalledTimes(2);
+  });
+
+  it("switches to the processed vocal on the same clock, one ticket each", async () => {
+    const song = { ...track, vocalId: "third" };
+    await player.toggle(song, ticket);
+    expect(ticket.mock.calls.map(([id, side]) => [id, side])).toEqual([
+      ["sample", "after"],
+      ["sample", "before"],
+      ["sample", "vocal"],
+    ]);
+    const after = FakeAudio.side("after");
+    const vocal = FakeAudio.side("vocal");
+    after.currentTime = 7.5;
+    vocal.currentTime = 7.5;
+    await player.select(song, "vocal", ticket);
+    expectFade(after, vocal);
+    expect(state.side).toBe("vocal");
+    expect(FakeAudio.side("before").gain?.value).toBe(0);
+    expect(ticket).toHaveBeenCalledTimes(3);
+    // A stopped song is refused, whichever rendition was playing.
+    ticket.mockRejectedValueOnce(new Error("denied"));
+    vi.advanceTimersByTime(121000);
+    await player.seek(song, 9, ticket);
+    expect(FakeAudio.all.every((audio) => audio.paused && !audio.src)).toBe(
+      true,
+    );
+    expect(state.message).toContain("試聽已失效");
+  });
+
+  it("never asks for a processed vocal that a song does not have", async () => {
+    await player.select(track, "vocal", ticket);
+    expect(ticket).not.toHaveBeenCalled();
+    await player.toggle(track, ticket);
+    await player.select(track, "vocal", ticket);
+    expect(state.side).toBe("after");
+    expect(ticket.mock.calls.map(([, side]) => side)).toEqual([
+      "after",
+      "before",
+    ]);
+  });
+
+  it("plays a single preview with only its own ticket", async () => {
+    await player.toggle({ ...track, beforeId: null }, ticket);
+    expect(ticket).toHaveBeenCalledTimes(1);
+    expect(FakeAudio.side("after").paused).toBe(false);
   });
 
   it("discards denied renewals and allows a manual retry", async () => {
     await player.toggle(track, ticket);
-    const old = FakeAudio.latest;
     vi.advanceTimersByTime(121000);
     ticket.mockRejectedValueOnce(new Error("denied"));
     await player.seek(track, 13, ticket);
-    expect(old.src).toBe("");
+    for (const audio of FakeAudio.all) {
+      expect(audio.paused).toBe(true);
+      expect(audio.src).toBe("");
+    }
     expect(state.message).toContain("試聽已失效");
     expect(state.playing).toBe(false);
     await player.toggle(track, ticket);
-    expect(FakeAudio.latest.currentTime).toBe(13);
+    expect(FakeAudio.side("after").currentTime).toBe(13);
+    expect(FakeAudio.side("before").currentTime).toBe(13);
     expect(state.playing).toBe(true);
   });
 

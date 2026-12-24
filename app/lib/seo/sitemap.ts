@@ -45,6 +45,7 @@ export function xmlEscape(value: string): string {
 export function buildSitemapXml(
   entries: readonly SitemapEntry[],
   origin: string,
+  defaultLocale?: Locale,
 ): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -61,7 +62,12 @@ export function buildSitemapXml(
       if (entry.lastModified) {
         lines.push(`    <lastmod>${xmlEscape(entry.lastModified)}</lastmod>`);
       }
-      for (const link of localeAlternates(origin, pathname, entry.locales)) {
+      for (const link of localeAlternates(
+        origin,
+        pathname,
+        entry.locales,
+        defaultLocale,
+      )) {
         lines.push(
           `    <xhtml:link rel="alternate" hreflang="${xmlEscape(link.hrefLang)}" href="${xmlEscape(link.href)}"/>`,
         );

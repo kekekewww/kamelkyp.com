@@ -13,6 +13,8 @@ const generatedConfig = "build/server/.wrangler.generated.jsonc";
 const loopbackVarsFile = "build/server/.dev.vars";
 const testEnvironment = {
   ...process.env,
+  DECK_PREVIEW: "off",
+  E2E_DECK: "0",
   D1_DATABASE_ID: "00000000-0000-0000-0000-000000000001",
   TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
   RATE_LIMIT_NAMESPACE_ID: "1001",
@@ -35,11 +37,9 @@ function run(command, args, env = testEnvironment) {
 }
 
 const databaseArgs = [wranglerCli, "d1"];
-// Content Studio rows (migrations 0005–0008 run with `migrations apply`);
-// the fixtures (scripts/e2e-fixtures.mjs, the same list the preview workflow
-// applies) publish through the snapshot views, like the engine.
 const localDatabase = ["--local", "--config", generatedConfig];
 
+let legacyFixturesStarted = false;
 try {
   run(process.execPath, ["scripts/render-wrangler-config.mjs", "preview"]);
   const loopbackConfig = JSON.parse(await readFile(generatedConfig, "utf8"));
@@ -68,6 +68,25 @@ try {
     E2E_DATABASE,
     ...localDatabase,
   ]);
+  // A fresh CI database has no deck release, terms, FX fixtures or opt-in.
+  // Stop the first Playwright server before restoring the legacy config.
+  const previewConfig = {
+    ...loopbackConfig,
+    vars: {
+      ...loopbackConfig.vars,
+      APP_ORIGIN: "http://127.0.0.1:8787",
+      DECK_PREVIEW: "on",
+    },
+  };
+  await writeFile(generatedConfig, JSON.stringify(previewConfig));
+  run(process.execPath, [playwrightCli, "test"], {
+    ...testEnvironment,
+    E2E_LOOPBACK: "1",
+    E2E_DECK: "1",
+    DECK_PREVIEW: "on",
+  });
+  await writeFile(generatedConfig, JSON.stringify(loopbackConfig));
+  legacyFixturesStarted = true;
   seedFixtures(localDatabase, testEnvironment);
   // Only this isolated local D1 exercises the old opt-in workflow. Never
   // include this fixture in the common list applied to a shared preview.
@@ -88,17 +107,19 @@ try {
   );
 } finally {
   // The runner is ephemeral; a failed cleanup must not mask the test failure.
-  try {
-    executeFixture(
-      "tests/fixtures/commission-loopback-cleanup.sql",
-      localDatabase,
-      testEnvironment,
-    );
-  } catch {
-    console.error("Local commission fixture cleanup failed.");
-    process.exitCode = 1;
+  if (legacyFixturesStarted) {
+    try {
+      executeFixture(
+        "tests/fixtures/commission-loopback-cleanup.sql",
+        localDatabase,
+        testEnvironment,
+      );
+    } catch {
+      console.error("Local commission fixture cleanup failed.");
+      process.exitCode = 1;
+    }
+    cleanupFixtures(localDatabase, testEnvironment);
   }
-  cleanupFixtures(localDatabase, testEnvironment);
   await Promise.all([
     rm(generatedConfig, { force: true }),
     rm(loopbackVarsFile, { force: true }),
