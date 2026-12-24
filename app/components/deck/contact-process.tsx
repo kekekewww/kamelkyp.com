@@ -9,7 +9,7 @@ export type ContactProps = {
 };
 
 // The CMS also accepts free text. Do not guess a range from unrelated numbers.
-function dayRange({ days, lang }: ContactProps) {
+export function dayRange({ days, lang }: Pick<ContactProps, "days" | "lang">) {
   const bounds: number[] = [];
   for (const id of [
     "vocal_mix",

@@ -1,0 +1,3981 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`twelve public pages with every search field empty > /en is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<a class="brand" href="/en">Kamel <small>Mixing</small>
+</a>
+<nav id="nav" aria-label="Menu">
+<a href="/en#works">Work</a>
+<a href="/en#services">Prices</a>
+<a href="/en#contact">Contact</a>
+<a class="quiet" href="/en/software">Software</a>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="Menu" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<div class="rail">
+<i class="reel r-a">
+<i class="pack">
+</i>
+<i class="hub">
+</i>
+</i>
+<div class="track">
+<i class="ran">
+</i>
+<i class="head">
+</i>
+</div>
+<ol>
+<li>
+<a href="#works">
+<span>Work</span>
+</a>
+</li>
+<li>
+<a href="#services">
+<span>Prices</span>
+</a>
+</li>
+<li>
+<a href="#process">
+<span>Steps</span>
+</a>
+</li>
+<li>
+<a href="#contact">
+<span>Contact</span>
+</a>
+</li>
+</ol>
+<i class="reel r-b">
+<i class="pack">
+</i>
+<i class="hub">
+</i>
+</i>
+</div>
+<main id="main">
+<h1 class="sr" id="h1">Kamel, mixing and song transitions</h1>
+<section id="works" class="works" aria-labelledby="h-works">
+<div class="whead">
+<h2 id="h-works">Work</h2>
+<div class="tabs" id="tabs" role="tablist" aria-label="Categories">
+<button type="button" role="tab" id="music-tab-0" aria-controls="slots" aria-selected="true" tabindex="0" class="">Mixes</button>
+</div>
+</div>
+<div id="yt" class="yt" hidden="">
+</div>
+<div role="tabpanel" aria-labelledby="music-tab-0" id="slots">
+<ul class="slots s-mix">
+<li class="t-name">
+<span class="nm">
+<b>Specimen song</b>
+</span>
+</li>
+</ul>
+</div>
+</section>
+<section class="services" id="services">
+<h2>Prices</h2>
+<div id="spec">
+<div class="srow">
+<h3>Mixing</h3>
+<p class="price">From NT$4,000</p>
+<a class="cap" href="#contact" data-pick="mix" aria-label="Book Mixing">
+<span>Book</span>
+</a>
+<ul class="kinds">
+<li>
+<a href="/en/mixing/vocal">
+<b>Vocal mixing</b>
+<span>5–7 business days</span>
+</a>
+</li>
+<li>
+<a href="/en/mixing/full">
+<b>Full song mixing</b>
+<span>7–14 business days</span>
+</a>
+</li>
+</ul>
+</div>
+<div class="srow">
+<h3>Song transitions</h3>
+<p class="price">From NT$1,000</p>
+<a class="cap" href="#contact" data-pick="transition" aria-label="Book Song transitions">
+<span>Book</span>
+</a>
+<ul class="kinds">
+<li>
+<a href="/en/song-transition/simple">
+<b>Simple transition</b>
+<span>2–3 business days</span>
+</a>
+</li>
+<li>
+<a href="/en/song-transition/edit">
+<b>Edited transition</b>
+<span>4–6 business days</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</section>
+<section class="process" id="process" aria-labelledby="h-proc">
+<h2 id="h-proc">Steps</h2>
+<div class="rack in">
+<ol id="steps">
+<li>
+<h3>Brief</h3>
+</li>
+<li>
+<h3>Quote and confirm</h3>
+</li>
+<li>
+<h3>Production</h3>
+<p class="days">2–14 business days</p>
+</li>
+<li>
+<h3>Delivery and revisions</h3>
+</li>
+</ol>
+<div id="cables" aria-hidden="true">
+<svg aria-hidden="true" class="flat" viewBox="0 0 1180 196">
+<defs>
+<linearGradient id="horizontal-nut" x2="1" y2="1">
+<stop stop-color="#F2F2EF">
+</stop>
+<stop offset=".55" stop-color="#94928E">
+</stop>
+<stop offset="1" stop-color="#55524F">
+</stop>
+</linearGradient>
+<linearGradient id="horizontal-plug" x2="1" y2="1">
+<stop stop-color="#6a594d">
+</stop>
+<stop offset="1" stop-color="#1d1612">
+</stop>
+</linearGradient>
+<filter id="horizontal-blur" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="4">
+</feGaussianBlur>
+</filter>
+</defs>
+<g transform="translate(147.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(442.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(737.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(1032.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M147.5 62C187.5 185 402.5 185 442.5 62" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#horizontal-blur)">
+</path>
+<path class="m" pathLength="1" d="M147.5 62C187.5 185 402.5 185 442.5 62" stroke="#B98B5A" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M147.5 62C187.5 185 402.5 185 442.5 62" stroke="#E2BB8C" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M442.5 62C482.5 201 697.5 201 737.5 62" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#horizontal-blur)">
+</path>
+<path class="m" pathLength="1" d="M442.5 62C482.5 201 697.5 201 737.5 62" stroke="#DCD7CA" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M442.5 62C482.5 201 697.5 201 737.5 62" stroke="#FFFFFF" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M737.5 62C777.5 185 992.5 185 1032.5 62" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#horizontal-blur)">
+</path>
+<path class="m" pathLength="1" d="M737.5 62C777.5 185 992.5 185 1032.5 62" stroke="#7F8E96" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M737.5 62C777.5 185 992.5 185 1032.5 62" stroke="#B9C5CB" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g transform="translate(147.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(442.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(737.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(1032.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+</svg>
+<svg aria-hidden="true" class="tall" viewBox="0 0 104 464">
+<defs>
+<linearGradient id="vertical-nut" x2="1" y2="1">
+<stop stop-color="#F2F2EF">
+</stop>
+<stop offset=".55" stop-color="#94928E">
+</stop>
+<stop offset="1" stop-color="#55524F">
+</stop>
+</linearGradient>
+<linearGradient id="vertical-plug" x2="1" y2="1">
+<stop stop-color="#6a594d">
+</stop>
+<stop offset="1" stop-color="#1d1612">
+</stop>
+</linearGradient>
+<filter id="vertical-blur" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="4">
+</feGaussianBlur>
+</filter>
+</defs>
+<g transform="translate(54 58)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(54 174)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(54 290)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(54 406)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M54 58C8 92 8 140 54 174" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#vertical-blur)">
+</path>
+<path class="m" pathLength="1" d="M54 58C8 92 8 140 54 174" stroke="#B98B5A" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M54 58C8 92 8 140 54 174" stroke="#E2BB8C" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M54 174C100 208 100 256 54 290" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#vertical-blur)">
+</path>
+<path class="m" pathLength="1" d="M54 174C100 208 100 256 54 290" stroke="#DCD7CA" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M54 174C100 208 100 256 54 290" stroke="#FFFFFF" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M54 290C8 324 8 372 54 406" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#vertical-blur)">
+</path>
+<path class="m" pathLength="1" d="M54 290C8 324 8 372 54 406" stroke="#7F8E96" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M54 290C8 324 8 372 54 406" stroke="#B9C5CB" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g transform="translate(54 58)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(54 174)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(54 290)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(54 406)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+</svg>
+</div>
+</div>
+</section>
+<section class="contact is-phone" id="contact" aria-labelledby="h-con">
+<div class="ctext">
+<h2 id="h-con">Contact</h2>
+<a class="mail" id="copy" href="mailto:demo@example.invalid" title="Email Kamel">
+<span id="mail">demo@example.invalid</span>
+</a>
+<output id="copied">
+</output>
+</div>
+<div class="unit">
+<i class="cast" aria-hidden="true">
+</i>
+<i class="foot l" aria-hidden="true">
+</i>
+<i class="foot r" aria-hidden="true">
+</i>
+<i class="lip" aria-hidden="true">
+</i>
+<div class="chassis2 paint">
+<div id="form">
+<fieldset class="svcs">
+<legend class="sr">What do you need?</legend>
+<button type="button" class="key" data-svc-key="mix" aria-expanded="false" aria-pressed="false" aria-controls="fields">
+<span class="face">
+<b>Mixing</b>
+</span>
+</button>
+<button type="button" class="key" data-svc-key="transition" aria-expanded="false" aria-pressed="false" aria-controls="fields">
+<span class="face">
+<b>Transitions</b>
+</span>
+</button>
+<button type="button" class="key" data-svc-key="other" aria-expanded="false" aria-pressed="false" aria-controls="fields">
+<span class="face">
+<b>Other</b>
+</span>
+</button>
+</fieldset>
+<div id="fields" hidden="">
+<div class="sheet" id="sheet">
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<span class="lb" id="l-scope">Type</span>
+<fieldset class="chips two" aria-labelledby="l-scope">
+<label>
+<input type="radio" data-label="Vocal mixing" name="scope" checked="" value="vocal"/>
+<span>
+<b>Vocal mixing</b>
+<small data-day="vocal">5–7 business days</small>
+</span>
+</label>
+<label>
+<input type="radio" data-label="Full song mixing" name="scope" value="full"/>
+<span>
+<b>Full song mixing</b>
+<small data-day="full">7–14 business days</small>
+</span>
+</label>
+</fieldset>
+</div>
+<div class="f" data-for="mix">
+<span class="lb" id="l-genre">Genre</span>
+<fieldset class="chips" id="genres" aria-labelledby="l-genre">
+<label>
+<input type="checkbox" data-label="Pop" name="genre" value="pop"/>
+<span>Pop</span>
+</label>
+<label>
+<input type="checkbox" data-label="Ballad" name="genre" value="ballad"/>
+<span>Ballad</span>
+</label>
+<label>
+<input type="checkbox" data-label="Rock" name="genre" value="rock"/>
+<span>Rock</span>
+</label>
+<label>
+<input type="checkbox" data-label="Electronic" name="genre" value="electronic"/>
+<span>Electronic</span>
+</label>
+<label>
+<input type="checkbox" data-label="Hip-hop" name="genre" value="hiphop"/>
+<span>Hip-hop</span>
+</label>
+<label>
+<input type="checkbox" data-label="R&amp;B" name="genre" value="rnb"/>
+<span>R&amp;B</span>
+</label>
+<input type="text" id="genre2" aria-label="Another genre" placeholder="Another genre" maxLength="60"/>
+</fieldset>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<span class="lb" id="l-way">Type</span>
+<fieldset class="chips two" aria-labelledby="l-way">
+<label>
+<input type="radio" data-label="Simple transition" name="way" checked="" value="simple"/>
+<span>
+<b>Simple transition</b>
+<small data-day="simple">2–3 business days</small>
+</span>
+</label>
+<label>
+<input type="radio" data-label="Edited transition" name="way" value="edit"/>
+<span>
+<b>Edited transition</b>
+<small data-day="edit">4–6 business days</small>
+</span>
+</label>
+</fieldset>
+</div>
+<div class="f">
+<span class="lb" id="l-use">For</span>
+<fieldset class="chips" aria-labelledby="l-use">
+<label>
+<input type="radio" data-label="Dance" name="use" checked="" value="dance"/>
+<span>Dance</span>
+</label>
+<label>
+<input type="radio" data-label="Competition" name="use" value="contest"/>
+<span>Competition</span>
+</label>
+<label>
+<input type="radio" data-label="Event" name="use" value="event"/>
+<span>Event</span>
+</label>
+<label>
+<input type="radio" data-label="Other" name="use" value="other"/>
+<span>Other</span>
+</label>
+</fieldset>
+</div>
+<div class="f wide">
+<span class="lb" id="l-songs">Songs <em>Required</em>
+</span>
+<ol id="songs" aria-labelledby="l-songs">
+<li>
+<b class="num">1</b>
+<label>
+<span>Title or link</span>
+<input type="text" class="s-name" maxLength="300" aria-invalid="false" aria-describedby="e-songs" aria-label="Song 1: Title or link"/>
+</label>
+<label class="seg">
+<span>Section</span>
+<input type="text" class="s-part" maxLength="60" aria-label="Song 1: Section" placeholder="0:45–1:20"/>
+</label>
+<button type="button" class="rm" aria-label="Remove song 1" title="Remove song 1">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M6 6l12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</li>
+<li>
+<b class="num">2</b>
+<label>
+<span>Title or link</span>
+<input type="text" class="s-name" maxLength="300" aria-invalid="false" aria-label="Song 2: Title or link"/>
+</label>
+<label class="seg">
+<span>Section</span>
+<input type="text" class="s-part" maxLength="60" aria-label="Song 2: Section" placeholder="0:45–1:20"/>
+</label>
+<button type="button" class="rm" aria-label="Remove song 2" title="Remove song 2">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M6 6l12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</li>
+</ol>
+<p class="err" id="e-songs" hidden="">
+</p>
+<button type="button" class="more" id="addSong">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span>Add a song</span>
+</button>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<label class="lb" for="want">What do you want to make? <em>Required</em>
+</label>
+<textarea id="want" maxLength="2000" aria-required="true" aria-invalid="false" aria-describedby="e-want" rows="4">
+</textarea>
+<p class="err" id="e-want" hidden="">
+</p>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<label class="lb" for="feel">The feel you want <i>Optional</i>
+</label>
+<textarea id="feel" maxLength="2000" aria-required="false" aria-invalid="false" rows="3">
+</textarea>
+</div>
+</div>
+<div class="f wide">
+<span class="lb" id="l-refs">Reference link <i>Optional</i>
+</span>
+<ol id="refs" aria-labelledby="l-refs">
+<li>
+<input type="url" inputMode="url" class="r-url" maxLength="500" placeholder="https://" aria-label="Reference link 1"/>
+<button type="button" class="rm" aria-label="Remove link 1" title="Remove link 1" hidden="">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M6 6l12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</li>
+</ol>
+<button type="button" class="more" id="addRef" hidden="">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span>Add a link</span>
+</button>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f">
+<label class="lb" for="total">Total length <i>Optional</i>
+</label>
+<input id="total" maxLength="40" aria-invalid="false" placeholder="2:30" type="text" autoComplete="off"/>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<label class="lb" for="files">Link to your files <i>Optional</i>
+</label>
+<input id="files" maxLength="500" aria-invalid="false" placeholder="https://" type="url" autoComplete="off"/>
+</div>
+</div>
+<label class="tick">
+<input type="checkbox" id="tidy"/>
+<span class="bx" aria-hidden="true">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="m5 12.5 4.5 4.5L19 7.5">
+</path>
+</svg>
+</span>
+<span>My files need tidying (extra cost)</span>
+</label>
+<hr/>
+<div class="f">
+<label class="lb" for="who">Name <em>Required</em>
+</label>
+<input id="who" maxLength="80" aria-required="true" aria-invalid="false" aria-describedby="e-who" type="text" autoComplete="name"/>
+<p class="err" id="e-who" hidden="">
+</p>
+</div>
+<div class="f">
+<label class="lb" for="email">Email <em>Required</em>
+</label>
+<input id="email" maxLength="160" aria-required="true" aria-invalid="false" aria-describedby="e-email" type="email" autoComplete="email"/>
+<p class="err" id="e-email" hidden="">
+</p>
+</div>
+<div class="f">
+<label class="lb" for="alt">Other contact <i>Optional</i>
+</label>
+<input id="alt" maxLength="120" aria-invalid="false" placeholder="LINE, Instagram" type="text" autoComplete="off"/>
+</div>
+<div class="f">
+<label class="lb" for="due">Needed by <i>Optional</i>
+</label>
+<input id="due" aria-invalid="false" type="date" min="" autoComplete="off"/>
+</div>
+</div>
+<div class="ends">
+<button class="key big" id="copyAll" type="button">
+<span class="face">
+<b>Copy message</b>
+</span>
+</button>
+</div>
+<p id="tell" aria-live="polite">
+</p>
+<textarea id="manual" class="manual" rows="9" readOnly="" hidden="" aria-label="Message">
+</textarea>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/en/software">Software</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "Kamel | Specimen",
+    },
+    {
+      "href": "https://example.test/en",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "Kamel | Specimen",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/en",
+      "property": "og:url",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "The Kamel wordmark on a dark background, above a line that turns into a waveform.",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "inLanguage": "en",
+        "name": "Kamel",
+        "url": "https://example.test/en",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /en/mixing/full is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<a class="brand" href="/en">Kamel <small>Mixing</small>
+</a>
+<nav id="nav" aria-label="Menu">
+<a href="/en#works">Work</a>
+<a href="/en#services">Prices</a>
+<a href="/en#contact">Contact</a>
+<a class="quiet" href="/en/software">Software</a>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Ffull">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fmixing%2Ffull">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Ffull">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fmixing%2Ffull">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="Menu" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/en/mixing/vocal">
+<span class="face">
+<b>Vocal mixing</b>
+</span>
+</a>
+<a class="key" href="/en/mixing/full" aria-current="page">
+<span class="face">
+<b>Full song mixing</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/simple">
+<span class="face">
+<b>Simple transition</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/edit">
+<span class="face">
+<b>Edited transition</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>Full song mixing</h1>
+<p class="xsay">Short line full_mix</p>
+<p class="xcost">
+<small>From </small>NT$7,000</p>
+<p class="xdays">7–14 business days</p>
+<a class="key xbook" href="/en?service=full_mix#contact">
+<span class="face">
+<b>Book</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>You get</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>Revisions</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>What to prepare</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>Steps</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>Questions</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/en/software">Software</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "full_mix — Kamel",
+    },
+    {
+      "content": "Short line full_mix",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/en/mixing/full",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/full",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/mixing/full",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/full",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "full_mix — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/en/mixing/full",
+      "property": "og:url",
+    },
+    {
+      "content": "Short line full_mix",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "The Kamel wordmark on a dark background, above a line that turns into a waveform.",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "Short line full_mix",
+        "inLanguage": "en",
+        "name": "Kamel",
+        "url": "https://example.test/en",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /en/mixing/vocal is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<a class="brand" href="/en">Kamel <small>Mixing</small>
+</a>
+<nav id="nav" aria-label="Menu">
+<a href="/en#works">Work</a>
+<a href="/en#services">Prices</a>
+<a href="/en#contact">Contact</a>
+<a class="quiet" href="/en/software">Software</a>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Fvocal">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fmixing%2Fvocal">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Fvocal">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fmixing%2Fvocal">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="Menu" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/en/mixing/vocal" aria-current="page">
+<span class="face">
+<b>Vocal mixing</b>
+</span>
+</a>
+<a class="key" href="/en/mixing/full">
+<span class="face">
+<b>Full song mixing</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/simple">
+<span class="face">
+<b>Simple transition</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/edit">
+<span class="face">
+<b>Edited transition</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>Vocal mixing</h1>
+<p class="xsay">Short line vocal_mix</p>
+<p class="xcost">
+<small>From </small>NT$4,000</p>
+<p class="xdays">5–7 business days</p>
+<a class="key xbook" href="/en?service=vocal_mix#contact">
+<span class="face">
+<b>Book</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>You get</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>Revisions</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>What to prepare</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>Steps</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>Questions</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/en/software">Software</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "vocal_mix — Kamel",
+    },
+    {
+      "content": "Short line vocal_mix",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/en/mixing/vocal",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/vocal",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/mixing/vocal",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/vocal",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "vocal_mix — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/en/mixing/vocal",
+      "property": "og:url",
+    },
+    {
+      "content": "Short line vocal_mix",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "The Kamel wordmark on a dark background, above a line that turns into a waveform.",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "Short line vocal_mix",
+        "inLanguage": "en",
+        "name": "Kamel",
+        "url": "https://example.test/en",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /en/software is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<div class="in">
+<p class="name">
+<b>Kamel</b> <span>Software</span>
+</p>
+<nav id="nav" aria-label="Menu">
+<a class="jump" href="#contact">Contact</a>
+<a class="back" href="/en">Music</a>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fsoftware">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fsoftware">EN</a>
+</div>
+</div>
+</header>
+<main id="main">
+<section class="hero in">
+<h1>Kamel builds software for sound</h1>
+<article class="feat" id="project-tool">
+<div class="tx">
+<div>
+<h2>Specimen tool</h2>
+<p class="say">Made for a test</p>
+</div>
+</div>
+</article>
+</section>
+<section class="asks" id="asks">
+<div class="in">
+<h2>For hire</h2>
+<ul>
+<li>
+<div>
+<h3>Interactive web</h3>
+</div>
+</li>
+<li>
+<div>
+<h3>Desktop &amp; plug-ins</h3>
+</div>
+</li>
+<li>
+<div>
+<h3>Mobile apps</h3>
+</div>
+</li>
+<li>
+<div>
+<h3>Websites</h3>
+</div>
+</li>
+</ul>
+</div>
+</section>
+<section class="contact" id="contact">
+<div class="in">
+<a class="btn main" href="mailto:demo@example.invalid">Email Kamel</a>
+<button type="button" class="mail">demo@example.invalid</button>
+<p id="said" role="status">
+</p>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/en">Music</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "Software — Kamel",
+    },
+    {
+      "href": "https://example.test/en/software",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/software",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/software",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/software",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "Software — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/en/software",
+      "property": "og:url",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "The Kamel wordmark on a dark background, above a line that turns into a waveform.",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "inLanguage": "en",
+        "name": "Kamel",
+        "url": "https://example.test/en",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /en/song-transition/edit is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<a class="brand" href="/en">Kamel <small>Mixing</small>
+</a>
+<nav id="nav" aria-label="Menu">
+<a href="/en#works">Work</a>
+<a href="/en#services">Prices</a>
+<a href="/en#contact">Contact</a>
+<a class="quiet" href="/en/software">Software</a>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fedit">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fedit">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fedit">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fedit">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="Menu" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/en/mixing/vocal">
+<span class="face">
+<b>Vocal mixing</b>
+</span>
+</a>
+<a class="key" href="/en/mixing/full">
+<span class="face">
+<b>Full song mixing</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/simple">
+<span class="face">
+<b>Simple transition</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/edit" aria-current="page">
+<span class="face">
+<b>Edited transition</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>Edited transition</h1>
+<p class="xsay">Short line edit_transition</p>
+<p class="xcost">
+<small>From </small>NT$4,500</p>
+<p class="xdays">4–6 business days</p>
+<a class="key xbook" href="/en?service=edit_transition#contact">
+<span class="face">
+<b>Book</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>You get</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>Revisions</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>What to prepare</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>Steps</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>Questions</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/en/software">Software</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "edit_transition — Kamel",
+    },
+    {
+      "content": "Short line edit_transition",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/en/song-transition/edit",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/edit",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/song-transition/edit",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/edit",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "edit_transition — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/en/song-transition/edit",
+      "property": "og:url",
+    },
+    {
+      "content": "Short line edit_transition",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "The Kamel wordmark on a dark background, above a line that turns into a waveform.",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "Short line edit_transition",
+        "inLanguage": "en",
+        "name": "Kamel",
+        "url": "https://example.test/en",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /en/song-transition/simple is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<a class="brand" href="/en">Kamel <small>Mixing</small>
+</a>
+<nav id="nav" aria-label="Menu">
+<a href="/en#works">Work</a>
+<a href="/en#services">Prices</a>
+<a href="/en#contact">Contact</a>
+<a class="quiet" href="/en/software">Software</a>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fsimple">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fsimple">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fsimple">中文</a>
+<a lang="en" aria-current="page" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fsimple">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="Menu" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/en/mixing/vocal">
+<span class="face">
+<b>Vocal mixing</b>
+</span>
+</a>
+<a class="key" href="/en/mixing/full">
+<span class="face">
+<b>Full song mixing</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/simple" aria-current="page">
+<span class="face">
+<b>Simple transition</b>
+</span>
+</a>
+<a class="key" href="/en/song-transition/edit">
+<span class="face">
+<b>Edited transition</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>Simple transition</h1>
+<p class="xsay">Short line simple_transition</p>
+<p class="xcost">
+<small>From </small>NT$1,000</p>
+<p class="xdays">2–3 business days</p>
+<a class="key xbook" href="/en?service=simple_transition#contact">
+<span class="face">
+<b>Book</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>You get</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>Revisions</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>What to prepare</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>Steps</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>Questions</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/en/software">Software</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "simple_transition — Kamel",
+    },
+    {
+      "content": "Short line simple_transition",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/en/song-transition/simple",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/simple",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/song-transition/simple",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/simple",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "simple_transition — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/en/song-transition/simple",
+      "property": "og:url",
+    },
+    {
+      "content": "Short line simple_transition",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "The Kamel wordmark on a dark background, above a line that turns into a waveform.",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "Short line simple_transition",
+        "inLanguage": "en",
+        "name": "Kamel",
+        "url": "https://example.test/en",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /zh is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">跳到內容</a>
+<header class="top" id="top">
+<a class="brand" href="/zh">Kamel <small>混音</small>
+</a>
+<nav id="nav" aria-label="主選單">
+<a href="/zh#works">作品</a>
+<a href="/zh#services">價格</a>
+<a href="/zh#contact">聯絡</a>
+<a class="quiet" href="/zh/software">軟體開發</a>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="選單" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<div class="rail">
+<i class="reel r-a">
+<i class="pack">
+</i>
+<i class="hub">
+</i>
+</i>
+<div class="track">
+<i class="ran">
+</i>
+<i class="head">
+</i>
+</div>
+<ol>
+<li>
+<a href="#works">
+<span>作品</span>
+</a>
+</li>
+<li>
+<a href="#services">
+<span>價格</span>
+</a>
+</li>
+<li>
+<a href="#process">
+<span>流程</span>
+</a>
+</li>
+<li>
+<a href="#contact">
+<span>聯絡</span>
+</a>
+</li>
+</ol>
+<i class="reel r-b">
+<i class="pack">
+</i>
+<i class="hub">
+</i>
+</i>
+</div>
+<main id="main">
+<h1 class="sr" id="h1">Kamel 混音與歌曲銜接</h1>
+<section id="works" class="works" aria-labelledby="h-works">
+<div class="whead">
+<h2 id="h-works">作品</h2>
+<div class="tabs" id="tabs" role="tablist" aria-label="作品分類">
+<button type="button" role="tab" id="music-tab-0" aria-controls="slots" aria-selected="true" tabindex="0" class="">混音</button>
+</div>
+</div>
+<div id="yt" class="yt" hidden="">
+</div>
+<div role="tabpanel" aria-labelledby="music-tab-0" id="slots">
+<ul class="slots s-mix">
+<li class="t-name">
+<span class="nm">
+<b>樣本曲</b>
+</span>
+</li>
+</ul>
+</div>
+</section>
+<section class="services" id="services">
+<h2>價格</h2>
+<div id="spec">
+<div class="srow">
+<h3>混音</h3>
+<p class="price">NT$4,000 起</p>
+<a class="cap" href="#contact" data-pick="mix" aria-label="委託混音">
+<span>委託</span>
+</a>
+<ul class="kinds">
+<li>
+<a href="/zh/mixing/vocal">
+<b>人聲混音</b>
+<span>5～7 個工作日</span>
+</a>
+</li>
+<li>
+<a href="/zh/mixing/full">
+<b>完整歌曲混音</b>
+<span>7～14 個工作日</span>
+</a>
+</li>
+</ul>
+</div>
+<div class="srow">
+<h3>歌曲銜接</h3>
+<p class="price">NT$1,000 起</p>
+<a class="cap" href="#contact" data-pick="transition" aria-label="委託歌曲銜接">
+<span>委託</span>
+</a>
+<ul class="kinds">
+<li>
+<a href="/zh/song-transition/simple">
+<b>簡單銜接</b>
+<span>2～3 個工作日</span>
+</a>
+</li>
+<li>
+<a href="/zh/song-transition/edit">
+<b>剪輯銜接</b>
+<span>4～6 個工作日</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</section>
+<section class="process" id="process" aria-labelledby="h-proc">
+<h2 id="h-proc">流程</h2>
+<div class="rack in">
+<ol id="steps">
+<li>
+<h3>需求告知</h3>
+</li>
+<li>
+<h3>報價與確認</h3>
+</li>
+<li>
+<h3>製作</h3>
+<p class="days">2～14 個工作日</p>
+</li>
+<li>
+<h3>交付與修改</h3>
+</li>
+</ol>
+<div id="cables" aria-hidden="true">
+<svg aria-hidden="true" class="flat" viewBox="0 0 1180 196">
+<defs>
+<linearGradient id="horizontal-nut" x2="1" y2="1">
+<stop stop-color="#F2F2EF">
+</stop>
+<stop offset=".55" stop-color="#94928E">
+</stop>
+<stop offset="1" stop-color="#55524F">
+</stop>
+</linearGradient>
+<linearGradient id="horizontal-plug" x2="1" y2="1">
+<stop stop-color="#6a594d">
+</stop>
+<stop offset="1" stop-color="#1d1612">
+</stop>
+</linearGradient>
+<filter id="horizontal-blur" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="4">
+</feGaussianBlur>
+</filter>
+</defs>
+<g transform="translate(147.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(442.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(737.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(1032.5 62)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#horizontal-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M147.5 62C187.5 185 402.5 185 442.5 62" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#horizontal-blur)">
+</path>
+<path class="m" pathLength="1" d="M147.5 62C187.5 185 402.5 185 442.5 62" stroke="#B98B5A" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M147.5 62C187.5 185 402.5 185 442.5 62" stroke="#E2BB8C" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M442.5 62C482.5 201 697.5 201 737.5 62" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#horizontal-blur)">
+</path>
+<path class="m" pathLength="1" d="M442.5 62C482.5 201 697.5 201 737.5 62" stroke="#DCD7CA" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M442.5 62C482.5 201 697.5 201 737.5 62" stroke="#FFFFFF" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M737.5 62C777.5 185 992.5 185 1032.5 62" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#horizontal-blur)">
+</path>
+<path class="m" pathLength="1" d="M737.5 62C777.5 185 992.5 185 1032.5 62" stroke="#7F8E96" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M737.5 62C777.5 185 992.5 185 1032.5 62" stroke="#B9C5CB" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g transform="translate(147.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(442.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(737.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(1032.5 62)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#horizontal-blur)">
+</circle>
+<circle r="17" fill="url(#horizontal-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+</svg>
+<svg aria-hidden="true" class="tall" viewBox="0 0 104 464">
+<defs>
+<linearGradient id="vertical-nut" x2="1" y2="1">
+<stop stop-color="#F2F2EF">
+</stop>
+<stop offset=".55" stop-color="#94928E">
+</stop>
+<stop offset="1" stop-color="#55524F">
+</stop>
+</linearGradient>
+<linearGradient id="vertical-plug" x2="1" y2="1">
+<stop stop-color="#6a594d">
+</stop>
+<stop offset="1" stop-color="#1d1612">
+</stop>
+</linearGradient>
+<filter id="vertical-blur" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="4">
+</feGaussianBlur>
+</filter>
+</defs>
+<g transform="translate(54 58)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(54 174)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(54 290)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g transform="translate(54 406)">
+<circle cx="2" cy="2" r="34" fill="#4a3d34">
+</circle>
+<circle r="33.5" fill="#15100d">
+</circle>
+<path d="M-13 -23h26l13.5 23-13.5 23h-26l-13.5-23z" fill="url(#vertical-nut)" stroke="#2a2522">
+</path>
+<circle r="15" fill="#0b0807">
+</circle>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M54 58C8 92 8 140 54 174" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#vertical-blur)">
+</path>
+<path class="m" pathLength="1" d="M54 58C8 92 8 140 54 174" stroke="#B98B5A" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M54 58C8 92 8 140 54 174" stroke="#E2BB8C" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M54 174C100 208 100 256 54 290" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#vertical-blur)">
+</path>
+<path class="m" pathLength="1" d="M54 174C100 208 100 256 54 290" stroke="#DCD7CA" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M54 174C100 208 100 256 54 290" stroke="#FFFFFF" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g class="wire">
+<path class="sh" pathLength="1" d="M54 290C8 324 8 372 54 406" stroke="#000" stroke-opacity=".5" stroke-width="11" transform="translate(4 6)" filter="url(#vertical-blur)">
+</path>
+<path class="m" pathLength="1" d="M54 290C8 324 8 372 54 406" stroke="#7F8E96" stroke-width="13">
+</path>
+<path class="h" pathLength="1" d="M54 290C8 324 8 372 54 406" stroke="#B9C5CB" stroke-width="3" transform="translate(-2.2 -2.8)">
+</path>
+</g>
+<g transform="translate(54 58)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(54 174)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(54 290)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+<g transform="translate(54 406)">
+<circle cx="3" cy="4" r="16" opacity=".5" filter="url(#vertical-blur)">
+</circle>
+<circle r="17" fill="url(#vertical-plug)" stroke="#0d0a08">
+</circle>
+<circle r="8.5" fill="#17110e">
+</circle>
+<circle cx=".8" cy=".8" r="8.5" fill="none" stroke="#7b6a5d">
+</circle>
+</g>
+</svg>
+</div>
+</div>
+</section>
+<section class="contact is-phone" id="contact" aria-labelledby="h-con">
+<div class="ctext">
+<h2 id="h-con">聯絡</h2>
+<a class="mail" id="copy" href="mailto:demo@example.invalid" title="寫信給 Kamel">
+<span id="mail">demo@example.invalid</span>
+</a>
+<output id="copied">
+</output>
+</div>
+<div class="unit">
+<i class="cast" aria-hidden="true">
+</i>
+<i class="foot l" aria-hidden="true">
+</i>
+<i class="foot r" aria-hidden="true">
+</i>
+<i class="lip" aria-hidden="true">
+</i>
+<div class="chassis2 paint">
+<div id="form">
+<fieldset class="svcs">
+<legend class="sr">需要什麼</legend>
+<button type="button" class="key" data-svc-key="mix" aria-expanded="false" aria-pressed="false" aria-controls="fields">
+<span class="face">
+<b>混音</b>
+</span>
+</button>
+<button type="button" class="key" data-svc-key="transition" aria-expanded="false" aria-pressed="false" aria-controls="fields">
+<span class="face">
+<b>歌曲銜接</b>
+</span>
+</button>
+<button type="button" class="key" data-svc-key="other" aria-expanded="false" aria-pressed="false" aria-controls="fields">
+<span class="face">
+<b>其他</b>
+</span>
+</button>
+</fieldset>
+<div id="fields" hidden="">
+<div class="sheet" id="sheet">
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<span class="lb" id="l-scope">類型</span>
+<fieldset class="chips two" aria-labelledby="l-scope">
+<label>
+<input type="radio" data-label="人聲混音" name="scope" checked="" value="vocal"/>
+<span>
+<b>人聲混音</b>
+<small data-day="vocal">5～7 個工作日</small>
+</span>
+</label>
+<label>
+<input type="radio" data-label="完整歌曲混音" name="scope" value="full"/>
+<span>
+<b>完整歌曲混音</b>
+<small data-day="full">7～14 個工作日</small>
+</span>
+</label>
+</fieldset>
+</div>
+<div class="f" data-for="mix">
+<span class="lb" id="l-genre">曲風</span>
+<fieldset class="chips" id="genres" aria-labelledby="l-genre">
+<label>
+<input type="checkbox" data-label="流行" name="genre" value="pop"/>
+<span>流行</span>
+</label>
+<label>
+<input type="checkbox" data-label="抒情" name="genre" value="ballad"/>
+<span>抒情</span>
+</label>
+<label>
+<input type="checkbox" data-label="搖滾" name="genre" value="rock"/>
+<span>搖滾</span>
+</label>
+<label>
+<input type="checkbox" data-label="電子" name="genre" value="electronic"/>
+<span>電子</span>
+</label>
+<label>
+<input type="checkbox" data-label="嘻哈" name="genre" value="hiphop"/>
+<span>嘻哈</span>
+</label>
+<label>
+<input type="checkbox" data-label="R&amp;B" name="genre" value="rnb"/>
+<span>R&amp;B</span>
+</label>
+<input type="text" id="genre2" aria-label="其他曲風" placeholder="其他曲風" maxLength="60"/>
+</fieldset>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<span class="lb" id="l-way">類型</span>
+<fieldset class="chips two" aria-labelledby="l-way">
+<label>
+<input type="radio" data-label="簡單銜接" name="way" checked="" value="simple"/>
+<span>
+<b>簡單銜接</b>
+<small data-day="simple">2～3 個工作日</small>
+</span>
+</label>
+<label>
+<input type="radio" data-label="剪輯銜接" name="way" value="edit"/>
+<span>
+<b>剪輯銜接</b>
+<small data-day="edit">4～6 個工作日</small>
+</span>
+</label>
+</fieldset>
+</div>
+<div class="f">
+<span class="lb" id="l-use">用途</span>
+<fieldset class="chips" aria-labelledby="l-use">
+<label>
+<input type="radio" data-label="舞蹈" name="use" checked="" value="dance"/>
+<span>舞蹈</span>
+</label>
+<label>
+<input type="radio" data-label="比賽" name="use" value="contest"/>
+<span>比賽</span>
+</label>
+<label>
+<input type="radio" data-label="活動" name="use" value="event"/>
+<span>活動</span>
+</label>
+<label>
+<input type="radio" data-label="其他" name="use" value="other"/>
+<span>其他</span>
+</label>
+</fieldset>
+</div>
+<div class="f wide">
+<span class="lb" id="l-songs">歌單 <em>必填</em>
+</span>
+<ol id="songs" aria-labelledby="l-songs">
+<li>
+<b class="num">1</b>
+<label>
+<span>歌名或連結</span>
+<input type="text" class="s-name" maxLength="300" aria-invalid="false" aria-describedby="e-songs" aria-label="第 1 首的歌名或連結"/>
+</label>
+<label class="seg">
+<span>段落</span>
+<input type="text" class="s-part" maxLength="60" aria-label="第 1 首的段落" placeholder="0:45–1:20"/>
+</label>
+<button type="button" class="rm" aria-label="拿掉第 1 首" title="拿掉第 1 首">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M6 6l12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</li>
+<li>
+<b class="num">2</b>
+<label>
+<span>歌名或連結</span>
+<input type="text" class="s-name" maxLength="300" aria-invalid="false" aria-label="第 2 首的歌名或連結"/>
+</label>
+<label class="seg">
+<span>段落</span>
+<input type="text" class="s-part" maxLength="60" aria-label="第 2 首的段落" placeholder="0:45–1:20"/>
+</label>
+<button type="button" class="rm" aria-label="拿掉第 2 首" title="拿掉第 2 首">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M6 6l12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</li>
+</ol>
+<p class="err" id="e-songs" hidden="">
+</p>
+<button type="button" class="more" id="addSong">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span>加一首</span>
+</button>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<label class="lb" for="want">想做什麼 <em>必填</em>
+</label>
+<textarea id="want" maxLength="2000" aria-required="true" aria-invalid="false" aria-describedby="e-want" rows="4">
+</textarea>
+<p class="err" id="e-want" hidden="">
+</p>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<label class="lb" for="feel">想要的感覺 <i>選填</i>
+</label>
+<textarea id="feel" maxLength="2000" aria-required="false" aria-invalid="false" rows="3">
+</textarea>
+</div>
+</div>
+<div class="f wide">
+<span class="lb" id="l-refs">參考連結 <i>選填</i>
+</span>
+<ol id="refs" aria-labelledby="l-refs">
+<li>
+<input type="url" inputMode="url" class="r-url" maxLength="500" placeholder="https://" aria-label="參考連結 1"/>
+<button type="button" class="rm" aria-label="拿掉連結 1" title="拿掉連結 1" hidden="">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M6 6l12 12M18 6 6 18">
+</path>
+</svg>
+</button>
+</li>
+</ol>
+<button type="button" class="more" id="addRef" hidden="">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span>加一條</span>
+</button>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f">
+<label class="lb" for="total">總長度 <i>選填</i>
+</label>
+<input id="total" maxLength="40" aria-invalid="false" placeholder="2:30" type="text" autoComplete="off"/>
+</div>
+</div>
+<div class="contact-fields" hidden="">
+<div class="f wide">
+<label class="lb" for="files">檔案連結 <i>選填</i>
+</label>
+<input id="files" maxLength="500" aria-invalid="false" placeholder="https://" type="url" autoComplete="off"/>
+</div>
+</div>
+<label class="tick">
+<input type="checkbox" id="tidy"/>
+<span class="bx" aria-hidden="true">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="m5 12.5 4.5 4.5L19 7.5">
+</path>
+</svg>
+</span>
+<span>檔案需要整理（另計）</span>
+</label>
+<hr/>
+<div class="f">
+<label class="lb" for="who">稱呼 <em>必填</em>
+</label>
+<input id="who" maxLength="80" aria-required="true" aria-invalid="false" aria-describedby="e-who" type="text" autoComplete="name"/>
+<p class="err" id="e-who" hidden="">
+</p>
+</div>
+<div class="f">
+<label class="lb" for="email">Email <em>必填</em>
+</label>
+<input id="email" maxLength="160" aria-required="true" aria-invalid="false" aria-describedby="e-email" type="email" autoComplete="email"/>
+<p class="err" id="e-email" hidden="">
+</p>
+</div>
+<div class="f">
+<label class="lb" for="alt">其他聯絡方式 <i>選填</i>
+</label>
+<input id="alt" maxLength="120" aria-invalid="false" placeholder="LINE、Instagram" type="text" autoComplete="off"/>
+</div>
+<div class="f">
+<label class="lb" for="due">希望完成日 <i>選填</i>
+</label>
+<input id="due" aria-invalid="false" type="date" min="" autoComplete="off"/>
+</div>
+</div>
+<div class="ends">
+<button class="key big" id="copyAll" type="button">
+<span class="face">
+<b>複製內文</b>
+</span>
+</button>
+</div>
+<p id="tell" aria-live="polite">
+</p>
+<textarea id="manual" class="manual" rows="9" readOnly="" hidden="" aria-label="內文">
+</textarea>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/zh/software">軟體開發</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "Kamel｜樣本",
+    },
+    {
+      "href": "https://example.test/zh",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "Kamel｜樣本",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/zh",
+      "property": "og:url",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "Kamel 字標，深色背景上一條直線向右轉為聲波。",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "inLanguage": "zh-Hant",
+        "name": "Kamel",
+        "url": "https://example.test/zh",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /zh/mixing/full is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">跳到內容</a>
+<header class="top" id="top">
+<a class="brand" href="/zh">Kamel <small>混音</small>
+</a>
+<nav id="nav" aria-label="主選單">
+<a href="/zh#works">作品</a>
+<a href="/zh#services">價格</a>
+<a href="/zh#contact">聯絡</a>
+<a class="quiet" href="/zh/software">軟體開發</a>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Ffull">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fmixing%2Ffull">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Ffull">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fmixing%2Ffull">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="選單" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/zh/mixing/vocal">
+<span class="face">
+<b>人聲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/mixing/full" aria-current="page">
+<span class="face">
+<b>完整歌曲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/simple">
+<span class="face">
+<b>簡單銜接</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/edit">
+<span class="face">
+<b>剪輯銜接</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>完整歌曲混音</h1>
+<p class="xsay">短述 full_mix</p>
+<p class="xcost">NT$7,000<small> 起</small>
+</p>
+<p class="xdays">7～14 個工作日</p>
+<a class="key xbook" href="/zh?service=full_mix#contact">
+<span class="face">
+<b>委託</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>交付</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>修改</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>需要準備</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>流程</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>常見問題</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/zh/software">軟體開發</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "full_mix — Kamel",
+    },
+    {
+      "content": "短述 full_mix",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/zh/mixing/full",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/full",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/mixing/full",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/full",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "full_mix — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/zh/mixing/full",
+      "property": "og:url",
+    },
+    {
+      "content": "短述 full_mix",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "Kamel 字標，深色背景上一條直線向右轉為聲波。",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "短述 full_mix",
+        "inLanguage": "zh-Hant",
+        "name": "Kamel",
+        "url": "https://example.test/zh",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /zh/mixing/vocal is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">跳到內容</a>
+<header class="top" id="top">
+<a class="brand" href="/zh">Kamel <small>混音</small>
+</a>
+<nav id="nav" aria-label="主選單">
+<a href="/zh#works">作品</a>
+<a href="/zh#services">價格</a>
+<a href="/zh#contact">聯絡</a>
+<a class="quiet" href="/zh/software">軟體開發</a>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Fvocal">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fmixing%2Fvocal">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fmixing%2Fvocal">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fmixing%2Fvocal">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="選單" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/zh/mixing/vocal" aria-current="page">
+<span class="face">
+<b>人聲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/mixing/full">
+<span class="face">
+<b>完整歌曲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/simple">
+<span class="face">
+<b>簡單銜接</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/edit">
+<span class="face">
+<b>剪輯銜接</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>人聲混音</h1>
+<p class="xsay">短述 vocal_mix</p>
+<p class="xcost">NT$4,000<small> 起</small>
+</p>
+<p class="xdays">5～7 個工作日</p>
+<a class="key xbook" href="/zh?service=vocal_mix#contact">
+<span class="face">
+<b>委託</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>交付</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>修改</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>需要準備</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>流程</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>常見問題</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/zh/software">軟體開發</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "vocal_mix — Kamel",
+    },
+    {
+      "content": "短述 vocal_mix",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/zh/mixing/vocal",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/vocal",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/mixing/vocal",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/mixing/vocal",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "vocal_mix — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/zh/mixing/vocal",
+      "property": "og:url",
+    },
+    {
+      "content": "短述 vocal_mix",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "Kamel 字標，深色背景上一條直線向右轉為聲波。",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "短述 vocal_mix",
+        "inLanguage": "zh-Hant",
+        "name": "Kamel",
+        "url": "https://example.test/zh",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /zh/software is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">跳到內容</a>
+<header class="top" id="top">
+<div class="in">
+<p class="name">
+<b>Kamel</b> <span>軟體開發</span>
+</p>
+<nav id="nav" aria-label="主選單">
+<a class="jump" href="#contact">聯絡</a>
+<a class="back" href="/zh">音樂</a>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fsoftware">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fsoftware">EN</a>
+</div>
+</div>
+</header>
+<main id="main">
+<section class="hero in">
+<h1>Kamel 做跟聲音有關的軟體</h1>
+<article class="feat" id="project-tool">
+<div class="tx">
+<div>
+<h2>樣本工具</h2>
+<p class="say">做測試用</p>
+</div>
+</div>
+</article>
+</section>
+<section class="asks" id="asks">
+<div class="in">
+<h2>接案</h2>
+<ul>
+<li>
+<div>
+<h3>互動網頁</h3>
+</div>
+</li>
+<li>
+<div>
+<h3>電腦程式與外掛</h3>
+</div>
+</li>
+<li>
+<div>
+<h3>手機 App</h3>
+</div>
+</li>
+<li>
+<div>
+<h3>網站</h3>
+</div>
+</li>
+</ul>
+</div>
+</section>
+<section class="contact" id="contact">
+<div class="in">
+<a class="btn main" href="mailto:demo@example.invalid">寫信給 Kamel</a>
+<button type="button" class="mail">demo@example.invalid</button>
+<p id="said" role="status">
+</p>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/zh">音樂</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "軟體開發 — Kamel",
+    },
+    {
+      "href": "https://example.test/zh/software",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/software",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/software",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/software",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "軟體開發 — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/zh/software",
+      "property": "og:url",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "Kamel 字標，深色背景上一條直線向右轉為聲波。",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "inLanguage": "zh-Hant",
+        "name": "Kamel",
+        "url": "https://example.test/zh",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /zh/song-transition/edit is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">跳到內容</a>
+<header class="top" id="top">
+<a class="brand" href="/zh">Kamel <small>混音</small>
+</a>
+<nav id="nav" aria-label="主選單">
+<a href="/zh#works">作品</a>
+<a href="/zh#services">價格</a>
+<a href="/zh#contact">聯絡</a>
+<a class="quiet" href="/zh/software">軟體開發</a>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fedit">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fedit">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fedit">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fedit">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="選單" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/zh/mixing/vocal">
+<span class="face">
+<b>人聲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/mixing/full">
+<span class="face">
+<b>完整歌曲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/simple">
+<span class="face">
+<b>簡單銜接</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/edit" aria-current="page">
+<span class="face">
+<b>剪輯銜接</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>剪輯銜接</h1>
+<p class="xsay">短述 edit_transition</p>
+<p class="xcost">NT$4,500<small> 起</small>
+</p>
+<p class="xdays">4～6 個工作日</p>
+<a class="key xbook" href="/zh?service=edit_transition#contact">
+<span class="face">
+<b>委託</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>交付</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>修改</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>需要準備</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>流程</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>常見問題</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/zh/software">軟體開發</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "edit_transition — Kamel",
+    },
+    {
+      "content": "短述 edit_transition",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/edit",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/edit",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/song-transition/edit",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/edit",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "edit_transition — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/zh/song-transition/edit",
+      "property": "og:url",
+    },
+    {
+      "content": "短述 edit_transition",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "Kamel 字標，深色背景上一條直線向右轉為聲波。",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "短述 edit_transition",
+        "inLanguage": "zh-Hant",
+        "name": "Kamel",
+        "url": "https://example.test/zh",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;
+
+exports[`twelve public pages with every search field empty > /zh/song-transition/simple is unchanged 1`] = `
+{
+  "html": "<a class="skip" href="#main">跳到內容</a>
+<header class="top" id="top">
+<a class="brand" href="/zh">Kamel <small>混音</small>
+</a>
+<nav id="nav" aria-label="主選單">
+<a href="/zh#works">作品</a>
+<a href="/zh#services">價格</a>
+<a href="/zh#contact">聯絡</a>
+<a class="quiet" href="/zh/software">軟體開發</a>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fsimple">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fsimple">EN</a>
+</div>
+</nav>
+<div class="lang">
+<a lang="zh-Hant" aria-current="page" href="/language/zh?returnTo=%2Fzh%2Fsong-transition%2Fsimple">中文</a>
+<a lang="en" href="/language/en?returnTo=%2Fen%2Fsong-transition%2Fsimple">EN</a>
+</div>
+<button class="menu" type="button" aria-controls="nav" aria-label="選單" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 8h16M4 16h16">
+</path>
+</svg>
+</button>
+</header>
+<main id="main">
+<section class="pg">
+<div class="xbank count4">
+<i class="cast">
+</i>
+<i class="lip">
+</i>
+<div class="chassis2 paint">
+<a class="key" href="/zh/mixing/vocal">
+<span class="face">
+<b>人聲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/mixing/full">
+<span class="face">
+<b>完整歌曲混音</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/simple" aria-current="page">
+<span class="face">
+<b>簡單銜接</b>
+</span>
+</a>
+<a class="key" href="/zh/song-transition/edit">
+<span class="face">
+<b>剪輯銜接</b>
+</span>
+</a>
+</div>
+</div>
+<div class="xsvc">
+<div>
+<h1>簡單銜接</h1>
+<p class="xsay">短述 simple_transition</p>
+<p class="xcost">NT$1,000<small> 起</small>
+</p>
+<p class="xdays">2～3 個工作日</p>
+<a class="key xbook" href="/zh?service=simple_transition#contact">
+<span class="face">
+<b>委託</b>
+</span>
+</a>
+</div>
+<section class="xshelf">
+<h2>交付</h2>
+<ul>
+<li>
+<div class="xtape">
+<b>WAV</b>
+<svg viewBox="0 0 92 44" aria-hidden="true">
+<rect x="1" y="1" width="90" height="42" rx="21" fill="#2B211B">
+</rect>
+<g fill="none" stroke="#EFECE3" stroke-width="5" stroke-dasharray="5.5 4.97">
+<circle cx="24" cy="22" r="10">
+</circle>
+<circle cx="68" cy="22" r="10">
+</circle>
+</g>
+<path d="M40 22h12" stroke="#7B6A5D" stroke-width="3">
+</path>
+</svg>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<div class="xmore">
+<section>
+<h2>修改</h2>
+<p>R2</p>
+</section>
+<section>
+<h2>需要準備</h2>
+<ul>
+<li>Stems</li>
+</ul>
+</section>
+<section>
+<h2>流程</h2>
+<ol>
+<li>
+<b>A</b> B</li>
+</ol>
+</section>
+<section>
+<h2>常見問題</h2>
+<dl>
+<div>
+<dt>Q</dt>
+<dd>A</dd>
+</div>
+</dl>
+</section>
+</div>
+</section>
+</main>
+<div class="kfoot">
+<div class="kf-in">
+<ul class="kf-so">
+</ul>
+<a class="kf-mail" href="mailto:demo@example.invalid">demo@example.invalid</a>
+<a class="kf-go" href="/zh/software">軟體開發</a>
+<div class="kf-lo">
+<span>© 2026 Kamel</span>
+</div>
+</div>
+</div>",
+  "meta": [
+    {
+      "title": "simple_transition — Kamel",
+    },
+    {
+      "content": "短述 simple_transition",
+      "name": "description",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/simple",
+      "rel": "canonical",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/simple",
+      "hrefLang": "zh-Hant",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/en/song-transition/simple",
+      "hrefLang": "en",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "href": "https://example.test/zh/song-transition/simple",
+      "hrefLang": "x-default",
+      "rel": "alternate",
+      "tagName": "link",
+    },
+    {
+      "content": "simple_transition — Kamel",
+      "property": "og:title",
+    },
+    {
+      "content": "Kamel",
+      "property": "og:site_name",
+    },
+    {
+      "content": "website",
+      "property": "og:type",
+    },
+    {
+      "content": "zh_TW",
+      "property": "og:locale",
+    },
+    {
+      "content": "en_US",
+      "property": "og:locale:alternate",
+    },
+    {
+      "content": "https://example.test/zh/song-transition/simple",
+      "property": "og:url",
+    },
+    {
+      "content": "短述 simple_transition",
+      "property": "og:description",
+    },
+    {
+      "content": "https://example.test/og/kamel-default.png",
+      "property": "og:image",
+    },
+    {
+      "content": "1200",
+      "property": "og:image:width",
+    },
+    {
+      "content": "630",
+      "property": "og:image:height",
+    },
+    {
+      "content": "image/png",
+      "property": "og:image:type",
+    },
+    {
+      "content": "Kamel 字標，深色背景上一條直線向右轉為聲波。",
+      "property": "og:image:alt",
+    },
+    {
+      "content": "summary_large_image",
+      "name": "twitter:card",
+    },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "description": "短述 simple_transition",
+        "inLanguage": "zh-Hant",
+        "name": "Kamel",
+        "url": "https://example.test/zh",
+      },
+    },
+    {
+      "href": "/icons/icon-32.png",
+      "rel": "icon",
+      "sizes": "32x32",
+      "tagName": "link",
+      "type": "image/png",
+    },
+    {
+      "href": "/apple-touch-icon.png",
+      "rel": "apple-touch-icon",
+      "tagName": "link",
+    },
+    {
+      "href": "/manifest.webmanifest",
+      "rel": "manifest",
+      "tagName": "link",
+    },
+  ],
+}
+`;

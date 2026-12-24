@@ -6,6 +6,7 @@ import {
   useLoaderData,
 } from "react-router";
 import { DeckPage } from "../../components/deck/page";
+import { homeDescription } from "../../components/deck/search-copy";
 import { PublicShell } from "../../components/layout/public-shell";
 import { cloudflareContext } from "../../lib/cloudflare/context";
 import { MediaConfigProvider } from "../../lib/cms/media/media-config-context";
@@ -33,6 +34,11 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) =>
   loaderData?.site
     ? publicMeta({
         site: loaderData.site,
+        // Only the new home page: other pages without a head keep theirs.
+        description:
+          loaderData.deck && /^\/(zh|en)\/?$/i.test(location.pathname)
+            ? homeDescription(loaderData.deck)
+            : null,
         seo: loaderData.seo
           ? { ...loaderData.seo, pathname: location.pathname }
           : null,

@@ -5,6 +5,7 @@ import type { ServiceId } from "../../lib/services/service-id";
 import { useMail } from "./business-mail";
 import { useMark } from "./edit";
 import { priceText } from "./price";
+import { serviceLine } from "./search-fill";
 
 const names = {
   vocal_mix: { zh: "人聲混音", en: "Vocal mixing" },
@@ -188,7 +189,10 @@ export function Service({
       <div className="xsvc">
         <div>
           <h1>{s.label}</h1>
-          <p className="xsay">{s.shortDescription}</p>
+          <p className="xsay">
+            {serviceLine(data.site.home.text[`${s.id}_lead`]?.[lang], s) ??
+              s.shortDescription}
+          </p>
           <p className={s.price ? "xcost" : "xcost xask"}>
             <Cost cost={s.cost} detail />
           </p>
