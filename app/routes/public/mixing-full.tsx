@@ -3,26 +3,16 @@ import {
   type MetaFunction,
   useLoaderData,
 } from "react-router";
+import { serviceMeta } from "../../components/deck/search-meta";
 import { loadServiceDetail } from "../../components/services/service-detail-loader.server";
 import { ServiceOverview } from "../../components/services/service-overview";
-import { pageMeta } from "../../lib/cms/public/meta";
 
 export async function loader(args: LoaderFunctionArgs) {
   return loadServiceDetail(args, "full_mix");
 }
 
-export const meta: MetaFunction<typeof loader> = ({
-  loaderData,
-  matches,
-  location,
-}) =>
-  pageMeta(
-    { matches, location },
-    {
-      title: loaderData?.service.name,
-      description: loaderData?.service.shortDescription,
-    },
-  );
+export const meta: MetaFunction<typeof loader> = (args) =>
+  serviceMeta("full_mix", args);
 
 export default function FullMixRoute() {
   const data = useLoaderData<typeof loader>();

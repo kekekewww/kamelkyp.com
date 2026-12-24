@@ -8,37 +8,85 @@ import {
   type PageName,
   unitValue,
 } from "../../lib/deck/site";
+import { unknownCodes } from "../deck/search-fill";
 import { useEditor } from "./context";
 import { describe } from "./describe";
 import { Lines } from "./dialogs";
 import { Bilingual, Icon, Switch } from "./ui";
-import { SECTIONS, setText, shownText, TEXTS } from "./words";
+import { SEARCH, SECTIONS, setText, shownText, TEXTS } from "./words";
 
 /** All texts of the page shown, in both languages. */
 export function TextsPanel() {
-  const { store, state, page } = useEditor();
+  const { state, page } = useEditor();
+  const search = new Set(
+    SEARCH[page].flatMap((group) => group.fields.map(([key]) => key)),
+  );
   return (
     <div className="k-body">
-      {Object.entries(TEXTS[page]).map(([key, { name }]) => (
-        <Bilingual
-          key={key}
-          label={name}
-          value={shownText(state.site, page, key)}
-          onChange={(value) => {
-            const now = shownText(state.site, page, key);
-            for (const lang of ["zh", "en"] as const)
-              if (value[lang] !== now[lang])
-                store.edit(
-                  `改「${name}」`,
-                  (site) => setText(site, page, key, lang, value[lang]),
-                  `text:${page}:${key}`,
-                );
-          }}
-        />
-      ))}
+      {Object.entries(TEXTS[page])
+        .filter(([key]) => !search.has(key))
+        .map(([key, { name }]) => (
+          <TextPair key={key} name={name} field={key} />
+        ))}
       <p className="k-hint">清空就會用原本的字。</p>
       {page === "software" && <Asks />}
+      <section>
+        <h3>搜尋介紹{page === "home" && "和服務頁開頭句"}</h3>
+        {SEARCH[page].map(({ title, hint, codes, fields }) => (
+          <div key={title}>
+            <h4>{title}</h4>
+            {hint && <p className="k-hint">{hint}</p>}
+            {fields.map(([key, label]) => {
+              const value = shownText(state.site, page, key);
+              const wrong = (["zh", "en"] as const).flatMap((lang) =>
+                unknownCodes(value[lang], codes).map(
+                  (code) => `${lang === "zh" ? "中文" : "英文"}的 ${code}`,
+                ),
+              );
+              return (
+                <div key={key}>
+                  <TextPair name={`${title}${label}`} field={key} long />
+                  {wrong.length > 0 && (
+                    <p className="k-warn" role="alert">
+                      不認得的代號：{wrong.join("、")}
+                      。改好之前，網頁用原本的文字。
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </section>
     </div>
+  );
+}
+function TextPair({
+  field: key,
+  name,
+  long,
+}: {
+  field: string;
+  name: string;
+  long?: boolean;
+}) {
+  const { store, state, page } = useEditor();
+  return (
+    <Bilingual
+      label={name}
+      long={long}
+      value={shownText(state.site, page, key)}
+      onChange={(value) => {
+        const now = shownText(state.site, page, key);
+        for (const lang of ["zh", "en"] as const)
+          if (value[lang] !== now[lang])
+            store.edit(
+              `改「${name}」`,
+              (site) => setText(site, page, key, lang, value[lang]),
+              `text:${page}:${key}`,
+            );
+      }}
+    />
   );
 }
 /** Which project each kind of work points to. */

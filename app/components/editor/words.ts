@@ -1,7 +1,61 @@
 import type { Site } from "../../lib/deck/schema";
 import type { PageName } from "../../lib/deck/site";
+import { CODES } from "../deck/search-fill";
 
 type Pair = readonly [zh: string, en: string];
+
+type SearchGroup = {
+  title: string;
+  hint?: string;
+  codes: readonly string[];
+  fields: [key: string, name: string][];
+};
+const SERVICE_HINT =
+  "四個服務都一樣：可用 {price}（現在的起價，如 NT$4,000，後面要自己寫「起」）和 {days}（現在的天數，已含「個工作日」）。開頭句是服務頁大標下看得到的那句；搜尋介紹是搜尋結果標題下的那段。空著或代換不到時，用服務的短描述。";
+const service = (id: string, title: string, hint?: string): SearchGroup => ({
+  title,
+  hint,
+  codes: CODES.service,
+  fields: [
+    [`${id}_lead`, "開頭句"],
+    [`${id}_intro`, "搜尋介紹"],
+  ],
+});
+/** Text for search engines and the service pages. Empty changes nothing. */
+export const SEARCH: Record<PageName, SearchGroup[]> = {
+  home: [
+    {
+      title: "首頁",
+      hint: "可用 {mixPrice}（混音起價）、{transitionPrice}（歌曲銜接起價），後面要自己寫「起」；{days}（四項服務的天數範圍，已含「個工作日」）。代換不到時，首頁就不放描述。",
+      codes: CODES.home,
+      fields: [["searchDesc", "描述"]],
+    },
+    service("vocal_mix", "人聲混音", SERVICE_HINT),
+    service("full_mix", "完整歌曲混音"),
+    service("simple_transition", "簡單銜接"),
+    service("edit_transition", "剪輯銜接"),
+  ],
+  software: [
+    {
+      title: "開發頁",
+      hint: "這兩格不能用代號。分頁標題後面會自動接「 — Kamel」。空著就用原本的。",
+      codes: CODES.software,
+      fields: [
+        ["searchTitle", "分頁標題"],
+        ["searchDesc", "描述"],
+      ],
+    },
+  ],
+};
+const searchTexts = (page: PageName) =>
+  Object.fromEntries(
+    SEARCH[page].flatMap(({ title, fields }) =>
+      fields.map(([key, name]) => [
+        key,
+        { name: `${title}${name}`, standard: ["", ""] as Pair },
+      ]),
+    ),
+  );
 /** Text the owner can change: its name here, and what an empty one shows. */
 export const TEXTS: Record<
   PageName,
@@ -27,6 +81,7 @@ export const TEXTS: Record<
       standard: ["交付與修改", "Delivery and revisions"],
     },
     contactTitle: { name: "聯絡標題", standard: ["聯絡", "Contact"] },
+    ...searchTexts("home"),
   },
   software: {
     hero: {
@@ -46,6 +101,7 @@ export const TEXTS: Record<
       standard: ["得獎與發表", "Awards and talks"],
     },
     contact: { name: "寫信按鈕", standard: ["寫信給 Kamel", "Email Kamel"] },
+    ...searchTexts("software"),
   },
 };
 export const SECTIONS: Record<PageName, Record<string, string>> = {
