@@ -2416,6 +2416,9 @@ main > section.works {
 .lever:focus-visible {
   z-index: 3;
 }
+.lever:focus-visible ~ .band {
+  z-index: 4;
+}
 
 .slip {
   position: absolute;
@@ -6278,6 +6281,27 @@ footer {
 @media (max-width: 380px) {
   .lcd-top:has(#lcdMsg:not(:empty)) .num {
     display: none;
+  }
+}
+@media (max-width: 374px) {
+  .chassis > .lever > .end {
+    box-sizing: border-box;
+    padding: 0 12px;
+    font-size: 16px;
+    top: 16px !important;
+    white-space: nowrap;
+  }
+  .chassis > .lever > .end.before {
+    text-align: left;
+  }
+  .chassis > .lever > .end.after {
+    text-align: right;
+  }
+  .chassis > .band {
+    width: 68px;
+  }
+  .chassis > .band .face b {
+    font-size: 14px;
   }
 }
 
