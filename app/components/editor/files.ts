@@ -15,7 +15,13 @@ import {
 } from "../studio/media/upload-client";
 import { Expired, Offline, type Send } from "./store";
 
-export type Uploaded = { id: string; durationMs: number; lufs?: number };
+export type Uploaded = {
+  id: string;
+  durationMs: number;
+  lufs?: number;
+  /** Turned down to match another version, so wrong on its own. */
+  held?: boolean;
+};
 /**
  * Uploads for the draft. No request carries the original file name: it can
  * hold a singer's or a client's name, and picture names end up in an address.
@@ -130,6 +136,7 @@ export function createFiles(
           file: ready,
           metadata: meta,
           lufs,
+          held,
         } = await prepareAudio(file, job);
         const id = await put(ready, {
           "Content-Type": ready.type,
@@ -143,7 +150,7 @@ export function createFiles(
         });
         levels.set(id, lufs);
         known({ [id]: meta });
-        return { id, durationMs: meta.durationMs, lufs };
+        return { id, durationMs: meta.durationMs, lufs, held };
       } catch (error) {
         throw reason(error);
       }

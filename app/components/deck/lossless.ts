@@ -6,12 +6,15 @@ export type Job = {
   signal?: AbortSignal;
   progress?: (done: number | null) => void;
   /** No louder than this: another version being uploaded with it needs it. */
-  ceiling?: number;
+  ceiling?: { name: string; lufs: number };
   /** The other versions of the song already stored, to match. */
-  partners?: () => Promise<{ name: string; lufs: number | null }[]>;
+  partners?: () => Promise<Partner[]>;
   /** Shows a warning; false means do not upload. Defaults to confirm(). */
   confirm?: (message: string) => boolean;
 };
+
+/** `off`: it cannot be measured because the song is switched off. */
+export type Partner = { name: string; lufs: number | null; off?: boolean };
 
 /** Carries a message the owner can act on. */
 export class ConvertError extends Error {}

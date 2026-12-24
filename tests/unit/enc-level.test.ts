@@ -122,8 +122,14 @@ describe("reachable and warning", () => {
     expect(warning(TARGET, false, [])).toBeNull();
     expect(warning(-16, false, [])).toBeNull();
     expect(warning(-14, false, [])).toBeNull();
-    expect(warning(-30, true, [])).toBeNull();
+    expect(warning(-16, true, [])).toBeNull();
     expect(warning(-15, true, [{ name: "處理前", lufs: -15.5 }])).toBeNull();
+  });
+
+  it("warns about a converted file far below the target, with its cause", () => {
+    const note = warning(-30, true, [], "某個檔案的峰值太高");
+    expect(note).toContain("-30.0 LUFS");
+    expect(note).toContain("原因：某個檔案的峰值太高");
   });
 
   it("warns about a lossy file more than 1 LU off", () => {
@@ -191,21 +197,29 @@ describe("balance: lossless", () => {
     expect(result.file.type).toBe("audio/mp4");
     expect(result.pcm).toBe(signal);
     expect((await measure(signal)).peak).toBeLessThanOrEqual(HEADROOM + 0.1);
-    expect(result.confirm).not.toHaveBeenCalled();
+    if (expected < TARGET - 1)
+      expect(result.confirm).toHaveBeenCalledWith(
+        expect.stringContaining("小聲很多"),
+      );
+    else expect(result.confirm).not.toHaveBeenCalled();
+    expect(result.held).toBe(false);
   });
 
   it.each([
-    ["ceiling", { ceiling: -19 }],
+    ["ceiling", { ceiling: { name: "處理前", lufs: -19 } }],
     ["stored partner", { partners: partner(-19) }],
   ])("goes down to a quieter %s", async (_name, job) => {
     const result = await run(tone(-10), wav(), job);
     near(result.lufs, -19);
-    expect(result.confirm).not.toHaveBeenCalled();
+    expect(result.held).toBe(true);
+    expect(result.confirm).toHaveBeenCalledWith(
+      expect.stringContaining("「處理前」最大只能到 -19.0"),
+    );
   });
 
   it("is never raised above the target for a louder partner", async () => {
     const result = await run(tone(-20), wav(), {
-      ceiling: -9,
+      ceiling: { name: "處理前", lufs: -9 },
       partners: partner(-10),
     });
     near(result.lufs, TARGET);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { acceptAttribute } from "../../lib/cms/media/signatures";
 import { type Track, TrackSchema } from "../../lib/deck/schema";
+import type { Job } from "../deck/lossless";
 import { useEditor } from "./context";
 import type { Uploaded } from "./files";
 import { Bilingual, Choice, Field, FileButton, Icon, newId } from "./ui";
@@ -150,9 +151,19 @@ let stopping: AbortController | null = null;
 const HOLD = "add-tracks";
 const MOST = 500;
 /** Files the server already has, so a retry never sends one twice. */
-const sent = new WeakMap<File, Uploaded>();
+const sent = new WeakMap<File, Uploaded & { pair: File[] }>();
+const versions = (row: Row) =>
+  row.before ? [row.after, row.before] : [row.after];
+/** Not one that was turned down for a version that is no longer with it. */
+function usable(file: File, pair: File[]) {
+  const done = sent.get(file);
+  const same =
+    done?.pair.length === pair.length &&
+    pair.every((other) => done.pair.includes(other));
+  return done && (!done.held || same) ? done : undefined;
+}
 const ready = (row: Row) =>
-  sent.has(row.after) && (!row.before || sent.has(row.before));
+  versions(row).every((file) => usable(file, versions(row)));
 
 /** The unfinished form. It stays when the drawer shows something else. */
 export function useAdding() {
@@ -279,34 +290,35 @@ export function AddTracksPanel() {
       if (controller.signal.aborted) break;
       cell.set({ sending: id });
       const row = cell.get().rows.find((r) => r.id === id);
-      const pair = [row?.after, row?.before].filter((file) => !!file);
-      let ceiling: number | undefined;
+      const pair = row ? versions(row) : [];
+      const role = (file: File) => (file === row?.after ? "完成版" : "處理前");
+      let ceiling: Job["ceiling"];
       for (const file of pair) {
-        if (!file || sent.has(file)) continue;
+        if (usable(file, pair)) continue;
         try {
           // Both versions have to end up equally loud: agree on it first.
-          if (pair.length > 1)
-            ceiling ??= Math.min(...(await Promise.all(pair.map(files.room))));
-          sent.set(
-            file,
-            await files.audio(file, {
+          // One at a time, as each decodes a whole song into memory.
+          if (pair.length > 1 && !ceiling)
+            for (const other of pair) {
+              const lufs = await files.room(other);
+              if (!ceiling || lufs < ceiling.lufs)
+                ceiling = { name: role(other), lufs };
+            }
+          sent.set(file, {
+            ...(await files.audio(file, {
               signal: controller.signal,
               progress: (done) => cell.set({ converted: done }),
               ceiling,
               partners: async () =>
                 pair.flatMap((other) => {
-                  const done = other !== file && sent.get(other);
+                  const done = other !== file && usable(other, pair);
                   return done
-                    ? [
-                        {
-                          name: other === row?.after ? "完成版" : "處理前",
-                          lufs: done.lufs ?? null,
-                        },
-                      ]
+                    ? [{ name: role(other), lufs: done.lufs ?? null }]
                     : [];
                 }),
-            }),
-          );
+            })),
+            pair,
+          });
         } catch (error) {
           failed++;
           patch(id, {

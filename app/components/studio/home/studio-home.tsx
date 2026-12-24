@@ -362,6 +362,16 @@ export function StudioHome({ model }: { model: StudioHomeModel }) {
           <Commissions queue={model.commissions} />
         </div>
       </div>
+      <p>
+        <a
+          className="studio-link"
+          href="/third-party-licenses.txt"
+          target="_blank"
+          rel="noreferrer"
+        >
+          第三方授權聲明
+        </a>
+      </p>
     </StudioPage>
   );
 }
