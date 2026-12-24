@@ -106,6 +106,7 @@ describe("cloud project configuration", () => {
           APP_ORIGIN: "https://kamelkyp-com-pr-42.example-workers.workers.dev",
         },
       });
+      expect(config.placement).toEqual({ region: "aws:ap-southeast-1" });
       expect(config.d1_databases).toEqual([
         expect.objectContaining({
           binding: "DB",
@@ -156,6 +157,7 @@ describe("cloud project configuration", () => {
       expect(config.vars.FX_API_URL).toBe(
         "https://api.frankfurter.dev/v2/rate/TWD/USD",
       );
+      expect(config.placement).toEqual({ region: "aws:ap-east-1" });
       expect(config.d1_databases[0]).toMatchObject({
         database_name: "kamelkyp-production",
         migrations_dir: "../../migrations",

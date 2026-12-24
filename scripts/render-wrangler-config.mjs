@@ -151,6 +151,13 @@ const config = {
       migrations_dir: "../../migrations",
     },
   ],
+  // One page view makes several database reads in a row. Run beside the
+  // database (production D1 answers from Hong Kong, preview from Singapore),
+  // or visitors routed through a distant data center wait for every trip.
+  placement: {
+    region:
+      environment === "production" ? "aws:ap-east-1" : "aws:ap-southeast-1",
+  },
   ratelimits: [
     {
       name: "SUBMISSION_RATE_LIMITER",
