@@ -186,14 +186,19 @@ export class MusicPlayer {
     // A stopped or removed song is not in the pool and stays away.
     const track = this.pool.find((t) => t.id === id);
     if (!track || !playable(track) || this.state.status !== "idle") return;
+    // A replaced file makes the old position meaningless, and a song may have
+    // been cut short since. At its end it would go straight to the next one.
+    const valid =
+      file === track.afterId &&
+      seconds > 0 &&
+      seconds < (track.end ?? Infinity);
     this.history = [track];
     this.cursor = 0;
     this.remaining = this.pool.filter((t) => t !== track);
     this.update({
       track,
       side: sides(track).includes(side) ? side : "after",
-      // A replaced file makes the old position meaningless.
-      seconds: file === track.afterId && seconds > 0 ? seconds : 0,
+      seconds: valid ? seconds : 0,
       status: "paused",
     });
   }

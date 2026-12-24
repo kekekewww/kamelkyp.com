@@ -76,6 +76,11 @@ class SimAudio extends FakeAudio {
     };
   }
 
+  // Browsers drop sound behind the playhead when they need the room.
+  forget() {
+    this.from = this.to = this.at;
+  }
+
   private grant() {
     if (recent()) this.granted = true;
   }
@@ -1161,18 +1166,19 @@ describe.each([false, true])("coming back (WebKit: %s)", (apple) => {
 // downloads then tells whether the first part of the song came quickly.
 describe("the first note on WebKit", () => {
   const PATIENCE = 2500;
-  let record: (url: string) => { size: number; took: number }[];
+  type Part = { size: number; took: number; at?: number };
+  let record: (url: string) => Part[];
   beforeEach(() => {
     engine(true);
     world.rate = 0.2;
     record = () => [{ size: 128 * 1024, took: 1500 }];
     vi.spyOn(performance, "getEntriesByName").mockImplementation((name) =>
       record(name).map(
-        ({ size, took }) =>
+        ({ size, took, at = performance.now() }) =>
           ({
             encodedBodySize: size,
-            startTime: 100,
-            responseEnd: 100 + took,
+            startTime: at,
+            responseEnd: at + took,
           }) as PerformanceResourceTiming,
       ),
     );
@@ -1212,7 +1218,55 @@ describe("the first note on WebKit", () => {
     expect(await wait()).toBeGreaterThanOrEqual(PATIENCE - 100);
   });
 
+  it("tells the server about a start further on, and only then", async () => {
+    const song = (name: string) => ({
+      sides: ["after"] as Side[],
+      ticket: async () => ({
+        url: `/api/deck/audio?ticket=${name}`,
+        expiresAt: Date.now() + 180000,
+      }),
+    });
+    press(() => void player.open(song("one"), "after", 0));
+    await run(0.1);
+    expect(SimAudio.list.map((a) => a.src).filter(Boolean)).toEqual([
+      "/api/deck/audio?ticket=one",
+    ]);
+    press(() => void player.open(song("two"), "after", 5));
+    await run(0.1);
+    expect(SimAudio.list.map((a) => a.src).filter(Boolean)).toEqual([
+      "/api/deck/audio?jump=1&ticket=two",
+    ]);
+  });
+
+  // The connection was quick once and is slow now. WebKit has let go of the
+  // opening, so a replay has to fetch it again.
+  it("does not trust an old download when the song is played again", async () => {
+    world.rate = 50;
+    const track = source("song");
+    const first = performance.now() + 60;
+    record = () => [{ size: 128 * 1024, took: 300, at: first }];
+    press(() => void player.open(track, "before", 0));
+    await until(() => heard().length === 1);
+    await run(30);
+    press(() => player.pause());
+    world.rate = 0.2;
+    for (const audio of loaded(1)) audio.forget();
+    player.seek(0);
+    await run(1);
+    const from = now();
+    press(() => void player.resume());
+    await until(() => loaded(1).every((a) => !a.paused));
+    expect(now() - from).toBeGreaterThanOrEqual(PATIENCE - 100);
+  });
+
+  it("starts as soon as the part after a jump came quickly", async () => {
+    expect(await wait(90)).toBeLessThan(1200);
+  });
+
   it("keeps the full wait away from the opening of the song", async () => {
+    // Only the opening is on record. It was asked for before the jump.
+    const before = performance.now();
+    record = () => [{ size: 128 * 1024, took: 1500, at: before }];
     expect(await wait(90)).toBeGreaterThanOrEqual(PATIENCE - 100);
   });
 });

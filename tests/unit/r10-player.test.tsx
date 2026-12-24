@@ -146,6 +146,25 @@ describe("saving and restoring the song", () => {
     player.dispose();
   });
 
+  it.each([
+    ["past the new end", 12, 0],
+    ["exactly at the new end", 17, 0],
+    ["still before the new end", 17.5, 17],
+    ["in a song without an end", undefined, 17],
+  ])("handles a saved position %s", async (_name, end, seconds) => {
+    const player = create([tracks[0], make("b", { end }), tracks[2]]);
+    player.restore(saved);
+    expect(player.state.status).toBe("paused");
+    expect(player.state.seconds).toBe(seconds);
+    // The press plays this song, not the one after it.
+    player.toggle();
+    await flush();
+    expect(player.state.track.id).toBe("b");
+    expect(player.state.status).toBe("playing");
+    expect(FakeAudio.side("after").currentTime).toBe(seconds);
+    player.dispose();
+  });
+
   it("does not take over a song already in use", async () => {
     const player = create();
     player.choose(tracks[0]);

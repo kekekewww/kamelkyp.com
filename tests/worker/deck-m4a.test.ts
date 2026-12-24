@@ -227,6 +227,43 @@ it("selects the indexed layout through both players and enforces draft scope and
   }
 });
 
+// WebKit waits for all of the part it asks for after a jump.
+it("answers a jump with a short part and then reads on in full ones", async () => {
+  const id = await upload();
+  const { token } = await issueTicket(env, track, id, allow, Date.now(), true);
+  const opening = Math.ceil((base + shift) / 65536 + 1) * 65536;
+  const ask = async (start: number, query = "", to = `${total - 1}`) => {
+    const res = await serveAudio(
+      env,
+      new Request(`https://example.test/audio${query}`, {
+        headers: { Range: `bytes=${start}-${to}` },
+      }),
+      token,
+      allow,
+    );
+    const body = new Uint8Array(await res.arrayBuffer());
+    expect(body.every((b, i) => b === bytes[start - shift + i])).toBe(true);
+    return start + body.length;
+  };
+  for (const start of [opening + 16384, 442368, 2_000_000]) {
+    const end = await ask(start);
+    expect(end - start).toBeGreaterThanOrEqual(131072);
+    expect(end - start).toBeLessThan(262144);
+    expect((end - opening) % 131072).toBe(0);
+    // Reading on from there is not a jump.
+    expect((await ask(end)) - end).toBe(block);
+    expect((await ask(end + block)) - end).toBe(2 * block);
+  }
+  // Right behind the opening only the player can tell a jump.
+  expect((await ask(opening)) - opening).toBe(block);
+  expect((await ask(opening, "?jump=1")) - opening).toBe(131072);
+  const on = opening + 131072;
+  expect((await ask(on, "?jump=1")) - on).toBe(block);
+  // Others play while a part still comes in. They keep the full one.
+  expect((await ask(442368, "?jump=1", "")) - 442368).toBe(block);
+  expect((await ask(65536, "", "")) - 65536).toBe(block);
+});
+
 // WebKit names the end of the file. Other browsers send "bytes=0-".
 it("brings WebKit the index and the first sound in one aligned part", async () => {
   const id = await upload();
@@ -257,10 +294,20 @@ it("brings WebKit the index and the first sound in one aligned part", async () =
   expect(rest.every((b, i) => b === bytes[next - shift + i])).toBe(true);
 
   // A read that starts inside the first part ends where the first part ends.
-  const inside = await read(token, `bytes=70000-${total - 1}`);
+  const inside = await read(token, `bytes=60000-${total - 1}`);
   expect(inside.headers.get("Content-Range")).toBe(
-    `bytes 70000-${next - 1}/${total}`,
+    `bytes 60000-${next - 1}/${total}`,
   );
+  // Close to that end it goes on for two more multiples, never a few bytes.
+  for (const start of [next - 1, next - 100, next - 65535, 70000]) {
+    const near = await read(token, `bytes=${start}-${total - 1}`);
+    expect(near.headers.get("Content-Range")).toBe(
+      `bytes ${start}-${next + 131071}/${total}`,
+    );
+    const got = new Uint8Array(await near.arrayBuffer());
+    expect(got.length).toBeGreaterThanOrEqual(65536);
+    expect(got.every((b, i) => b === bytes[start - shift + i])).toBe(true);
+  }
   // Open reads and files without the rewritten index keep the short parts.
   const open = await read(token, "bytes=0-");
   expect(open.headers.get("Content-Range")).toBe(`bytes 0-65535/${total}`);

@@ -104,6 +104,8 @@ export class Transport<S extends string> {
   private standby?: Standby<S>;
   private renewalBlocked = false;
   private holding = 0;
+  // When the sound at the present position was last asked for.
+  private asked = 0;
   private startLag = 0.34;
   private outgoing: Channel<S>[] = [];
   private drain?: ReturnType<typeof setTimeout>;
@@ -348,9 +350,13 @@ export class Transport<S extends string> {
       for (const channel of this.channels) this.listen(channel);
       this.armDeadline(lease);
       this.select(this.wanted);
+      this.asked = performance.now();
       for (const [i, { audio }] of this.channels.entries()) {
         audio.preload = "auto";
-        audio.src = tickets[i].url;
+        const { url } = tickets[i];
+        // Only shortens the part to wait for. See "jump" in audio.server.ts.
+        audio.src =
+          this.position > 0 ? url.replace("?ticket=", "?jump=1&ticket=") : url;
         audio.load();
       }
     } catch {
@@ -545,12 +551,14 @@ export class Transport<S extends string> {
     return 0;
   }
 
-  // Says nothing about any place but the opening of the song.
+  // Only a part that was asked for since the last load or jump tells about the
+  // sound that comes next. The connection may have been quicker before.
   private openedSwiftly({ audio }: Channel<S>) {
-    if (this.position || audio.readyState < 3) return false;
+    if (audio.readyState < 3) return false;
     const parts = performance.getEntriesByName(audio.src, "resource");
     return (parts as PerformanceResourceTiming[]).some(
       (part) =>
+        part.startTime >= this.asked &&
         part.encodedBodySize >= firstPart &&
         part.responseEnd - part.startTime <= swift,
     );
@@ -911,6 +919,12 @@ export class Transport<S extends string> {
 
   private place(seconds: number) {
     this.position = Math.max(0, Math.min(seconds, this.duration || Infinity));
+    if (
+      this.channels.some(
+        ({ audio }) => audio.readyState && audio.currentTime !== this.position,
+      )
+    )
+      this.asked = performance.now();
     for (const channel of this.channels) {
       const { audio } = channel;
       channel.hold = 0;
