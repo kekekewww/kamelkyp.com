@@ -105,12 +105,9 @@ describe("what would change", () => {
     );
   });
 
-  it("shows a price beside the starting price it moves", () => {
+  it("lists only the price that changes", () => {
     const result = review("prices", fixture(), { vocal_mix: "4500" });
-    expect(result.lines).toEqual([
-      ["人聲混音", "NT$4,000 起", "NT$4,500 起"],
-      ["首頁的「混音」", "NT$4,000 起", "NT$4,500 起"],
-    ]);
+    expect(result.lines).toEqual([["人聲混音", "NT$4,000 起", "NT$4,500 起"]]);
     expect(result.body).toEqual({
       section: "prices",
       items: [
@@ -278,7 +275,7 @@ describe("the drawer", () => {
     expect(html).toContain('aria-label="人聲混音的起價，新台幣"');
     expect(html).toContain('aria-label="人聲混音最短幾個工作日"');
     expect(html).toContain("訪客現在看到 NT$4,000");
-    expect(html).toContain("會寫 NT$4,500 起");
+    expect(html).not.toContain("這一組都沒上架");
     expect(html).toContain("流程會自動寫 3～20 個工作日。");
     expect(show("days")).toBe(show("prices"));
   });

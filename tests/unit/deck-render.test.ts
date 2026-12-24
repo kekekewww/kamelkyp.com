@@ -76,16 +76,19 @@ for (const lang of ["zh", "en"] as const) {
         ).toHaveLength(3);
       }
     });
-    it("shows two group minima and four detail prices and routes each booking back to the correct email form", () => {
+    it("shows each service with its own price at home and in detail and routes each booking back to the correct email form", () => {
       const data = fixture(lang);
       const home = render(createElement(Prices, { data }));
-      expect(text(home).match(/NT\$[\d,]+/g)).toEqual(["NT$4,000", "NT$1,000"]);
+      expect(home.match(/class="price"/g)).toHaveLength(routes.length);
       for (const [id, path, , formatted, usd] of routes) {
         const cost =
           lang === "en"
             ? `From NT$${formatted} (about US$${usd})`
             : `NT$${formatted} 起`;
-        expect(home).toContain(`href="/${lang}${path}"`);
+        // The price directly follows the name of its own service.
+        const row = home.split(`href="/${lang}${path}"`)[1].split("</a>")[0];
+        expect(row).toMatch(/^><b>[^<]+<\/b><span class="price">/);
+        expect(text(row)).toContain(cost);
         const detail = render(
           createElement(Service, { data, path, discount: 3000 }),
         );
@@ -105,7 +108,10 @@ for (const lang of ["zh", "en"] as const) {
       data.services[0].price = null;
       const home = render(createElement(Prices, { data }));
       expect(home).not.toContain("US$");
-      expect(text(home).match(/NT\$[\d,]+/g)).toEqual(["NT$7,000", "NT$1,000"]);
+      expect(text(home).match(/NT\$[\d,]+/g)).toHaveLength(3);
+      expect(text(home)).toContain(
+        lang === "en" ? "Quoted per project" : "依專案報價",
+      );
       for (const [id, path] of routes) {
         const html = render(
           createElement(Service, { data, path, discount: null }),
