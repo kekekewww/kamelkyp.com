@@ -107,6 +107,21 @@ jobs:
         run: echo "url=https://kamelkyp-com-pr-$PR_NUMBER.$WORKERS_DEV_SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      # A new workers.dev address answers 404 until it reaches every edge.
+      - name: Wait for the preview address
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.preview-url.outputs.url }}
+        run: |
+          ok=0
+          for _ in $(seq 1 60); do
+            code="$(curl --silent --max-time 5 --output /dev/null --write-out '%{http_code}' "$PREVIEW_URL/health" || true)"
+            if [ "$code" = "200" ]; then ok=$((ok + 1)); else ok=0; fi
+            if [ "$ok" -ge 10 ]; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::$PREVIEW_URL/health did not answer 200 ten times in a row"
+          exit 1
       - name: Test deployed preview
         env:
           E2E_DECK: "1"
