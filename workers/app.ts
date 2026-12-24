@@ -54,7 +54,9 @@ export default {
     try {
       response =
         to && !path.endsWith(".data")
-          ? new Response(null, { status: 302, headers: { Location: to } })
+          ? // Permanent for search engines; the no-store below keeps browsers
+            // from remembering it, so switching the redesign off still works.
+            new Response(null, { status: 301, headers: { Location: to } })
           : await requestHandler(
               request,
               createCloudflareContextProvider(

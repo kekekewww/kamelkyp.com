@@ -27,6 +27,8 @@ export const meta: MetaFunction<typeof loader> = ({
     { matches, location },
     {
       title: loaderData?.locale === "en" ? "Privacy" : "隱私說明",
+      // The placeholder stays out of search until something is published.
+      noindex: loaderData?.terms.length === 0,
     },
   );
 

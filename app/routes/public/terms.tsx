@@ -35,6 +35,8 @@ export const meta: MetaFunction<typeof loader> = ({
     { matches, location },
     {
       title: loaderData?.locale === "en" ? "Terms of service" : "服務條款",
+      // The placeholder stays out of search until something is published.
+      noindex: loaderData?.terms.length === 0,
     },
   );
 
