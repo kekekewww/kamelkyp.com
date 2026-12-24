@@ -32,14 +32,40 @@ for (const locale of ["zh", "en"]) {
       ["services", "#services"],
       ["commission", "#contact"],
       ["works", "#works"],
+      ["mixing", "#services"],
+      ["song-transition", "#services"],
+      ["writing", ""],
+      ["about", ""],
     ]) {
       const response = await request.get(`/${locale}/${from}`, {
         maxRedirects: 0,
       });
-      expect(response.status()).toBe(302);
+      expect(response.status()).toBe(301);
+      expect(response.headers()["cache-control"]).toBe("no-store");
       expect(new URL(response.headers().location, response.url()).href).toBe(
         new URL(`/${locale}${to}`, response.url()).href,
       );
     }
   });
+  test(`${locale} keeps unpublished legal pages out of search`, async ({
+    request,
+  }) => {
+    for (const path of ["terms", "privacy"]) {
+      const response = await request.get(`/${locale}/${path}`);
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('<meta name="robots" content="noindex"/>');
+      expect(html).not.toContain('rel="canonical"');
+    }
+    for (const path of ["", "/software"]) {
+      const html = await (await request.get(`/${locale}${path}`)).text();
+      expect(html).not.toContain('name="robots"');
+      expect(html).toContain('rel="canonical"');
+    }
+  });
 }
+
+test("the root still picks a language temporarily", async ({ request }) => {
+  const response = await request.get("/", { maxRedirects: 0 });
+  expect(response.status()).toBe(302);
+});

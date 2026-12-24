@@ -79,7 +79,7 @@ export async function loader({
   if (deck) {
     const path = canonicalPath(new URL(request.url).pathname);
     const to = destination(path);
-    if (to) throw redirect(to);
+    if (to) throw redirect(to, 301);
     const [data, old] = await Promise.all([
       loadPublicDeck(env.DB, locale, env, /^\/(zh|en)\/?$/.test(path)),
       getPublicSiteContext(env.DB, env, locale).catch(() => null),
