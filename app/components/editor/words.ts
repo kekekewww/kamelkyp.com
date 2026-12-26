@@ -26,7 +26,7 @@ export const SEARCH: Record<PageName, SearchGroup[]> = {
   home: [
     {
       title: "首頁",
-      hint: "可用 {mixPrice}（混音起價）、{transitionPrice}（歌曲銜接起價），後面要自己寫「起」；{days}（四項服務的天數範圍，已含「個工作日」）。代換不到時，首頁就不放描述。",
+      hint: "可用 {vocalMixPrice}（人聲混音）、{fullMixPrice}（完整歌曲混音）、{simpleTransitionPrice}（簡單銜接）、{editTransitionPrice}（剪輯銜接），是各項現在的起價；{mixPrice}（混音起價）、{transitionPrice}（歌曲銜接起價）是兩項裡較低的。價格後面要自己寫「起」；{days}（四項服務的天數範圍，已含「個工作日」）。代換不到時，首頁就不放描述。",
       codes: CODES.home,
       fields: [["searchDesc", "描述"]],
     },
