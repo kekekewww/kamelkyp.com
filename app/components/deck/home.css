@@ -7821,6 +7821,15 @@ html[lang="en"] .xsvc .xcost {
     margin-top: 18px;
   }
 }
+@media (max-width: 374px) {
+  /* Leave room for two lines of English above the indicator. */
+  html[lang="en"] .xbank .key {
+    height: 70px;
+  }
+  html[lang="en"] .xbank .face {
+    padding-bottom: 10px;
+  }
+}
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
   .deck-sub main > section.pg:not(.hero) {
     max-width: none;

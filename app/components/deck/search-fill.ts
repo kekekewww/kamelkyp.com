@@ -4,7 +4,15 @@
  * brace ever reaches a visitor.
  */
 export const CODES = {
-  home: ["mixPrice", "transitionPrice", "days"],
+  home: [
+    "vocalMixPrice",
+    "fullMixPrice",
+    "simpleTransitionPrice",
+    "editTransitionPrice",
+    "mixPrice",
+    "transitionPrice",
+    "days",
+  ],
   service: ["price", "days"],
   software: [],
 } as const;

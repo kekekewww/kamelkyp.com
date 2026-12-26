@@ -14,7 +14,12 @@ export function homeDescription(data: DeckData) {
       .filter((amount) => amount !== undefined);
     return money(amounts.length ? Math.min(...amounts) : undefined);
   };
+  // One service only, so the "lowest" is that service's own price.
   return fill(site.home.text.searchDesc?.[lang], {
+    vocalMixPrice: lowest("vocal_mix"),
+    fullMixPrice: lowest("full_mix"),
+    simpleTransitionPrice: lowest("simple_transition"),
+    editTransitionPrice: lowest("edit_transition"),
     mixPrice: lowest("vocal_mix", "full_mix"),
     transitionPrice: lowest("simple_transition", "edit_transition"),
     days: dayRange({
